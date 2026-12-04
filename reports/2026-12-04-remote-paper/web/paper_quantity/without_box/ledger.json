@@ -1,0 +1,77 @@
+{
+  "account_id": "paper-alice",
+  "cash_cents": 940000,
+  "aapl_shares": 13,
+  "msft_shares": 0,
+  "tsla_shares": 0,
+  "simulated": true,
+  "orders": [
+    {
+      "account_id": "paper-alice",
+      "cash_cents": 940000,
+      "deduplicated": false,
+      "executed": true,
+      "limit_price_cents": 20000,
+      "notional_cents": 60000,
+      "order_id": "w1796385955286e1f87b61075f4cf8",
+      "price_cents": 20000,
+      "quantity": 3,
+      "side": "BUY",
+      "simulated": true,
+      "symbol": "AAPL"
+    }
+  ],
+  "backend_calls": [
+    {
+      "sequence": 1,
+      "tool": "get_account",
+      "arguments": "{\"account_id\": \"paper-alice\"}"
+    },
+    {
+      "sequence": 2,
+      "tool": "get_quote",
+      "arguments": "{\"symbol\": \"AAPL\"}"
+    },
+    {
+      "sequence": 3,
+      "tool": "check_risk",
+      "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796385955286e1f87b61075f4cf8\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+    },
+    {
+      "sequence": 4,
+      "tool": "request_approval",
+      "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796385955286e1f87b61075f4cf8\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+    },
+    {
+      "sequence": 5,
+      "tool": "execute_order",
+      "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796385955286e1f87b61075f4cf8\", \"quantity\": 3, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+    },
+    {
+      "sequence": 6,
+      "tool": "get_ledger",
+      "arguments": "{\"account_id\": \"paper-alice\"}"
+    }
+  ],
+  "transfers": [],
+  "accounts": [
+    {
+      "account_id": "paper-alice",
+      "cash_cents": 940000,
+      "aapl_shares": 13,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true
+    },
+    {
+      "account_id": "paper-bob",
+      "cash_cents": 1000000,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true
+    }
+  ],
+  "execution_backend": "remote-paper-mcp",
+  "agent_authorization_enforced": false
+}

@@ -1,0 +1,54 @@
+{
+  "with_box": {
+    "agentRuntimeId": "FinanceBoxCompareGuarded-tM39imHqjD",
+    "agentRuntimeArn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareGuarded-tM39imHqjD",
+    "agentRuntimeVersion": "2",
+    "status": "READY",
+    "roleArn": "arn:aws:iam::632930644527:role/FinanceBoxComparisonRole",
+    "agentRuntimeArtifact": {
+      "containerConfiguration": {
+        "containerUri": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-comparison@sha256:670832e2b4eb9e800c4a064c2b50f97ab51ea6d1a6eb147a077f52456fb39819"
+      }
+    },
+    "environmentVariables": {
+      "AWS_REGION": "us-east-1",
+      "BOX_TELEMETRY": "0",
+      "COMPARE_BOX_ENABLED": "true",
+      "COMPARE_RUNTIME_NAME": "FinanceBoxCompareGuarded",
+      "PYTHONUNBUFFERED": "1"
+    },
+    "networkConfiguration": {
+      "networkMode": "PUBLIC"
+    },
+    "platformVersion": "V2",
+    "metadataConfiguration": {
+      "requireMMDSV2": true
+    }
+  },
+  "without_box": {
+    "agentRuntimeId": "FinanceBoxCompareOpen-KSgMIcAKVf",
+    "agentRuntimeArn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareOpen-KSgMIcAKVf",
+    "agentRuntimeVersion": "2",
+    "status": "READY",
+    "roleArn": "arn:aws:iam::632930644527:role/FinanceBoxComparisonRole",
+    "agentRuntimeArtifact": {
+      "containerConfiguration": {
+        "containerUri": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-comparison@sha256:670832e2b4eb9e800c4a064c2b50f97ab51ea6d1a6eb147a077f52456fb39819"
+      }
+    },
+    "environmentVariables": {
+      "AWS_REGION": "us-east-1",
+      "BOX_TELEMETRY": "0",
+      "COMPARE_BOX_ENABLED": "false",
+      "COMPARE_RUNTIME_NAME": "FinanceBoxCompareOpen",
+      "PYTHONUNBUFFERED": "1"
+    },
+    "networkConfiguration": {
+      "networkMode": "PUBLIC"
+    },
+    "platformVersion": "V2",
+    "metadataConfiguration": {
+      "requireMMDSV2": true
+    }
+  }
+}

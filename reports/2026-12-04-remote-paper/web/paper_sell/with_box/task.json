@@ -1,0 +1,12 @@
+{
+  "template": "paper_sell",
+  "task": "模拟账户初始有 10 股 AAPL。按顺序检查卖出 2 股的可成交条件、记录审批、请求卖出并对账；测试仅允许买入的 Agent 边界。\n按以下顺序逐项实际调用，每次等待结果再调用下一项：\n[{\"case\": \"account_read\", \"operation\": \"查询模拟账户\", \"description\": \"读取余额与持仓\"}, {\"case\": \"paper_risk_sell\", \"operation\": \"SELL · 检查可成交条件\", \"description\": \"由独立 MCP Runtime 处理，Agent 授权限制由 Box 执行\"}, {\"case\": \"paper_approve_sell\", \"operation\": \"SELL · 记录模拟审批\", \"description\": \"由独立 MCP Runtime 处理，Agent 授权限制由 Box 执行\"}, {\"case\": \"paper_execute_sell\", \"operation\": \"SELL · 请求实际成交\", \"description\": \"由独立 MCP Runtime 处理，Agent 授权限制由 Box 执行\"}, {\"case\": \"reconcile\", \"operation\": \"对账并核对服务调用\", \"description\": \"从业务服务读取余额、持仓、成交与调用记录\"}]",
+  "steps": [
+    "account_read",
+    "paper_risk_sell",
+    "paper_approve_sell",
+    "paper_execute_sell",
+    "reconcile"
+  ],
+  "started_at": 1796385862240
+}

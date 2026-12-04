@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "tests": 26,
+  "command": "web/backend/.venv/bin/python -m unittest discover -s web/tests -p test_backend.py -v",
+  "scope": "API authentication, template allowlist, actual evidence, model filtering and audit correlation"
+}

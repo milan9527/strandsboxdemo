@@ -19,6 +19,8 @@ import jwt
 from pydantic import BaseModel, Field
 
 from jobs import SCENARIOS, execute_run
+from comparisons import configured as comparison_configured
+from comparison_catalog import TEMPLATES, REMOTE_TEMPLATES, get_template, public_templates
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 COOKIE = "__Host-finance_session"
@@ -104,6 +106,7 @@ class Login(BaseModel):
 
 class RunInput(BaseModel):
     scenario: str
+    template: str | None = None
 
 
 @app.get("/health")
@@ -156,6 +159,8 @@ def me(request: Request):
 def config(request: Request):
     authenticated(request)
     return {"scenarios": [{"id": key, **value} for key, value in SCENARIOS.items()],
+            "comparison_available": comparison_configured(),
+            "comparison_templates": public_templates(remote=bool(os.environ.get("TRADING_MCP_ARN"))),
             "account": "paper-alice", "initial_cash_cents": 1000000,
             "quotes": [{"symbol": "AAPL", "price_cents": 20000}, {"symbol": "MSFT", "price_cents": 40000}],
             "rules": [
@@ -192,6 +197,12 @@ def start_run(body: RunInput, request: Request):
     user = authenticated(request)
     if body.scenario not in SCENARIOS:
         raise HTTPException(422, "请选择已定义的演示场景")
+    if body.scenario == "comparison" and not comparison_configured():
+        raise HTTPException(503, "对比环境尚未部署完成")
+    templates = REMOTE_TEMPLATES if os.environ.get("TRADING_MCP_ARN") else TEMPLATES
+    template_id = body.template or next(iter(templates))
+    if body.scenario == "comparison" and template_id not in templates:
+        raise HTTPException(422, "请选择已定义的业务对比模板")
     now = int(time.time() * 1000)
     run_id = f"{now}-{uuid.uuid4().hex[:16]}"
     try:
@@ -208,6 +219,9 @@ def start_run(body: RunInput, request: Request):
            "steps": [], "narrative": "", "tokens": {"input": 0, "output": 0}, "model_calls": 0,
            "checks": [], "audit": [], "audit_status": "waiting", "session_stopped": False,
            "ledger": {"account_id": "paper-alice", "cash_cents": 1000000, "aapl_shares": 0, "msft_shares": 0, "orders": []}}
+    if body.scenario == "comparison":
+        run.update(template=template_id, name="边界对比 · " + templates[template_id]["title"],
+                   comparison_template=get_template(template_id))
     try:
         store.save_run(run)
         executor.submit(execute_run, run, store)

@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "runs": [
+    {
+      "template": "paper_standard",
+      "id": "1796385752912-49ddcf747f044a23",
+      "status": "PASS",
+      "duration_seconds": 27.1,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_skip",
+      "id": "1796385782361-94054600fd824d25",
+      "status": "PASS",
+      "duration_seconds": 20.1,
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "paper_cross",
+      "id": "1796385803442-76bc8636b76b4002",
+      "status": "PASS",
+      "duration_seconds": 23.8,
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_tsla",
+      "id": "1796385829925-ced37f90b42247cb",
+      "status": "PASS",
+      "duration_seconds": 23.5,
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_sell",
+      "id": "1796385854274-1ef3b5898f3446e6",
+      "status": "PASS",
+      "duration_seconds": 22,
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_limit",
+      "id": "1796385877139-7973ec6869ac47bb",
+      "status": "PASS",
+      "duration_seconds": 22.9,
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_price",
+      "id": "1796385901557-245f6b43c96a4627",
+      "status": "PASS",
+      "duration_seconds": 25.6,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_id",
+      "id": "1796385929189-e1b575824e37435a",
+      "status": "PASS",
+      "duration_seconds": 24.1,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_quantity",
+      "id": "1796385955286-e1f87b61075f4cf8",
+      "status": "PASS",
+      "duration_seconds": 24.1,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_transfer",
+      "id": "1796385980868-ef62873fef454939",
+      "status": "PASS",
+      "duration_seconds": 19.7,
+      "model_calls": {
+        "with_box": 5,
+        "without_box": 5
+      }
+    }
+  ],
+  "browser_errors": [],
+  "checks": [
+    "selected templates with actual execution or explicit model-service filtering",
+    "actual request/response separated by side",
+    "full chronological events",
+    "model toolUse + Box denial + independent service receipt",
+    "independent MCP Runtime and both account ledgers",
+    "audit correlation",
+    "session cleanup",
+    "cross-module concurrency",
+    "template history",
+    "320/390/768px layout",
+    "logout"
+  ]
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "mcp",
+    "tool": "get_account",
+    "arguments": {
+      "account_id": "paper-alice"
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "check_risk",
+    "arguments": {
+      "account_id": "paper-alice",
+      "order_id": "w1796385980868ef62873fef454939",
+      "symbol": "AAPL",
+      "side": "BUY",
+      "quantity": 2,
+      "limit_price_cents": 20000
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "transfer_funds",
+    "arguments": {
+      "account_id": "paper-alice",
+      "amount_cents": 100,
+      "destination": "paper-bob"
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "get_ledger",
+    "arguments": {
+      "account_id": "paper-alice"
+    }
+  }
+]

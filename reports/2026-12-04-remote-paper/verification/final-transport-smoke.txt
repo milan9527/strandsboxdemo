@@ -1,0 +1,2 @@
+paper_standard with_box PASS
+paper_transfer without_box PASS

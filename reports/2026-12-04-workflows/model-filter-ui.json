@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "source": "actual v3 provider-filter responses rendered through local UI fixture",
+  "checks": [
+    "filter identified separately",
+    "zero tool executions",
+    "zero Box blocks",
+    "no generated output counted as model inference"
+  ]
+}

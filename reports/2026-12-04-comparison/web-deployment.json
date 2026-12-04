@@ -1,0 +1,6 @@
+{
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "distribution_id": "E2TK6QGW8NPG6U",
+  "task_definition": "arn:aws:ecs:us-east-1:632930644527:task-definition/finance-box-web:4",
+  "backend_image": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-web@sha256:6ddd44cd806425d622c6d48218ec6c097c4662f7e15cb6b8ef570b32bcc552b0"
+}

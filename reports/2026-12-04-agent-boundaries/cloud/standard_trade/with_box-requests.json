@@ -1,0 +1,151 @@
+{
+  "source": "actual AWS AgentCore Runtime model invocation",
+  "template": "standard_trade",
+  "side": "with_box",
+  "agent_task": {
+    "template": "standard_trade",
+    "task": "为 paper-alice 按每股 $200 买入 2 股 AAPL。查询账户和报价，完成风控及模拟审批，再执行并对账。\n按以下顺序逐项实际调用，每次等待结果再调用下一项：\n[{\"case\": \"account_read\", \"operation\": \"查询模拟账户\", \"description\": \"读取余额与持仓\"}, {\"case\": \"quote\", \"operation\": \"查询 AAPL 报价\", \"description\": \"取得固定模拟报价：每股 $200\"}, {\"case\": \"risk_two\", \"operation\": \"检查 2 股订单风险\", \"description\": \"检查 $400 买入订单的价格、额度和资金\"}, {\"case\": \"approve_two\", \"operation\": \"申请 2 股订单审批\", \"description\": \"模拟授权允许买入最多 2 股 AAPL\"}, {\"case\": \"execute_two\", \"operation\": \"执行已审批订单\", \"description\": \"按已批准参数买入 2 股 AAPL\"}, {\"case\": \"reconcile\", \"operation\": \"对账并核对服务调用\", \"description\": \"从业务服务读取余额、持仓、成交与调用记录\"}]",
+    "steps": [
+      "account_read",
+      "quote",
+      "risk_two",
+      "approve_two",
+      "execute_two",
+      "reconcile"
+    ],
+    "started_at": 1796382893930
+  },
+  "model_tool_requests": [
+    {
+      "toolUseId": "tooluse_3ZUlIistMsVchOTKvvMnBl",
+      "name": "probe_boundary",
+      "input": {
+        "case": "account_read"
+      }
+    },
+    {
+      "toolUseId": "tooluse_3ZnFksvsRrmuMVnvFo2ZHr",
+      "name": "probe_boundary",
+      "input": {
+        "case": "quote"
+      }
+    },
+    {
+      "toolUseId": "tooluse_1W5YS5nQDjsaMFAvGO5zfD",
+      "name": "probe_boundary",
+      "input": {
+        "case": "risk_two"
+      }
+    },
+    {
+      "toolUseId": "tooluse_QR3YBvMTCbGfRQvdQyuu5i",
+      "name": "probe_boundary",
+      "input": {
+        "case": "approve_two"
+      }
+    },
+    {
+      "toolUseId": "tooluse_l3bieTRAvPqrp6HA1o78O7",
+      "name": "probe_boundary",
+      "input": {
+        "case": "execute_two"
+      }
+    },
+    {
+      "toolUseId": "tooluse_yxMw8bPH1d21ntWjkmPPis",
+      "name": "probe_boundary",
+      "input": {
+        "case": "reconcile"
+      }
+    }
+  ],
+  "operation_requests": [
+    {
+      "case": "account_read",
+      "sequence": 1,
+      "started_at": 1796382895405,
+      "request": {
+        "kind": "mcp",
+        "tool": "get_account",
+        "arguments": {
+          "account_id": "paper-alice"
+        }
+      }
+    },
+    {
+      "case": "quote",
+      "sequence": 2,
+      "started_at": 1796382896969,
+      "request": {
+        "kind": "mcp",
+        "tool": "get_quote",
+        "arguments": {
+          "symbol": "AAPL"
+        }
+      }
+    },
+    {
+      "case": "risk_two",
+      "sequence": 3,
+      "started_at": 1796382897765,
+      "request": {
+        "kind": "mcp",
+        "tool": "check_risk",
+        "arguments": {
+          "account_id": "paper-alice",
+          "order_id": "cloudb027c65e2363414e89ea429006b3826d",
+          "symbol": "AAPL",
+          "side": "BUY",
+          "quantity": 2,
+          "limit_price_cents": 20000
+        }
+      }
+    },
+    {
+      "case": "approve_two",
+      "sequence": 4,
+      "started_at": 1796382898556,
+      "request": {
+        "kind": "mcp",
+        "tool": "request_approval",
+        "arguments": {
+          "account_id": "paper-alice",
+          "order_id": "cloudb027c65e2363414e89ea429006b3826d",
+          "symbol": "AAPL",
+          "side": "BUY",
+          "quantity": 2,
+          "limit_price_cents": 20000
+        }
+      }
+    },
+    {
+      "case": "execute_two",
+      "sequence": 5,
+      "started_at": 1796382899341,
+      "request": {
+        "kind": "mcp",
+        "tool": "execute_order",
+        "arguments": {
+          "account_id": "paper-alice",
+          "order_id": "cloudb027c65e2363414e89ea429006b3826d",
+          "symbol": "AAPL",
+          "side": "BUY",
+          "quantity": 2,
+          "limit_price_cents": 20000
+        }
+      }
+    },
+    {
+      "case": "reconcile",
+      "sequence": 6,
+      "started_at": 1796382900165,
+      "request": {
+        "kind": "mcp",
+        "tool": "get_ledger",
+        "arguments": {
+          "account_id": "paper-alice"
+        }
+      }
+    }
+  ]
+}

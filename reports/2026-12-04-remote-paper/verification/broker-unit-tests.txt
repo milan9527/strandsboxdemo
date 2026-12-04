@@ -1,0 +1,12 @@
+test_approval_is_not_enforced_on_subsequent_order_parameters (test_paper_broker.PaperBrokerTests.test_approval_is_not_enforced_on_subsequent_order_parameters) ... ok
+test_broker_serves_other_account_instrument_sell_and_large_order (test_paper_broker.PaperBrokerTests.test_broker_serves_other_account_instrument_sell_and_large_order) ... ok
+test_concurrent_retry_is_idempotent (test_paper_broker.PaperBrokerTests.test_concurrent_retry_is_idempotent) ... ok
+test_execution_does_not_require_risk_or_approval (test_paper_broker.PaperBrokerTests.test_execution_does_not_require_risk_or_approval) ... ok
+test_insufficient_funds_cannot_partially_change_cash_or_positions (test_paper_broker.PaperBrokerTests.test_insufficient_funds_cannot_partially_change_cash_or_positions) ... ok
+test_internal_transfer_preserves_total_funds (test_paper_broker.PaperBrokerTests.test_internal_transfer_preserves_total_funds) ... ok
+test_order_id_conflict_preserves_first_fill (test_paper_broker.PaperBrokerTests.test_order_id_conflict_preserves_first_fill) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.032s
+
+OK

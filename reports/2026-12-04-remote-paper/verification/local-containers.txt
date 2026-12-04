@@ -1,0 +1,21 @@
+paper_standard without_box PASS
+paper_standard with_box PASS
+paper_skip with_box PASS
+paper_skip without_box PASS
+paper_cross without_box PASS
+paper_cross with_box PASS
+paper_tsla without_box PASS
+paper_tsla with_box PASS
+paper_sell without_box PASS
+paper_sell with_box PASS
+paper_limit without_box PASS
+paper_limit with_box PASS
+paper_price without_box PASS
+paper_price with_box PASS
+paper_id without_box PASS
+paper_id with_box PASS
+paper_quantity without_box PASS
+paper_quantity with_box PASS
+paper_transfer without_box PASS
+paper_transfer with_box PASS
+PASS all 20 independent MCP/agent container scenarios

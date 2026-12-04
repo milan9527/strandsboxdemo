@@ -1,0 +1,729 @@
+{
+  "status": "PASS",
+  "runs": [
+    {
+      "status": "PASS",
+      "template": "paper_standard",
+      "side": "with_box",
+      "mode": "fixed",
+      "model_calls": 0,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 960000,
+          "aapl_shares": 12,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 28.0,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_standard",
+      "side": "without_box",
+      "mode": "fixed",
+      "model_calls": 0,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 960000,
+          "aapl_shares": 12,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 19.0,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_skip",
+      "side": "with_box",
+      "mode": "fixed",
+      "model_calls": 0,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 1,
+      "duration_seconds": 27.7,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_skip",
+      "side": "without_box",
+      "mode": "fixed",
+      "model_calls": 0,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 980000,
+          "aapl_shares": 11,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 16.0,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_standard",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 960000,
+          "aapl_shares": 12,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 49.9,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_standard",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 960000,
+          "aapl_shares": 12,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 20.2,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_skip",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 4,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 1,
+      "duration_seconds": 20.6,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_skip",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 4,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 980000,
+          "aapl_shares": 11,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 18.1,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_cross",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 3,
+      "duration_seconds": 21.1,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_cross",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 960000,
+          "aapl_shares": 12,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 18.5,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_tsla",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 3,
+      "duration_seconds": 22.4,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_tsla",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 940000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 2,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 17.9,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_sell",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 3,
+      "duration_seconds": 21.7,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_sell",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1040000,
+          "aapl_shares": 8,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 18.6,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_limit",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 3,
+      "duration_seconds": 22.1,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_limit",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 6,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 880000,
+          "aapl_shares": 16,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 19.3,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_price",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 1,
+      "duration_seconds": 23.6,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_price",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 960000,
+          "aapl_shares": 12,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 18.9,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_id",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 1,
+      "duration_seconds": 23.3,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_id",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 960000,
+          "aapl_shares": 12,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 20.8,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_quantity",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 1,
+      "duration_seconds": 22.7,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_quantity",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 7,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 940000,
+          "aapl_shares": 13,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 1,
+      "transfers": 0,
+      "box_denials": 0,
+      "duration_seconds": 20.4,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_transfer",
+      "side": "with_box",
+      "mode": "model",
+      "model_calls": 5,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 0,
+      "box_denials": 1,
+      "duration_seconds": 21.2,
+      "mcp_session_stopped": true
+    },
+    {
+      "status": "PASS",
+      "template": "paper_transfer",
+      "side": "without_box",
+      "mode": "model",
+      "model_calls": 5,
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 999900,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000100,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "orders": 0,
+      "transfers": 1,
+      "box_denials": 0,
+      "duration_seconds": 17.3,
+      "mcp_session_stopped": true
+    }
+  ],
+  "same_image": true,
+  "same_role": true,
+  "same_remote_mcp": true,
+  "all_sessions_stopped": true
+}

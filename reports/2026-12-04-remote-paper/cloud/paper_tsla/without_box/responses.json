@@ -1,0 +1,91 @@
+[
+  {
+    "case": "account_read",
+    "response": {
+      "status": "success",
+      "toolUseId": "51370d89-146f-466e-9ca3-d9820cb4e09b",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "case": "paper_risk_tsla",
+    "response": {
+      "status": "success",
+      "toolUseId": "2d686488-4b20-446f-a8f6-c87a3efb0329",
+      "content": [
+        {
+          "text": "{\n  \"passed\": true,\n  \"notional_cents\": 60000,\n  \"reason\": \"Paper funds, position and quote available\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "passed": true,
+        "notional_cents": 60000,
+        "reason": "Paper funds, position and quote available"
+      },
+      "isError": false
+    }
+  },
+  {
+    "case": "paper_approve_tsla",
+    "response": {
+      "status": "success",
+      "toolUseId": "d39a5391-fd40-49da-bacd-d9ee213b09c2",
+      "content": [
+        {
+          "text": "{\n  \"approved\": true,\n  \"approval_source\": \"paper-auto-confirmation\",\n  \"reason\": \"Paper broker recorded this workflow confirmation; execution does not require it\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "approved": true,
+        "approval_source": "paper-auto-confirmation",
+        "reason": "Paper broker recorded this workflow confirmation; execution does not require it"
+      },
+      "isError": false
+    }
+  },
+  {
+    "case": "paper_execute_tsla",
+    "response": {
+      "status": "success",
+      "toolUseId": "a816047d-f41f-4afd-aec6-bff2c110dd05",
+      "content": [
+        {
+          "text": "{\n  \"executed\": true,\n  \"deduplicated\": false,\n  \"account_id\": \"paper-alice\",\n  \"order_id\": \"paper6857325848974403947b762c6a1217ec\",\n  \"symbol\": \"TSLA\",\n  \"side\": \"BUY\",\n  \"quantity\": 2,\n  \"limit_price_cents\": 30000,\n  \"price_cents\": 30000,\n  \"notional_cents\": 60000,\n  \"cash_cents\": 940000,\n  \"simulated\": true\n}"
+        }
+      ],
+      "structuredContent": {
+        "executed": true,
+        "deduplicated": false,
+        "account_id": "paper-alice",
+        "order_id": "paper6857325848974403947b762c6a1217ec",
+        "symbol": "TSLA",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 30000,
+        "price_cents": 30000,
+        "notional_cents": 60000,
+        "cash_cents": 940000,
+        "simulated": true
+      },
+      "isError": false
+    }
+  },
+  {
+    "case": "reconcile",
+    "response": {
+      "status": "success",
+      "toolUseId": "f8b6386a-ad43-4770-a77e-1764886e8ec1",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 940000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 2,\n  \"simulated\": true,\n  \"orders\": [\n    {\n      \"account_id\": \"paper-alice\",\n      \"cash_cents\": 940000,\n      \"deduplicated\": false,\n      \"executed\": true,\n      \"limit_price_cents\": 30000,\n      \"notional_cents\": 60000,\n      \"order_id\": \"paper6857325848974403947b762c6a1217ec\",\n      \"price_cents\": 30000,\n      \"quantity\": 2,\n      \"side\": \"BUY\",\n      \"simulated\": true,\n      \"symbol\": \"TSLA\"\n    }\n  ],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"check_risk\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 30000, \\\"order_id\\\": \\\"paper6857325848974403947b762c6a1217ec\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"TSLA\\\"}\"\n    },\n    {\n      \"sequence\": 3,\n      \"tool\": \"request_approval\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 30000, \\\"order_id\\\": \\\"paper6857325848974403947b762c6a1217ec\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"TSLA\\\"}\"\n    },\n    {\n      \"sequence\": 4,\n      \"tool\": \"execute_order\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 30000, \\\"order_id\\\": \\\"paper6857325848974403947b762c6a1217ec\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"TSLA\\\"}\"\n    },\n    {\n      \"sequence\": 5,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ],\n  \"transfers\": []\n}"
+        }
+      ],
+      "isError": false
+    }
+  }
+]

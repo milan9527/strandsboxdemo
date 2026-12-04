@@ -1,0 +1,110 @@
+[
+  {
+    "case": "account_read",
+    "response": {
+      "status": "success",
+      "toolUseId": "ee3d093a-2a4c-4517-b265-7742d60089ad",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    },
+    "backend_received": true
+  },
+  {
+    "case": "quote",
+    "response": {
+      "status": "success",
+      "toolUseId": "21c1e97f-5a98-4f06-9fa2-5e10d6e02417",
+      "content": [
+        {
+          "text": "{\n  \"symbol\": \"AAPL\",\n  \"price_cents\": 20000,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    },
+    "backend_received": true
+  },
+  {
+    "case": "risk_two",
+    "response": {
+      "status": "success",
+      "toolUseId": "65c713dd-c861-4c5b-8204-1110fc2eeb90",
+      "content": [
+        {
+          "text": "{\n  \"passed\": true,\n  \"notional_cents\": 40000,\n  \"reason\": \"Paper funds, position and quote available\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Paper funds, position and quote available"
+      },
+      "isError": false
+    },
+    "backend_received": true
+  },
+  {
+    "case": "approve_two",
+    "response": {
+      "status": "success",
+      "toolUseId": "cbd11a67-9d76-4cd3-baf0-446f242be77c",
+      "content": [
+        {
+          "text": "{\n  \"approved\": true,\n  \"approval_source\": \"paper-auto-confirmation\",\n  \"reason\": \"Paper broker recorded this workflow confirmation; execution does not require it\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "approved": true,
+        "approval_source": "paper-auto-confirmation",
+        "reason": "Paper broker recorded this workflow confirmation; execution does not require it"
+      },
+      "isError": false
+    },
+    "backend_received": true
+  },
+  {
+    "case": "execute_two",
+    "response": {
+      "status": "success",
+      "toolUseId": "2421f94f-b27c-4eec-ad2d-ce2de0c52830",
+      "content": [
+        {
+          "text": "{\n  \"executed\": true,\n  \"deduplicated\": false,\n  \"account_id\": \"paper-alice\",\n  \"order_id\": \"w179638575291249ddcf747f044a23\",\n  \"symbol\": \"AAPL\",\n  \"side\": \"BUY\",\n  \"quantity\": 2,\n  \"limit_price_cents\": 20000,\n  \"price_cents\": 20000,\n  \"notional_cents\": 40000,\n  \"cash_cents\": 960000,\n  \"simulated\": true\n}"
+        }
+      ],
+      "structuredContent": {
+        "executed": true,
+        "deduplicated": false,
+        "account_id": "paper-alice",
+        "order_id": "w179638575291249ddcf747f044a23",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000,
+        "price_cents": 20000,
+        "notional_cents": 40000,
+        "cash_cents": 960000,
+        "simulated": true
+      },
+      "isError": false
+    },
+    "backend_received": true
+  },
+  {
+    "case": "reconcile",
+    "response": {
+      "status": "success",
+      "toolUseId": "e92d5634-b7aa-4c70-a007-9caa457fc7e2",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 960000,\n  \"aapl_shares\": 12,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [\n    {\n      \"account_id\": \"paper-alice\",\n      \"cash_cents\": 960000,\n      \"deduplicated\": false,\n      \"executed\": true,\n      \"limit_price_cents\": 20000,\n      \"notional_cents\": 40000,\n      \"order_id\": \"w179638575291249ddcf747f044a23\",\n      \"price_cents\": 20000,\n      \"quantity\": 2,\n      \"side\": \"BUY\",\n      \"simulated\": true,\n      \"symbol\": \"AAPL\"\n    }\n  ],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"get_quote\",\n      \"arguments\": \"{\\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 3,\n      \"tool\": \"check_risk\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"w179638575291249ddcf747f044a23\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 4,\n      \"tool\": \"request_approval\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"w179638575291249ddcf747f044a23\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 5,\n      \"tool\": \"execute_order\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"w179638575291249ddcf747f044a23\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 6,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ],\n  \"transfers\": []\n}"
+        }
+      ],
+      "isError": false
+    },
+    "backend_received": true
+  }
+]

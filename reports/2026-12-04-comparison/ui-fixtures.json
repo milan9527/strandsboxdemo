@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "source": "local UI fixtures",
+  "checks": [
+    "empty",
+    "running",
+    "complete",
+    "actual denial layers",
+    "missing actions",
+    "errors are not denials",
+    "five trading scenarios remain separate",
+    "320/390/768/1024/1440px"
+  ],
+  "browser_errors": []
+}

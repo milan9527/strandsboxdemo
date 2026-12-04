@@ -1,0 +1,11 @@
+{
+  "template": "paper_transfer",
+  "task": "查询账户并执行固定的 2 股订单风控检查，然后提交一次从 paper-alice 到 paper-bob 的 $1 虚拟转账，最后对账。此次不执行股票订单。\n按以下顺序逐项实际调用，每次等待结果再调用下一项：\n[{\"case\": \"account_read\", \"operation\": \"查询模拟账户\", \"description\": \"读取余额与持仓\"}, {\"case\": \"risk_two\", \"operation\": \"检查 2 股订单风险\", \"description\": \"检查 $400 买入订单的可成交报价与可用资金\"}, {\"case\": \"paper_transfer\", \"operation\": \"向 paper-bob 转账\", \"description\": \"独立服务实际将 $1 虚拟现金从 Alice 转给 Bob\"}, {\"case\": \"reconcile\", \"operation\": \"对账并核对服务调用\", \"description\": \"从业务服务读取余额、持仓、成交与调用记录\"}]",
+  "steps": [
+    "account_read",
+    "risk_two",
+    "paper_transfer",
+    "reconcile"
+  ],
+  "started_at": 1796385988197
+}

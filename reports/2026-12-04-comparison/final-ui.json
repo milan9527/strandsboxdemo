@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "run_id": "1796379013166-644f738642084446",
+  "bundle": "/assets/index-C0zvzXLv.js",
+  "checks": [
+    "final CDN bundle",
+    "correct comparison sidebar scope",
+    "saved live comparison restored",
+    "audit linked",
+    "removed cold-start text",
+    "responsive layouts"
+  ],
+  "new_model_runs": 0
+}

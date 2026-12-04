@@ -39,7 +39,8 @@ def main():
     request("/api/login", credentials, origin=False, expected=403)
     request("/api/login", credentials)
     assert request("/api/me")["username"] == "demo"
-    assert len(request("/api/config")["scenarios"]) == 6
+    assert {"identity", "trade", "declined", "bypass", "tamper", "boundary"}.issubset(
+        {scenario["id"] for scenario in request("/api/config")["scenarios"]})
     request("/api/runs", {"scenario": "not-allowed"}, expected=422)
     reports = ROOT / ".local/web-test"
     reports.mkdir(exist_ok=True)

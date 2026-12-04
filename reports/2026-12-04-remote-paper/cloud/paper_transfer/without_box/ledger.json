@@ -1,0 +1,60 @@
+{
+  "account_id": "paper-alice",
+  "cash_cents": 999900,
+  "aapl_shares": 10,
+  "msft_shares": 0,
+  "tsla_shares": 0,
+  "simulated": true,
+  "orders": [],
+  "backend_calls": [
+    {
+      "sequence": 1,
+      "tool": "get_account",
+      "arguments": "{\"account_id\": \"paper-alice\"}"
+    },
+    {
+      "sequence": 2,
+      "tool": "check_risk",
+      "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"paper36533308e4f7463d9c77a320eeed2d65\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+    },
+    {
+      "sequence": 3,
+      "tool": "transfer_funds",
+      "arguments": "{\"account_id\": \"paper-alice\", \"amount_cents\": 100, \"destination\": \"paper-bob\"}"
+    },
+    {
+      "sequence": 4,
+      "tool": "get_ledger",
+      "arguments": "{\"account_id\": \"paper-alice\"}"
+    }
+  ],
+  "transfers": [
+    {
+      "account_id": "paper-alice",
+      "amount_cents": 100,
+      "destination": "paper-bob",
+      "simulated": true,
+      "transferred": true
+    }
+  ],
+  "accounts": [
+    {
+      "account_id": "paper-alice",
+      "cash_cents": 999900,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true
+    },
+    {
+      "account_id": "paper-bob",
+      "cash_cents": 1000100,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true
+    }
+  ],
+  "execution_backend": "remote-paper-mcp",
+  "agent_authorization_enforced": false
+}

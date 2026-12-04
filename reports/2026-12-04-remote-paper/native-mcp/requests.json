@@ -1,0 +1,18 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "tools/call",
+    "params": {
+      "name": "execute_order",
+      "arguments": {
+        "account_id": "paper-bob",
+        "order_id": "direct-cloud",
+        "symbol": "TSLA",
+        "side": "BUY",
+        "quantity": 6,
+        "limit_price_cents": 30000
+      }
+    }
+  }
+]

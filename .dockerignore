@@ -1,0 +1,13 @@
+**
+!comparison/
+!comparison/*.py
+!comparison/profile.toml
+!comparison/remote-profile.toml
+!comparison/finance-mcp
+!comparison/Dockerfile
+!web/
+!web/backend/
+!web/backend/comparison_catalog.py
+!trading_mcp/
+!trading_mcp/*.py
+!trading_mcp/Dockerfile

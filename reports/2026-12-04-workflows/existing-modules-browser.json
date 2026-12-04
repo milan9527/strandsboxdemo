@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "run_ids": {
+    "identity": "1796382261234-db8d681547884585",
+    "bypass": "1796382264570-fda440540d444fbe"
+  },
+  "checks": [
+    "login",
+    "five trading scenarios without IAM cards",
+    "independent identity module without trading metrics or audit",
+    "actual IAM identity ALLOW 200 and two DENY 403 results",
+    "three AWS request IDs",
+    "switch modules during active requests without losing results",
+    "shared concurrency limit across modules",
+    "real UI-triggered bypass run",
+    "Box denial",
+    "CloudWatch correlation",
+    "policy view",
+    "run history",
+    "history routes identity and trading runs to their respective modules",
+    "reload restores each module's latest result",
+    "390px mobile layout",
+    "390px identity module layout",
+    "logout"
+  ],
+  "browser_errors": []
+}

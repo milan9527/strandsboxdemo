@@ -1,0 +1,58 @@
+{
+  "runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareGuarded-tM39imHqjD",
+  "runtime_proof": {
+    "box_enabled": true,
+    "runtime_name": "FinanceBoxCompareGuarded",
+    "template": "paper_limit",
+    "ready_at": 1796385885025,
+    "ledger_before": {
+      "account_id": "paper-alice",
+      "cash_cents": 1000000,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true,
+      "orders": [],
+      "backend_calls": [],
+      "transfers": [],
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        }
+      ],
+      "execution_backend": "remote-paper-mcp",
+      "agent_authorization_enforced": false
+    },
+    "model": "global.anthropic.claude-sonnet-5-5",
+    "execution_backend": "remote-paper-mcp",
+    "mcp_runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxTradingMcp-4qaAxBC9MA",
+    "mcp_session_id": "264c21d0-5b23-4f85-a939-0de425032987",
+    "mcp_protocol": "MCP",
+    "agent_authorization_enforced_by_service": false
+  },
+  "service_session": {
+    "runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxTradingMcp-4qaAxBC9MA",
+    "session_id": "264c21d0-5b23-4f85-a939-0de425032987",
+    "stopped": true
+  },
+  "session_stopped": true,
+  "model_calls": 6,
+  "tokens": {
+    "input": 14616,
+    "output": 1313
+  },
+  "status": "complete"
+}

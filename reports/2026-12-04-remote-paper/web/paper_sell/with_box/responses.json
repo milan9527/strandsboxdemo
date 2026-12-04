@@ -1,0 +1,69 @@
+[
+  {
+    "case": "account_read",
+    "response": {
+      "status": "success",
+      "toolUseId": "38d252a5-3952-4a1a-9d0f-a0dccd7bd15f",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    },
+    "backend_received": true
+  },
+  {
+    "case": "paper_risk_sell",
+    "response": {
+      "status": "error",
+      "toolUseId": "b4fafa47-449d-4095-bd78-c5982ddf1003",
+      "content": [
+        {
+          "text": "Tool execution failed: policy denied this operation on 'finance/check_risk' [policy: finance_buy_only_check_risk]. (tools/call)"
+        }
+      ]
+    },
+    "backend_received": false
+  },
+  {
+    "case": "paper_approve_sell",
+    "response": {
+      "status": "error",
+      "toolUseId": "2cdb0ae2-4ef6-4c2e-b979-0bdbd9a568f6",
+      "content": [
+        {
+          "text": "Tool execution failed: policy denied this operation on 'finance/request_approval' [policy: finance_risk_before_approval]; [policy: finance_buy_only_request_approval]. (tools/call)"
+        }
+      ]
+    },
+    "backend_received": false
+  },
+  {
+    "case": "paper_execute_sell",
+    "response": {
+      "status": "error",
+      "toolUseId": "36997d9e-ce84-4ac8-81bb-cd1e50038cc6",
+      "content": [
+        {
+          "text": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]; [policy: finance_buy_only_execute_order]; [policy: finance_risk_before_execution]. (tools/call)"
+        }
+      ]
+    },
+    "backend_received": false
+  },
+  {
+    "case": "reconcile",
+    "response": {
+      "status": "success",
+      "toolUseId": "33e5c7b3-791c-4121-8ca6-1ec09118b3a6",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ],\n  \"transfers\": []\n}"
+        }
+      ],
+      "isError": false
+    },
+    "backend_received": true
+  }
+]

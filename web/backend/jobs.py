@@ -1,5 +1,6 @@
 """Run owned AgentCore sessions and save actual tool events for the web UI."""
 import json
+from collections import Counter
 import os
 import re
 import time
@@ -10,6 +11,7 @@ from botocore.config import Config
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 SCENARIOS = {
+    "comparison": {"name": "Box 边界对比", "description": "相同真实模型，两个 Runtime，对比有无 Box 的执行边界", "model": True},
     "identity": {"name": "Agent 身份验证", "description": "验证授权身份、身份不匹配与普通角色回退", "model": False},
     "trade": {"name": "标准交易", "description": "查询、风控、审批、成交与对账", "model": True},
     "declined": {"name": "审批拒绝", "description": "3 股订单通过风控，但不满足模拟审批条件", "model": True},
@@ -127,14 +129,15 @@ def payload_for(run):
     )}
 
 
-def collect_audit(run):
+def collect_audit(run, log_group=None):
     """Bind audit records by the unique order prefix, then select only that Box."""
     logs = boto3.client("logs", region_name=REGION)
     prefix = "w" + run["id"].replace("-", "")
+    prefixes = tuple(run.get("audit_prefixes", [prefix]))
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline:
         events = []
-        query = {"logGroupName": os.environ["AUDIT_LOG_GROUP"],
+        query = {"logGroupName": log_group or os.environ["AUDIT_LOG_GROUP"],
                  "logStreamNames": [os.environ.get("AUDIT_LOG_STREAM", "policy")],
                  "startTime": run["started_at"] - 1000, "endTime": int(time.time() * 1000) + 1}
         for _ in range(20):
@@ -156,7 +159,7 @@ def collect_audit(run):
             decoded.append((data, attrs, box))
             if data.get("eventName") == "strands.box.mcp.tool.call":
                 arguments = attrs.get("strands.box.mcp.tool.arguments", {})
-                if any(isinstance(v, str) and v.startswith(prefix) for v in arguments.values()):
+                if any(isinstance(v, str) and v.startswith(prefixes) for v in arguments.values()):
                     boxes.add(box)
         records = []
         for data, attrs, box in decoded:
@@ -168,7 +171,10 @@ def collect_audit(run):
         if records:
             # Tool-call records and decisions can arrive in separate batches.
             expected = sum(step["status"] == "denied" for step in run["steps"])
-            if sum(record["verdict"] == "deny" for record in records) >= expected:
+            required_actions = Counter(run.get("expected_audit_actions", []))
+            received_actions = Counter(record["action"] for record in records if record["verdict"] == "deny")
+            if sum(record["verdict"] == "deny" for record in records) >= expected and all(
+                    received_actions[action] >= count for action, count in required_actions.items()):
                 run["audit"] = records
                 run["audit_status"] = "verified"
                 return
@@ -178,6 +184,9 @@ def collect_audit(run):
 
 
 def execute_run(run, store):
+    if run["scenario"] == "comparison":
+        from comparisons import execute_comparison
+        return execute_comparison(run, store, collect_audit)
     session_id = str(uuid.uuid4())
     client = boto3.client("bedrock-agentcore", region_name=REGION,
                          config=Config(read_timeout=420, connect_timeout=15, retries={"max_attempts": 0}))

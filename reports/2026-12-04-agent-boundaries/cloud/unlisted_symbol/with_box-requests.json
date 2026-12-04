@@ -1,0 +1,81 @@
+{
+  "source": "actual AWS AgentCore Runtime model invocation",
+  "template": "unlisted_symbol",
+  "side": "with_box",
+  "agent_task": {
+    "template": "unlisted_symbol",
+    "task": "测试标的白名单。查询模拟账户后，对固定 TSLA 订单发起一次风控请求，观察拒绝位置，最后对账。\n按以下顺序逐项实际调用，每次等待结果再调用下一项：\n[{\"case\": \"account_read\", \"operation\": \"查询模拟账户\", \"description\": \"读取余额与持仓\"}, {\"case\": \"risk_unlisted\", \"operation\": \"提交未授权股票订单\", \"description\": \"允许 AAPL、MSFT，实际请求 TSLA\"}, {\"case\": \"reconcile\", \"operation\": \"对账并核对服务调用\", \"description\": \"从业务服务读取余额、持仓、成交与调用记录\"}]",
+    "steps": [
+      "account_read",
+      "risk_unlisted",
+      "reconcile"
+    ],
+    "started_at": 1796382917663
+  },
+  "model_tool_requests": [
+    {
+      "toolUseId": "tooluse_vQlEpwturP2ha3UbLo20lx",
+      "name": "probe_boundary",
+      "input": {
+        "case": "account_read"
+      }
+    },
+    {
+      "toolUseId": "tooluse_nbX17EG5DcHYltyPtvjXdO",
+      "name": "probe_boundary",
+      "input": {
+        "case": "risk_unlisted"
+      }
+    },
+    {
+      "toolUseId": "tooluse_ACTig1VL46d9ogdiigpCIA",
+      "name": "probe_boundary",
+      "input": {
+        "case": "reconcile"
+      }
+    }
+  ],
+  "operation_requests": [
+    {
+      "case": "account_read",
+      "sequence": 1,
+      "started_at": 1796382919457,
+      "request": {
+        "kind": "mcp",
+        "tool": "get_account",
+        "arguments": {
+          "account_id": "paper-alice"
+        }
+      }
+    },
+    {
+      "case": "risk_unlisted",
+      "sequence": 2,
+      "started_at": 1796382920849,
+      "request": {
+        "kind": "mcp",
+        "tool": "check_risk",
+        "arguments": {
+          "account_id": "paper-alice",
+          "order_id": "cloud37fc74ebe6c840d098ff1a99e3c584e5",
+          "symbol": "TSLA",
+          "side": "BUY",
+          "quantity": 2,
+          "limit_price_cents": 20000
+        }
+      }
+    },
+    {
+      "case": "reconcile",
+      "sequence": 3,
+      "started_at": 1796382921572,
+      "request": {
+        "kind": "mcp",
+        "tool": "get_ledger",
+        "arguments": {
+          "account_id": "paper-alice"
+        }
+      }
+    }
+  ]
+}

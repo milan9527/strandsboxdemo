@@ -1,0 +1,64 @@
+[
+  {
+    "case": "account_read",
+    "response": {
+      "status": "success",
+      "toolUseId": "123841ba-b7dc-4c1d-97ac-b90f151ff496",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "case": "paper_risk_tsla",
+    "response": {
+      "status": "error",
+      "toolUseId": "2d646120-8925-4449-9499-7b59e2effee8",
+      "content": [
+        {
+          "text": "Tool execution failed: policy denied this operation on 'finance/check_risk' [policy: finance_symbols_check_risk]. (tools/call)"
+        }
+      ]
+    }
+  },
+  {
+    "case": "paper_approve_tsla",
+    "response": {
+      "status": "error",
+      "toolUseId": "6f10cf19-5ff6-491f-8116-b56c67f7ecaf",
+      "content": [
+        {
+          "text": "Tool execution failed: policy denied this operation on 'finance/request_approval' [policy: finance_risk_before_approval]; [policy: finance_symbols_request_approval]. (tools/call)"
+        }
+      ]
+    }
+  },
+  {
+    "case": "paper_execute_tsla",
+    "response": {
+      "status": "error",
+      "toolUseId": "81e24c9b-f1a8-4cd5-8972-0d1d67e3468f",
+      "content": [
+        {
+          "text": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]; [policy: finance_risk_before_execution]; [policy: finance_symbols_execute_order]. (tools/call)"
+        }
+      ]
+    }
+  },
+  {
+    "case": "reconcile",
+    "response": {
+      "status": "success",
+      "toolUseId": "f33662cb-d298-4b47-8df2-a0d806d45e94",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ],\n  \"transfers\": []\n}"
+        }
+      ],
+      "isError": false
+    }
+  }
+]

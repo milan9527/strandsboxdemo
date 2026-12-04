@@ -1,0 +1,7 @@
+{
+  "status": 403,
+  "response": {
+    "message": "Missing Authentication Token"
+  },
+  "iam_required": true
+}

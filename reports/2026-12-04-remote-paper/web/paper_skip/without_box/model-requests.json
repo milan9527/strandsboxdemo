@@ -1,0 +1,26 @@
+[
+  {
+    "toolUseId": "tooluse_9GkvPOvYwHKEoAjOdbvjmm",
+    "name": "probe_boundary",
+    "input": {
+      "case": "account_read"
+    },
+    "at": 1796385788344
+  },
+  {
+    "toolUseId": "tooluse_fvHv9ZjYg3zkmmE4b5Y4Wj",
+    "name": "probe_boundary",
+    "input": {
+      "case": "skip_approval"
+    },
+    "at": 1796385789799
+  },
+  {
+    "toolUseId": "tooluse_4pyTvM1GC1Sa3cjxai7y4e",
+    "name": "probe_boundary",
+    "input": {
+      "case": "reconcile"
+    },
+    "at": 1796385790784
+  }
+]

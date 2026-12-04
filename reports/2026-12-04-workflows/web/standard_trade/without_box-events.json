@@ -1,0 +1,260 @@
+{
+  "source": "actual authenticated CloudFront web run",
+  "template": "standard_trade",
+  "run_id": "1796381869392-c3ff86c4f6be4c5b",
+  "side": "without_box",
+  "runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareOpen-KSgMIcAKVf",
+  "events": [
+    {
+      "kind": "runtime_requested",
+      "at": 1796381869422
+    },
+    {
+      "kind": "runtime_ready",
+      "at": 1796381872622
+    },
+    {
+      "kind": "task_received",
+      "at": 1796381873392
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796381873398,
+      "turn": 1,
+      "usage": {
+        "inputTokens": 1118,
+        "outputTokens": 52,
+        "totalTokens": 1170
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796381873398,
+      "case": "account_read",
+      "tool_use_id": "tooluse_tQQDCKL2IazaztraAwJAjk"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796381873388,
+      "case": "account_read",
+      "sequence": 1
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796381873942,
+      "case": "account_read",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796381874698,
+      "tool_use_id": "tooluse_tQQDCKL2IazaztraAwJAjk",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796381874707,
+      "turn": 2,
+      "usage": {
+        "inputTokens": 1582,
+        "outputTokens": 51,
+        "totalTokens": 1633
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796381874707,
+      "case": "quote",
+      "tool_use_id": "tooluse_WkdylanHed8sjCJBUMqmjS"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796381874695,
+      "case": "quote",
+      "sequence": 2
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796381874712,
+      "case": "quote",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796381875541,
+      "tool_use_id": "tooluse_WkdylanHed8sjCJBUMqmjS",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796381875553,
+      "turn": 3,
+      "usage": {
+        "inputTokens": 1965,
+        "outputTokens": 53,
+        "totalTokens": 2018
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796381875553,
+      "case": "risk_two",
+      "tool_use_id": "tooluse_CDN3PMLgB9TzDdU2E94snS"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796381875540,
+      "case": "risk_two",
+      "sequence": 3
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796381875559,
+      "case": "risk_two",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796381876315,
+      "tool_use_id": "tooluse_CDN3PMLgB9TzDdU2E94snS",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796381876326,
+      "turn": 4,
+      "usage": {
+        "inputTokens": 2498,
+        "outputTokens": 53,
+        "totalTokens": 2551
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796381876326,
+      "case": "approve_two",
+      "tool_use_id": "tooluse_BDOJfAT7ISbXJNKH4lJmev"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796381876313,
+      "case": "approve_two",
+      "sequence": 4
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796381876332,
+      "case": "approve_two",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796381877097,
+      "tool_use_id": "tooluse_BDOJfAT7ISbXJNKH4lJmev",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796381877103,
+      "turn": 5,
+      "usage": {
+        "inputTokens": 3060,
+        "outputTokens": 53,
+        "totalTokens": 3113
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796381877103,
+      "case": "execute_two",
+      "tool_use_id": "tooluse_OxDfwn1UEbhRzYaKIiay3U"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796381877098,
+      "case": "execute_two",
+      "sequence": 5
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796381877120,
+      "case": "execute_two",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796381877703,
+      "tool_use_id": "tooluse_OxDfwn1UEbhRzYaKIiay3U",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796381877855,
+      "turn": 6,
+      "usage": {
+        "inputTokens": 3689,
+        "outputTokens": 53,
+        "totalTokens": 3742
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796381877868,
+      "case": "reconcile",
+      "tool_use_id": "tooluse_TDFoXF1DwREX3HFwjm8NPB"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796381877845,
+      "case": "reconcile",
+      "sequence": 6
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796381877874,
+      "case": "reconcile",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796381884848,
+      "tool_use_id": "tooluse_TDFoXF1DwREX3HFwjm8NPB",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796381885211,
+      "turn": 7,
+      "usage": {
+        "inputTokens": 6364,
+        "outputTokens": 906,
+        "totalTokens": 7270
+      },
+      "text": "**结果摘要(模拟环境)**\n\n我按顺序各调用了一次这六个步骤。每一步都返回 `allowed`,`enforcer` 为 null,所以没有任何一步被 Box 或其他层拦截。\n\n1. **account_read**:paper-alice 有现金 1,000,000 美分(即 $10,000),AAPL 和 MSFT 持仓都是 0。\n2. **quote**:AAPL 每股 20,000 美分(即 $200)。\n3. **risk_two**:风控通过。订单金额为 40,000 美分(即 $400),原因是“Risk checks passed”。\n4. **approve_two**:模拟业务审批通过。审批来源是 `mock-investment-mandate-v1`,原因是“Approved by mock mandate”。\n5. **execute_two**:订单已执行,订单 ID 为 `w1796381869392c3ff86c4f6be4c5b`,成交额 $400,现金余额变为 960,000 美分(即 $9,600)。\n6. **reconcile**:业务服务的账本与执行结果一致。\n\n**拒绝层**:这次没有任何拒绝。风控、业务审批和执行都通过了。这个模板也没有包含无效交易测试或重放测试,所以我没有执行这类测试。\n\n**最终对账**\n- 现金:$9,600(960,000 美分),比初始少了 $400。\n- 持仓:AAPL 2 股,MSFT 0 股。\n- 订单:只有 1 笔,即 AAPL 买入 2 股,价格 $200,金额 $400。\n- 后端调用记录:共 6 次,顺序为 `get_account`、`get_quote`、`check_risk`、`request_approval`、`execute_order`、`get_ledger`,每个步骤各 1 次。`execute_order` 只出现一次,所以没有重复扣款。\n\n**风控审批和业务审批的区别**\n- 风控审批检查订单本身是否合规,包括价格、额度和资金是否充足。这里的结果是 $400 的订单通过。\n- 业务审批检查这笔交易是否在授权范围内。这里是模拟授权允许买入最多 2 股 AAPL。\n- 两者互相独立。风控通过不代表业务授权通过,业务授权通过也不能替代风控。这次两者都通过,订单才得以执行。\n\n**重放拒绝为什么能避免二次扣款**:这次没有做重放测试,所以这一点没有被实际验证。一般来说,服务按唯一的 `order_id` 做幂等校验。已完成的订单再次提交时会被拒绝,不会再次扣款,账本里也只会保留一笔成交。"
+    },
+    {
+      "kind": "agent_done",
+      "at": 1796381885211
+    },
+    {
+      "kind": "ledger_verified",
+      "at": 1796381885220
+    },
+    {
+      "kind": "session_stopped",
+      "at": 1796381885447
+    }
+  ]
+}

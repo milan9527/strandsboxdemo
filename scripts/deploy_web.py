@@ -317,6 +317,16 @@ class Deployment:
             pass
         logs.put_retention_policy(logGroupName=log_group, retentionInDays=7)
         account, region = s["account"], self.region
+        comparison_file = ROOT / ".local/comparison-deployment.json"
+        comparison = json.loads(comparison_file.read_text()) if comparison_file.exists() else None
+        runtime_arns = [runtime["runtimeArn"]]
+        audit_groups = [runtime["auditLogGroup"]]
+        if comparison:
+            versions = {key: comparison[key]["runtimeVersion"] for key in ("with_box", "without_box")}
+            if comparison.get("verifiedVersions") != versions:
+                raise RuntimeError("Verify both comparison Runtime versions before deploying the backend")
+            runtime_arns.extend(comparison[key]["runtimeArn"] for key in ("with_box", "without_box"))
+            audit_groups.append(comparison["auditLogGroup"])
         execution = self.role("FinanceBoxWebExecution", [
             {"Effect": "Allow", "Action": "ecr:GetAuthorizationToken", "Resource": "*"},
             {"Effect": "Allow", "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"],
@@ -325,14 +335,19 @@ class Deployment:
              "Resource": f"arn:aws:logs:{region}:{account}:log-group:{log_group}:*"},
             {"Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": s["secret_arn"]}
         ])
-        task = self.role("FinanceBoxWebTask", [
+        task_permissions = [
             {"Effect": "Allow", "Action": ["bedrock-agentcore:InvokeAgentRuntime", "bedrock-agentcore:StopRuntimeSession"],
-             "Resource": [runtime["runtimeArn"], runtime["runtimeArn"] + "/*"]},
+             "Resource": [resource for arn in runtime_arns for resource in (arn, arn + "/*")]},
             {"Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem",
                                           "dynamodb:DeleteItem", "dynamodb:Query"], "Resource": s["table_arn"]},
             {"Effect": "Allow", "Action": "logs:FilterLogEvents",
-             "Resource": f"arn:aws:logs:{region}:{account}:log-group:{runtime['auditLogGroup']}:*"}
-        ])
+             "Resource": [f"arn:aws:logs:{region}:{account}:log-group:{group}:*" for group in audit_groups]}
+        ]
+        if comparison and comparison.get("tradingMcp"):
+            mcp_arn = comparison["tradingMcp"]["runtimeArn"]
+            task_permissions.append({"Effect": "Allow", "Action": "bedrock-agentcore:StopRuntimeSession",
+                                     "Resource": [mcp_arn, mcp_arn + "/*"]})
+        task = self.role("FinanceBoxWebTask", task_permissions)
         tag = "web-" + str(time.time_ns())
         image = s["repository"] + ":" + tag
         subprocess.run(["docker", "tag", NAME + ":latest", image], check=True)
@@ -352,6 +367,13 @@ class Deployment:
         env = {"AWS_REGION": region, "USER_POOL": s["user_pool"], "CLIENT_ID": s["client_id"], "TABLE_NAME": s["table"],
                "PUBLIC_ORIGIN": s["url"], "RUNTIME_ARN": runtime["runtimeArn"], "AUDIT_LOG_GROUP": runtime["auditLogGroup"],
                "AUDIT_LOG_STREAM": runtime["auditLogStream"]}
+        if comparison and comparison.get("tradingMcp"):
+            env["TRADING_MCP_ARN"] = comparison["tradingMcp"]["runtimeArn"]
+        if comparison:
+            env.update(COMPARE_WITH_BOX_ARN=comparison["with_box"]["runtimeArn"],
+                COMPARE_WITHOUT_BOX_ARN=comparison["without_box"]["runtimeArn"],
+                COMPARE_AUDIT_LOG_GROUP=comparison["auditLogGroup"],
+                COMPARE_IMAGE_URI=comparison["imageUri"], COMPARE_ROLE_ARN=comparison["roleArn"])
         definition = ecs.register_task_definition(family=NAME, networkMode="awsvpc",
             requiresCompatibilities=["FARGATE"], cpu="512", memory="1024", executionRoleArn=execution, taskRoleArn=task,
             runtimePlatform={"cpuArchitecture": "ARM64", "operatingSystemFamily": "LINUX"},

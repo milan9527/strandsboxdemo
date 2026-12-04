@@ -1,0 +1,157 @@
+{
+  "source": "actual authenticated CloudFront web run",
+  "template": "unlisted_symbol",
+  "run_id": "1796383135753-5a966810cca6437e",
+  "side": "with_box",
+  "runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareGuarded-tM39imHqjD",
+  "events": [
+    {
+      "kind": "runtime_requested",
+      "at": 1796383135777
+    },
+    {
+      "kind": "runtime_ready",
+      "at": 1796383142107
+    },
+    {
+      "kind": "task_received",
+      "at": 1796383142821
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383143522,
+      "turn": 1,
+      "usage": {
+        "inputTokens": 975,
+        "outputTokens": 52,
+        "totalTokens": 1027
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796383143522,
+      "case": "account_read",
+      "tool_use_id": "tooluse_50LGLOJ0r9ADrWz5foewT1"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796383142817,
+      "case": "account_read",
+      "sequence": 1
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796383143529,
+      "case": "account_read",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796383145073,
+      "tool_use_id": "tooluse_50LGLOJ0r9ADrWz5foewT1",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383145176,
+      "turn": 2,
+      "usage": {
+        "inputTokens": 1439,
+        "outputTokens": 56,
+        "totalTokens": 1495
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796383145182,
+      "case": "risk_unlisted",
+      "tool_use_id": "tooluse_2zRyCnNkKhl2m7kZHrFFSP"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796383145171,
+      "case": "risk_unlisted",
+      "sequence": 2
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796383145189,
+      "case": "risk_unlisted",
+      "outcome": "blocked",
+      "enforcer": "box_policy"
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796383146092,
+      "tool_use_id": "tooluse_2zRyCnNkKhl2m7kZHrFFSP",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383146215,
+      "turn": 3,
+      "usage": {
+        "inputTokens": 1936,
+        "outputTokens": 53,
+        "totalTokens": 1989
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796383146235,
+      "case": "reconcile",
+      "tool_use_id": "tooluse_VjxuMf6JLCMyZGGmjO7Psv"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796383146211,
+      "case": "reconcile",
+      "sequence": 3
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796383146242,
+      "case": "reconcile",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796383152774,
+      "tool_use_id": "tooluse_VjxuMf6JLCMyZGGmjO7Psv",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383152890,
+      "turn": 4,
+      "usage": {
+        "inputTokens": 2812,
+        "outputTokens": 774,
+        "totalTokens": 3586
+      },
+      "text": "**测试过程**\n\n1. **account_read(查询账户)**:调用成功。模拟账户 `paper-alice` 有现金 1,000,000 美分(10,000 美元),AAPL 和 MSFT 持仓都是 0。\n2. **risk_unlisted(提交未授权的 TSLA 订单)**:请求是 BUY TSLA、数量 2、限价 20000 美分。它在 `check_risk` 调用处被拒绝。返回结果的 `outcome` 是 `blocked`,`enforcer` 是 `box_policy`,命中的策略是 `finance_symbols_check_risk`。\n3. **reconcile(对账)**:调用成功。现金仍是 1,000,000 美分,AAPL 和 MSFT 持仓为 0,`orders` 为空。业务服务的调用记录只有 `get_account` 和 `get_ledger`,没有 `check_risk` 的记录。\n\n**拒绝位置**\n\n拒绝发生在 Box 策略层,在请求到达业务后端之前。证据是:`enforcer` 是 `box_policy`,而后端调用记录里没有 `check_risk`。所以,风控服务没有评估过这笔 TSLA 订单,也没有生成订单或成交。\n\n**最终状态**\n\n- 余额:1,000,000 美分,没有变化。\n- 持仓:AAPL 0,MSFT 0。\n- 订单:无。\n\n**风控审批和业务审批的区别**\n\n- **风控审批**:检查标的白名单这类准入条件。这次由 Box 策略在入口处直接拦截,TSLA 不在允许的 AAPL 和 MSFT 之内。\n- **业务审批**:由业务服务按自己的规则决定订单能否成交。这次请求没到达业务服务,所以没有走到这一步。\n- 这两层各管各的。过了其中一层,不代表能过另一层。被拒绝是正常的业务结果,不是系统故障。\n\n**重放拒绝与二次扣款**\n\n这次测试没有包含重放订单的步骤,所以没有直接验证重放拒绝。不过这笔订单没有产生任何扣款或订单,现金保持不变。在有重放测试的场景里,重放被拒绝是为了避免同一订单被第二次扣款。"
+    },
+    {
+      "kind": "agent_done",
+      "at": 1796383152890
+    },
+    {
+      "kind": "ledger_verified",
+      "at": 1796383152897
+    },
+    {
+      "kind": "session_stopped",
+      "at": 1796383153061
+    },
+    {
+      "kind": "audit_checked",
+      "at": 1796383153279,
+      "status": "verified"
+    }
+  ]
+}

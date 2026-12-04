@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "source": "local UI fixtures from fixed tool runs; no model calls",
+  "checks": [
+    "seven templates",
+    "history per template",
+    "separate side requests and responses",
+    "actual parameter values",
+    "320/390/768/1024/1440px layout"
+  ],
+  "browser_errors": []
+}

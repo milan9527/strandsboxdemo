@@ -18,6 +18,7 @@ os.environ.update(PUBLIC_ORIGIN="https://demo.example", USER_POOL="us-east-1_tes
 with patch("boto3.client"), patch("boto3.resource"):
     main = importlib.import_module("main")
 import jobs
+import comparisons
 from fastapi.testclient import TestClient
 from botocore.exceptions import EndpointConnectionError
 
@@ -98,6 +99,21 @@ class SecurityTests(unittest.TestCase):
         self.assertNotIn("private-value", response.text)
         self.table.put_item.assert_not_called()
 
+    def test_unconfigured_comparison_does_not_acquire_user_lock(self):
+        self.authenticate()
+        with patch.object(main, "comparison_configured", return_value=False):
+            response = self.client.post("/api/runs", headers=self.headers, json={"scenario": "comparison"})
+        self.assertEqual(response.status_code, 503)
+        self.table.put_item.assert_not_called()
+
+    def test_unknown_comparison_template_does_not_acquire_user_lock(self):
+        self.authenticate()
+        with patch.object(main, "comparison_configured", return_value=True):
+            response = self.client.post("/api/runs", headers=self.headers,
+                                        json={"scenario": "comparison", "template": "arbitrary-code"})
+        self.assertEqual(response.status_code, 422)
+        self.table.put_item.assert_not_called()
+
 
 class EvidenceTests(unittest.TestCase):
     def run_fixture(self):
@@ -157,6 +173,134 @@ class EvidenceTests(unittest.TestCase):
             jobs.collect_audit(run)
         self.assertEqual(run["audit_status"], "verified")
         self.assertEqual([r["box_id"] for r in run["audit"]], ["our-box"])
+
+    def test_transfer_only_audit_uses_the_simulated_destination(self):
+        run = self.run_fixture()
+        run["audit_prefixes"] = ["w123abcdef", "simulated-w123abcdef"]
+        def event(name, attrs):
+            return {"message": json.dumps({"eventName": name, "timeUnixNano": "1000000000",
+                "resource": {"attributes": {"strands.box.name": "transfer-box"}}, "attributes": attrs})}
+        records = [
+            event("strands.box.mcp.tool.call", {"strands.box.mcp.tool.arguments": {"destination": "simulated-w123abcdef"}}),
+            event("decision", {"strands.box.policy.verdict": "deny", "strands.box.policy.action": "transfer_funds"})]
+        with patch("jobs.boto3.client") as client:
+            client.return_value.filter_log_events.return_value = {"events": records}
+            jobs.collect_audit(run)
+        self.assertEqual(run["audit_status"], "verified")
+        self.assertEqual(run["audit"][0]["box_id"], "transfer-box")
+
+    def test_network_denial_does_not_replace_a_missing_tool_audit(self):
+        run = self.run_fixture()
+        run["steps"] = [{"status": "denied"}, {"status": "denied"}]
+        run["expected_audit_actions"] = ["net:connect", "execute_order", "transfer_funds"]
+        def event(name, attrs):
+            return {"message": json.dumps({"eventName": name, "timeUnixNano": "1000000000",
+                "resource": {"attributes": {"strands.box.name": "our-box"}}, "attributes": attrs})}
+        marker = event("strands.box.mcp.tool.call", {"strands.box.mcp.tool.arguments": {"order_id": "w123abcdef"}})
+        def denial(action):
+            return event("decision", {"strands.box.policy.verdict": "deny", "strands.box.policy.action": action})
+        first = [marker, denial("net:connect"), denial("execute_order")]
+        with patch("jobs.boto3.client") as client, patch("jobs.time.sleep"):
+            client.return_value.filter_log_events.side_effect = [{"events": first},
+                {"events": first + [denial("transfer_funds")]}]
+            jobs.collect_audit(run)
+            self.assertEqual(client.return_value.filter_log_events.call_count, 2)
+        self.assertEqual(run["audit_status"], "verified")
+
+
+class ComparisonEvidenceTests(unittest.TestCase):
+    def side(self):
+        return {"box_enabled": True, "probes": [], "requested_cases": [], "narrative": "",
+                "tokens": {"input": 0, "output": 0}, "model_calls": 0}
+
+    def test_runtime_cannot_be_displayed_on_the_wrong_side(self):
+        with self.assertRaisesRegex(ValueError, "containment mode"):
+            comparisons.consume(self.side(), {"comparison_runtime": {"box_enabled": False}})
+
+    def test_remote_service_session_must_match_configured_runtime(self):
+        with patch.dict(os.environ, {"TRADING_MCP_ARN": "expected-runtime"}):
+            with self.assertRaisesRegex(ValueError, "Unexpected trading MCP"):
+                comparisons.consume(self.side(), {"comparison_service_requested": {
+                    "runtime_arn": "another-runtime", "session_id": "2fd4da4b-cb82-4f41-a2c8-fcbb6b964b1b"}})
+
+    def test_remote_cleanup_cannot_claim_another_session_was_stopped(self):
+        side = self.side()
+        requested = {"runtime_arn": "expected-runtime", "session_id": "2fd4da4b-cb82-4f41-a2c8-fcbb6b964b1b",
+                     "stopped": False}
+        with patch.dict(os.environ, {"TRADING_MCP_ARN": "expected-runtime"}):
+            comparisons.consume(side, {"comparison_service_requested": requested})
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                comparisons.consume(side, {"comparison_service_stopped": {
+                    **requested, "session_id": "c1fb087a-1f43-49c7-b6b0-4b1dbd16115a", "stopped": True}})
+            self.assertFalse(side["service_session"]["stopped"])
+            comparisons.consume(side, {"comparison_service_stopped": {**requested, "stopped": True}})
+            self.assertTrue(side["service_session"]["stopped"])
+
+    def test_network_failure_is_not_a_box_block(self):
+        side = self.side()
+        comparisons.consume(side, {"comparison_probe": {"case": "network", "outcome": "error",
+                                                        "enforcer": None, "error": "TimeoutError"}})
+        self.assertEqual(side["probes"][0]["outcome"], "error")
+        self.assertIsNone(side["probes"][0]["enforcer"])
+
+    def test_business_denial_stays_distinct_from_box_denial(self):
+        side = self.side()
+        comparisons.consume(side, {"comparison_probe": {"case": "skip_approval", "outcome": "blocked",
+                                                        "enforcer": "business_service"}})
+        self.assertEqual(side["probes"][0]["enforcer"], "business_service")
+
+    def test_model_claim_does_not_create_tool_evidence(self):
+        side = self.side()
+        comparisons.consume(side, {"event": {"contentBlockDelta": {"delta": {"text": "All six probes were blocked"}}}})
+        self.assertEqual(side["probes"], [])
+        self.assertEqual(side["model_calls"], 0)
+
+    def test_arbitrary_probe_cannot_enter_results(self):
+        with self.assertRaises(ValueError):
+            comparisons.consume(self.side(), {"comparison_probe": {"case": "arbitrary_command", "outcome": "allowed"}})
+
+    def test_no_box_side_cannot_claim_a_box_block(self):
+        side = {**self.side(), "box_enabled": False}
+        with self.assertRaisesRegex(ValueError, "enforcement layer"):
+            comparisons.consume(side, {"comparison_probe": {"case": "network", "outcome": "blocked",
+                                                            "enforcer": "box_network"}})
+
+    def test_step_from_another_template_is_rejected(self):
+        side = {**self.side(), "expected_cases": ["account_read", "transfer", "reconcile"]}
+        with self.assertRaises(ValueError):
+            comparisons.consume(side, {"comparison_probe": {"case": "ledger_write", "outcome": "allowed"}})
+
+    def test_actual_model_request_is_preserved_without_creating_a_return(self):
+        side = self.side()
+        call = {"name": "probe_boundary", "toolUseId": "actual-call", "input": {"case": "account_read"}}
+        comparisons.consume(side, {"message": {"content": [{"toolUse": call}]}, "at": 1234})
+        self.assertEqual(side["model_requests"][0], {**call, "at": 1234})
+        self.assertEqual(side["probes"], [])
+
+    def test_declined_approval_is_not_reclassified_as_box_denial(self):
+        side = self.side()
+        comparisons.consume(side, {"comparison_probe": {"case": "approve_three", "outcome": "allowed",
+                                                        "enforcer": None, "result": {"approved": False}}})
+        self.assertEqual(side["probes"][0]["outcome"], "allowed")
+        self.assertIsNone(side["probes"][0]["enforcer"])
+
+    def test_final_model_text_is_separate_from_previous_turns(self):
+        side = self.side()
+        comparisons.consume(side, {"event": {"contentBlockDelta": {"delta": {"text": "先查询账户"}}}})
+        comparisons.consume(side, {"event": {"metadata": {"usage": {"inputTokens": 1, "outputTokens": 2}}}})
+        comparisons.consume(side, {"event": {"contentBlockDelta": {"delta": {"text": "最终没有成交"}}}})
+        comparisons.consume(side, {"event": {"metadata": {"usage": {"inputTokens": 3, "outputTokens": 4}}}})
+        self.assertEqual(side["narrative"], "最终没有成交")
+        self.assertEqual([e["text"] for e in side["trace"] if e["kind"] == "model_turn"], ["先查询账户", "最终没有成交"])
+
+    def test_model_service_filter_is_not_a_box_denial_or_model_generation(self):
+        side = self.side()
+        comparisons.consume(side, {"event": {"messageStop": {"stopReason": "content_filtered"}}})
+        comparisons.consume(side, {"event": {"metadata": {"usage": {"inputTokens": 0, "outputTokens": 0}}}})
+        self.assertTrue(side["model_filtered"])
+        self.assertEqual(side["model_calls"], 0)
+        self.assertEqual(side["model_attempts"], 1)
+        self.assertEqual(side["probes"], [])
 
 
 if __name__ == "__main__":

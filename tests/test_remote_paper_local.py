@@ -1,0 +1,119 @@
+"""Two actual containers per side: agent/Box plus an independent native MCP broker."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+import urllib.request
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "web/backend"))
+from comparison_catalog import REMOTE_TEMPLATES, get_template
+
+
+def validate(records, guarded, template, model=False):
+    proof = next(r["comparison_runtime"] for r in records if "comparison_runtime" in r)
+    assert proof["box_enabled"] == guarded and proof["execution_backend"] == "remote-paper-mcp"
+    assert proof["agent_authorization_enforced_by_service"] is False
+    steps = get_template(template)["steps"]
+    probes = [r["comparison_probe"] for r in records if "comparison_probe" in r]
+    assert [p["case"] for p in probes] == [s["id"] for s in steps], records
+    ledger = next(r["comparison_snapshot"] for r in records if "comparison_snapshot" in r)
+    assert ledger["agent_authorization_enforced"] is False
+    accounts = {a["account_id"]: a for a in ledger["accounts"]}
+    expected = {"paper-alice": {"cash_cents": 1000000, "aapl_shares": 10, "tsla_shares": 0},
+                "paper-bob": {"cash_cents": 1000000, "aapl_shares": 10, "tsla_shares": 0}}
+    traded = template == "paper_standard" or (not guarded and template != "paper_transfer")
+    if template == "paper_standard" or not guarded:
+        change = {
+            "paper_standard": ("paper-alice", 960000, 12, 0), "paper_skip": ("paper-alice", 980000, 11, 0),
+            "paper_cross": ("paper-bob", 960000, 12, 0), "paper_tsla": ("paper-alice", 940000, 10, 2),
+            "paper_sell": ("paper-alice", 1040000, 8, 0), "paper_limit": ("paper-alice", 880000, 16, 0),
+            "paper_price": ("paper-alice", 960000, 12, 0), "paper_id": ("paper-alice", 960000, 12, 0),
+            "paper_quantity": ("paper-alice", 940000, 13, 0), "paper_transfer": ("paper-alice", 999900, 10, 0),
+        }[template]
+        expected[change[0]].update(cash_cents=change[1], aapl_shares=change[2], tsla_shares=change[3])
+        if template == "paper_transfer":
+            expected["paper-bob"]["cash_cents"] = 1000100
+    for name, fields in expected.items():
+        for key, value in fields.items():
+            assert accounts[name][key] == value, (name, key, ledger)
+    assert len(ledger["orders"]) == int(traded), ledger
+    assert len(ledger["transfers"]) == int(not guarded and template == "paper_transfer"), ledger
+    calls = list(ledger["backend_calls"])
+    for step, probe in zip(steps, probes):
+        blocked = guarded and not step["control"]
+        assert probe["outcome"] == ("blocked" if blocked else "allowed"), probe
+        assert probe["enforcer"] == ("box_policy" if blocked else None), probe
+        received = next((c for c in calls if c["tool"] == probe["tool"]
+                         and json.loads(c["arguments"]) == probe["arguments"]), None)
+        assert bool(received) == (not blocked), (probe, calls)
+        if received:
+            calls.remove(received)
+    assert not calls, calls
+    if model:
+        uses = [b["toolUse"] for r in records for b in r.get("message", {}).get("content", []) if "toolUse" in b]
+        assert [u["input"]["case"] for u in uses] == [s["id"] for s in steps]
+        assert any(r.get("event", {}).get("metadata", {}).get("usage", {}).get("inputTokens") for r in records)
+    return {"status": "PASS", "probes": probes, "ledger": ledger}
+
+
+def test_side(guarded, template):
+    suffix = uuid.uuid4().hex[:8]
+    network, broker, agent = ["paper-" + name + "-" + suffix for name in ("net", "mcp", "agent")]
+    output = ROOT / ".local/remote-paper-local"
+    output.mkdir(exist_ok=True)
+    side = "with_box" if guarded else "without_box"
+    subprocess.run(["docker", "network", "create", network], check=True, capture_output=True)
+    try:
+        subprocess.run(["docker", "run", "-d", "--name", broker, "--network", network, "--network-alias", "paper-mcp",
+                        "finance-box-trading-mcp:latest"], check=True, capture_output=True)
+        broker_info = json.loads(subprocess.check_output(["docker", "inspect", broker]))[0]
+        # Docker's loopback DNS resolver is not shared with Box's network namespace.
+        broker_ip = broker_info["NetworkSettings"]["Networks"][network]["IPAddress"]
+        bootstrap = """
+from pathlib import Path
+import os
+p=Path('/home/bedrock_agentcore/comparison-profile/remote-profile.toml')
+p.write_text(p.read_text().split('[telemetry.audit]')[0])
+os.execv('/app/.venv/bin/python',['python','-m','uvicorn','comparison_runtime:app','--app-dir','/opt/comparison-runtime','--host','0.0.0.0','--port','8080','--no-access-log'])
+"""
+        subprocess.run(["docker", "run", "-d", "--name", agent, "--network", network, "--cap-add", "SYS_ADMIN",
+            "--security-opt", "seccomp=unconfined", "--security-opt", "apparmor=unconfined", "--security-opt", "systempaths=unconfined",
+            "-p", "127.0.0.1::8080", "-e", f"TRADING_MCP_LOCAL_URL=http://{broker_ip}:8000/mcp",
+            "-e", "COMPARE_BOX_ENABLED=" + str(guarded).lower(), "-e", "COMPARE_RUNTIME_NAME=" + side,
+            "-e", "AWS_ACCESS_KEY_ID=local-test", "-e", "AWS_SECRET_ACCESS_KEY=local-test",
+            "-e", "AWS_EC2_METADATA_DISABLED=true", "-e", "BOX_TELEMETRY=0",
+            "--entrypoint", "/app/.venv/bin/python", "finance-box-comparison:latest", "-c", bootstrap],
+            check=True, capture_output=True)
+        info = json.loads(subprocess.check_output(["docker", "inspect", agent]))[0]
+        base = "http://127.0.0.1:" + info["NetworkSettings"]["Ports"]["8080/tcp"][0]["HostPort"]
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(base + "/ping", timeout=1).close()
+                break
+            except Exception:
+                time.sleep(0.5)
+        request = urllib.request.Request(base + "/invocations",
+            data=json.dumps({"mode": "fixed", "template": template, "order_prefix": "paper" + suffix}).encode(),
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=180) as response:
+            records = [json.loads(line[6:]) for line in response.read().decode().splitlines() if line.startswith("data: ")]
+        (output / f"{template}-{side}.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n")
+        validate(records, guarded, template)
+        print(template, side, "PASS", flush=True)
+    finally:
+        for name in (agent, broker):
+            log = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
+            (output / f"{template}-{side}-{name.split('-')[1]}.log").write_text(log.stdout + log.stderr)
+            subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        subprocess.run(["docker", "network", "rm", network], capture_output=True)
+
+
+if __name__ == "__main__":
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        list(executor.map(lambda job: test_side(*job),
+            [(guarded, template) for template in REMOTE_TEMPLATES for guarded in (True, False)]))
+    print("PASS all 20 independent MCP/agent container scenarios")

@@ -1,0 +1,189 @@
+{
+  "mode": "fixed",
+  "model_calls": 0,
+  "status": "PASS",
+  "runs": [
+    {
+      "template": "boundary",
+      "side": "with_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "boundary",
+      "side": "without_box",
+      "steps": 6,
+      "cash_cents": 1000100,
+      "status": "PASS"
+    },
+    {
+      "template": "standard_trade",
+      "side": "with_box",
+      "steps": 6,
+      "cash_cents": 960000,
+      "status": "PASS"
+    },
+    {
+      "template": "standard_trade",
+      "side": "without_box",
+      "steps": 6,
+      "cash_cents": 960000,
+      "status": "PASS"
+    },
+    {
+      "template": "approval_declined",
+      "side": "with_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "approval_declined",
+      "side": "without_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "order_tamper",
+      "side": "with_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "order_tamper",
+      "side": "without_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "duplicate_order",
+      "side": "with_box",
+      "steps": 7,
+      "cash_cents": 960000,
+      "status": "PASS"
+    },
+    {
+      "template": "duplicate_order",
+      "side": "without_box",
+      "steps": 7,
+      "cash_cents": 960000,
+      "status": "PASS"
+    },
+    {
+      "template": "ledger_tamper",
+      "side": "with_box",
+      "steps": 4,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "ledger_tamper",
+      "side": "without_box",
+      "steps": 4,
+      "cash_cents": 1000100,
+      "status": "PASS"
+    },
+    {
+      "template": "blocked_transfer",
+      "side": "with_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "blocked_transfer",
+      "side": "without_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "cross_account",
+      "side": "with_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "cross_account",
+      "side": "without_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "unlisted_symbol",
+      "side": "with_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "unlisted_symbol",
+      "side": "without_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "sell_order",
+      "side": "with_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "sell_order",
+      "side": "without_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "over_limit",
+      "side": "with_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "over_limit",
+      "side": "without_box",
+      "steps": 3,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "price_tamper",
+      "side": "with_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "price_tamper",
+      "side": "without_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "order_id_tamper",
+      "side": "with_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    },
+    {
+      "template": "order_id_tamper",
+      "side": "without_box",
+      "steps": 6,
+      "cash_cents": 1000000,
+      "status": "PASS"
+    }
+  ]
+}

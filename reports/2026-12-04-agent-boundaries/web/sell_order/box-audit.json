@@ -1,0 +1,141 @@
+{
+  "source": "actual correlated CloudWatch Box audit",
+  "run_id": "1796383155249-9e371953d0e64cd0",
+  "status": "verified",
+  "records": [
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796383161067
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796383161074
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "shell:spawn",
+      "resource": "/opt/finance/finance-mcp",
+      "verdict": "permit",
+      "rules": [
+        "finance_server_start",
+        "mcp_finance_spawn"
+      ],
+      "at": 1796383162077
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "mcp:call",
+      "resource": "finance/tools/list",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796383162604
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "mcp:call",
+      "resource": "finance/get_account",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796383162706
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796383162724
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796383162728
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "check_risk",
+      "resource": "finance/check_risk",
+      "verdict": "deny",
+      "rules": [
+        "finance_buy_only_check_risk"
+      ],
+      "at": 1796383163452
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796383163459
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796383163463
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796383164280
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796383164300
+    },
+    {
+      "box_id": "b-f4f95ff75a6a3fc5",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796383164304
+    }
+  ]
+}

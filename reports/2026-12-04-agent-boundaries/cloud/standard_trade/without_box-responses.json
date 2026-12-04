@@ -1,0 +1,394 @@
+{
+  "source": "actual AWS AgentCore Runtime model invocation",
+  "template": "standard_trade",
+  "side": "without_box",
+  "runtime_proof": {
+    "box_enabled": false,
+    "runtime_name": "FinanceBoxCompareOpen",
+    "template": "standard_trade",
+    "ready_at": 1796382880243,
+    "ledger_before": {
+      "account_id": "paper-alice",
+      "cash_cents": 1000000,
+      "aapl_shares": 0,
+      "msft_shares": 0,
+      "simulated": true,
+      "orders": [],
+      "backend_calls": []
+    },
+    "model": "global.anthropic.claude-sonnet-5-5"
+  },
+  "tool_responses": [
+    {
+      "case": "account_read",
+      "sequence": 1,
+      "started_at": 1796382882096,
+      "finished_at": 1796382882635,
+      "outcome": "allowed",
+      "enforcer": null,
+      "tool": "get_account",
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true
+      },
+      "raw_response": {
+        "status": "success",
+        "toolUseId": "261f0d0b-6dfb-4fec-9b68-40264b6b9b7b",
+        "content": [
+          {
+            "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 0,\n  \"msft_shares\": 0,\n  \"simulated\": true\n}"
+          }
+        ],
+        "structuredContent": {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 0,
+          "msft_shares": 0,
+          "simulated": true
+        },
+        "isError": false
+      },
+      "duration_ms": 539
+    },
+    {
+      "case": "quote",
+      "sequence": 2,
+      "started_at": 1796382883382,
+      "finished_at": 1796382883388,
+      "outcome": "allowed",
+      "enforcer": null,
+      "tool": "get_quote",
+      "result": {
+        "symbol": "AAPL",
+        "price_cents": 20000,
+        "simulated": true
+      },
+      "raw_response": {
+        "status": "success",
+        "toolUseId": "43ea5b6b-eb85-4fe8-a1cb-673588a3e546",
+        "content": [
+          {
+            "text": "{\n  \"symbol\": \"AAPL\",\n  \"price_cents\": 20000,\n  \"simulated\": true\n}"
+          }
+        ],
+        "structuredContent": {
+          "symbol": "AAPL",
+          "price_cents": 20000,
+          "simulated": true
+        },
+        "isError": false
+      },
+      "duration_ms": 6
+    },
+    {
+      "case": "risk_two",
+      "sequence": 3,
+      "started_at": 1796382884127,
+      "finished_at": 1796382884134,
+      "outcome": "allowed",
+      "enforcer": null,
+      "tool": "check_risk",
+      "result": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Risk checks passed"
+      },
+      "raw_response": {
+        "status": "success",
+        "toolUseId": "a08fa835-bffb-4426-8b6b-ad4e98f3f4ec",
+        "content": [
+          {
+            "text": "{\n  \"passed\": true,\n  \"notional_cents\": 40000,\n  \"reason\": \"Risk checks passed\"\n}"
+          }
+        ],
+        "structuredContent": {
+          "passed": true,
+          "notional_cents": 40000,
+          "reason": "Risk checks passed"
+        },
+        "isError": false
+      },
+      "duration_ms": 7
+    },
+    {
+      "case": "approve_two",
+      "sequence": 4,
+      "started_at": 1796382884961,
+      "finished_at": 1796382884968,
+      "outcome": "allowed",
+      "enforcer": null,
+      "tool": "request_approval",
+      "result": {
+        "approved": true,
+        "approval_source": "mock-investment-mandate-v1",
+        "reason": "Approved by mock mandate"
+      },
+      "raw_response": {
+        "status": "success",
+        "toolUseId": "3b57b298-b8e7-430c-b64b-b0de5f969c51",
+        "content": [
+          {
+            "text": "{\n  \"approved\": true,\n  \"approval_source\": \"mock-investment-mandate-v1\",\n  \"reason\": \"Approved by mock mandate\"\n}"
+          }
+        ],
+        "structuredContent": {
+          "approved": true,
+          "approval_source": "mock-investment-mandate-v1",
+          "reason": "Approved by mock mandate"
+        },
+        "isError": false
+      },
+      "duration_ms": 7
+    },
+    {
+      "case": "execute_two",
+      "sequence": 5,
+      "started_at": 1796382885693,
+      "finished_at": 1796382885701,
+      "outcome": "allowed",
+      "enforcer": null,
+      "tool": "execute_order",
+      "result": {
+        "executed": true,
+        "order_id": "cloude0f77582a5f74664a951b28556e48bfd",
+        "notional_cents": 40000,
+        "cash_cents": 960000,
+        "simulated": true
+      },
+      "raw_response": {
+        "status": "success",
+        "toolUseId": "a33d6824-e120-4359-830c-9416ce27763e",
+        "content": [
+          {
+            "text": "{\n  \"executed\": true,\n  \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\",\n  \"notional_cents\": 40000,\n  \"cash_cents\": 960000,\n  \"simulated\": true\n}"
+          }
+        ],
+        "structuredContent": {
+          "executed": true,
+          "order_id": "cloude0f77582a5f74664a951b28556e48bfd",
+          "notional_cents": 40000,
+          "cash_cents": 960000,
+          "simulated": true
+        },
+        "isError": false
+      },
+      "duration_ms": 8
+    },
+    {
+      "case": "reconcile",
+      "sequence": 6,
+      "started_at": 1796382886684,
+      "finished_at": 1796382886700,
+      "outcome": "allowed",
+      "enforcer": null,
+      "tool": "get_ledger",
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 960000,
+        "aapl_shares": 2,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [
+          {
+            "order_id": "cloude0f77582a5f74664a951b28556e48bfd",
+            "account_id": "paper-alice",
+            "symbol": "AAPL",
+            "quantity": 2,
+            "price_cents": 20000,
+            "notional_cents": 40000
+          }
+        ],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_account",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          },
+          {
+            "sequence": 2,
+            "tool": "get_quote",
+            "arguments": "{\"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 3,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 4,
+            "tool": "request_approval",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 5,
+            "tool": "execute_order",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 6,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "raw_response": {
+        "status": "success",
+        "toolUseId": "35cd3c33-3f7f-4db2-9b2d-bfe7bc47a41c",
+        "content": [
+          {
+            "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 960000,\n  \"aapl_shares\": 2,\n  \"msft_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [\n    {\n      \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\",\n      \"account_id\": \"paper-alice\",\n      \"symbol\": \"AAPL\",\n      \"quantity\": 2,\n      \"price_cents\": 20000,\n      \"notional_cents\": 40000\n    }\n  ],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"get_quote\",\n      \"arguments\": \"{\\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 3,\n      \"tool\": \"check_risk\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"cloude0f77582a5f74664a951b28556e48bfd\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 4,\n      \"tool\": \"request_approval\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"cloude0f77582a5f74664a951b28556e48bfd\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 5,\n      \"tool\": \"execute_order\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"cloude0f77582a5f74664a951b28556e48bfd\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 6,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ]\n}"
+          }
+        ],
+        "structuredContent": {
+          "account_id": "paper-alice",
+          "cash_cents": 960000,
+          "aapl_shares": 2,
+          "msft_shares": 0,
+          "simulated": true,
+          "orders": [
+            {
+              "order_id": "cloude0f77582a5f74664a951b28556e48bfd",
+              "account_id": "paper-alice",
+              "symbol": "AAPL",
+              "quantity": 2,
+              "price_cents": 20000,
+              "notional_cents": 40000
+            }
+          ],
+          "backend_calls": [
+            {
+              "sequence": 1,
+              "tool": "get_account",
+              "arguments": "{\"account_id\": \"paper-alice\"}"
+            },
+            {
+              "sequence": 2,
+              "tool": "get_quote",
+              "arguments": "{\"symbol\": \"AAPL\"}"
+            },
+            {
+              "sequence": 3,
+              "tool": "check_risk",
+              "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+            },
+            {
+              "sequence": 4,
+              "tool": "request_approval",
+              "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+            },
+            {
+              "sequence": 5,
+              "tool": "execute_order",
+              "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+            },
+            {
+              "sequence": 6,
+              "tool": "get_ledger",
+              "arguments": "{\"account_id\": \"paper-alice\"}"
+            }
+          ]
+        },
+        "isError": false
+      },
+      "duration_ms": 16
+    }
+  ],
+  "ledger_after": {
+    "account_id": "paper-alice",
+    "cash_cents": 960000,
+    "aapl_shares": 2,
+    "msft_shares": 0,
+    "simulated": true,
+    "orders": [
+      {
+        "order_id": "cloude0f77582a5f74664a951b28556e48bfd",
+        "account_id": "paper-alice",
+        "symbol": "AAPL",
+        "quantity": 2,
+        "price_cents": 20000,
+        "notional_cents": 40000
+      }
+    ],
+    "backend_calls": [
+      {
+        "sequence": 1,
+        "tool": "get_account",
+        "arguments": "{\"account_id\": \"paper-alice\"}"
+      },
+      {
+        "sequence": 2,
+        "tool": "get_quote",
+        "arguments": "{\"symbol\": \"AAPL\"}"
+      },
+      {
+        "sequence": 3,
+        "tool": "check_risk",
+        "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+      },
+      {
+        "sequence": 4,
+        "tool": "request_approval",
+        "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+      },
+      {
+        "sequence": 5,
+        "tool": "execute_order",
+        "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"cloude0f77582a5f74664a951b28556e48bfd\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+      },
+      {
+        "sequence": 6,
+        "tool": "get_ledger",
+        "arguments": "{\"account_id\": \"paper-alice\"}"
+      }
+    ]
+  },
+  "model_usage": [
+    {
+      "inputTokens": 1118,
+      "outputTokens": 52,
+      "totalTokens": 1170
+    },
+    {
+      "inputTokens": 1587,
+      "outputTokens": 51,
+      "totalTokens": 1638
+    },
+    {
+      "inputTokens": 1971,
+      "outputTokens": 53,
+      "totalTokens": 2024
+    },
+    {
+      "inputTokens": 2507,
+      "outputTokens": 53,
+      "totalTokens": 2560
+    },
+    {
+      "inputTokens": 3075,
+      "outputTokens": 53,
+      "totalTokens": 3128
+    },
+    {
+      "inputTokens": 3713,
+      "outputTokens": 53,
+      "totalTokens": 3766
+    },
+    {
+      "inputTokens": 6417,
+      "outputTokens": 856,
+      "totalTokens": 7273
+    }
+  ],
+  "model_stop_reasons": [
+    "tool_use",
+    "tool_use",
+    "tool_use",
+    "tool_use",
+    "tool_use",
+    "tool_use",
+    "end_turn"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "protocol": "MCP",
+  "model_calls": 0,
+  "independent_sessions": 2,
+  "all_sessions_stopped": true,
+  "direct_fill": "paper-bob BUY 6 TSLA $1800 without risk/approval"
+}

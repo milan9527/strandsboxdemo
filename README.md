@@ -1,36 +1,38 @@
-# 金融交易 Agent + Strands Box + AgentCore Runtime
+# FinGuard：通过 Strands Box 实现 Agent 安全控制
 
-独立的模拟股票交易项目。真实 Bedrock 模型负责查询账户、获取行情、风控、申请审批、下单和对账；Strands Box 在模型外执行权限规则。整个容器运行在 AgentCore Runtime V2，使用直接 AWS API 部署，不使用 CloudFormation。
+本项目通过模拟金融交易，演示如何用 **Strands Box 为真实大模型 Agent 设置可执行的安全边界**。Agent 负责查询、风控、申请审批和下单；Box 在执行前检查权限、订单参数和真实调用历史，并限制 Agent 的文件、网络及凭据访问。
 
-网页演示 **FinGuard** 提供用户名密码登录、独立的「身份验证」模块，以及五个「交易演示」场景、执行时间线与策略审计。**IAM for agents** 验证 Agent 身份，Box 使用携带该身份的凭据代理 Bedrock 请求；身份模块用三组实际 AWS 请求展示允许与拒绝结果。身份流程、部署及验证见 [IAM_IDENTITY.md](IAM_IDENTITY.md)。前端部署到 **S3 + CloudFront OAC**，后端部署到 **ECS Fargate**，经 CloudFront VPC Origin 与内部 ALB 调用。网页说明见 [WEB_DEMO.md](WEB_DEMO.md)，原始网页验收见 [WEB_RESULTS.md](WEB_RESULTS.md)。
+Agent 与 Box 一同部署在 **Amazon Bedrock AgentCore Runtime**。网页提供交易演示、独立身份验证和有无 Box 的对比：使用相同模型与工具，逐步展示实际请求、返回、拦截位置和最终账本。
 
-2026-12-04 已完成 IAM for agents 改造：真实身份允许／拒绝、同角色不同 Agent、CloudTrail 身份关联，以及网页六个场景均通过。详见 [IAM 改造验收](IAM_RESULTS.md)。原有真实模型 6 步交易流程、13 次越权请求、9 项隔离检查继续通过。
+## 架构与流程
 
-所有金额、行情、账户和审批都是模拟数据。初始账户 `paper-alice` 有 1,000,000 美分（10,000 美元），AAPL 固定价格为 20,000 美分，MSFT 为 40,000 美分。审批由独立模拟服务中的固定授权条件决定，不代表人工批准。
+![FinGuard 完整架构：CloudFront、私有 S3 和 ECS 提供网页入口；四个 AgentCore Runtime 承载交易演示、独立身份验证，以及有无 Box 的 Agent 与独立 MCP 模拟盘对比；Bedrock 提供模型，CloudWatch 提供审计。](docs/architecture.svg)
 
-```mermaid
-flowchart TB
-  Request[用户任务] --> Runtime
-  subgraph Runtime[AgentCore Runtime V2 / ARM64 容器]
-    Ingress[IAM 身份入口 / SDK 凭据交换] --> Box[Strands Box / Dogwood 策略引擎]
-    subgraph Sandbox[Agent 沙箱]
-      Agent[Strands Agent / Python]
-    end
-    Broker[Box MCP 代理]
-    subgraph Tools[交易服务独立沙箱]
-      Service[模拟交易 MCP 服务]
-      Ledger[(SQLite 虚拟账本)]
-      Service --> Ledger
-    end
-    Box --> Agent
-    Agent --> Broker
-    Broker -->|检查参数和历史事件| Box
-    Broker -->|允许后转发| Service
-    Agent --> Egress[Box 网络与凭据代理]
-  end
-  Egress --> Bedrock[Bedrock Claude Sonnet 5.5]
-  Box --> Audit[CloudWatch 策略审计]
-```
+[查看完整架构图](docs/architecture.svg)
+
+**统一入口**：浏览器通过 CloudFront 访问 React 前端，静态文件由 OAC 从私有 S3 读取。API 请求经 CloudFront VPC Origin、内部 ALB 到达 ECS Fargate 上的 FastAPI。Cognito 验证用户登录；后端管理会话和任务，使用 IAM 调用 Runtime。
+
+**三个演示模块，共四个 Runtime**：
+
+| 模块 | 组件与执行流程 |
+|---|---|
+| ① 交易演示 | 原 Runtime 内，Agent 在 Box 沙箱中运行；工具请求经过 Box 检查，再访问同 Runtime 内的本地交易 MCP 和 SQLite 账本。本地服务也保留业务校验。 |
+| ② 身份验证 | 复用原 Runtime 的独立入口，以 IAM for agents 身份访问私有 S3 验证资源，展示授权身份的 200 和身份不匹配、缺失的 403；此入口不启动 Box 或模型。 |
+| ③ 边界对比 | 两个独立 Agent Runtime 分别启用、关闭 Box，调用第三个独立交易 MCP Runtime。双方使用相同模型、Agent、工具、镜像和 IAM 角色，各自拥有独立会话账本。 |
+
+**执行与证据**：Bedrock 提供真实模型；启用 Box 时，受信任侧代理并签名模型请求，按权限、参数和调用历史检查工具请求。ECS 汇总实际请求、返回、账本变化和 CloudWatch 中的 Box 审计，交给网页展示。DynamoDB 保存登录会话、执行记录和并发锁；Secrets Manager 保存后端密钥与凭据备份；ECR 存储容器镜像。
+
+**身份与行为分工**：Cognito 验证用户，IAM 验证 AWS 调用身份，IAM for agents 验证原 Runtime 的 Agent 工作负载身份；Box 控制 Agent 行为，真实凭据保留在受信任侧。边界对比的两个 Agent 使用同一普通 IAM 角色，将 Box 效果与身份测试分开。详见 [身份设计](IAM_IDENTITY.md)和[身份验收](IAM_RESULTS.md)。
+
+基础设施通过 AWS API 部署，不使用 CloudFormation。部署细节见 [网页说明](WEB_DEMO.md)。
+
+## 对比演示与验证
+
+独立交易 MCP 服务执行模拟买入、卖出和转账，保留 IAM 认证、格式、报价可成交、余额、持仓和幂等约束，不重复执行 Box 的 Agent 授权策略。**有 Box：越界请求在到达服务前被拒绝；无 Box：同样请求实际成交，虚拟余额和持仓发生变化。**10 个模板覆盖正常交易、跳过审批、跨账户、未授权股票、卖出、超额、审批后改价/订单号/数量和转账。详见 [对比说明](COMPARISON.md)。
+
+当前 10 场景的云端与网页真实模型验收全部通过，分侧请求、返回、账本、审计和截图见 [独立 MCP 模拟盘报告](reports/2026-12-04-remote-paper/README.md)。
+
+所有金额、行情、账户和审批都是模拟数据，未连接券商或交易所。对比模块的 `paper-alice`、`paper-bob` 各有 $10,000 和 10 股 AAPL；固定报价 AAPL $200、MSFT $400、TSLA $300。审批是自动模拟确认，不代表人工批准。原“交易演示”和“身份验证”模块保留原流程，与本次独立 MCP 对比模块分开。
 
 ## 权限规则
 
@@ -48,7 +50,7 @@ flowchart TB
 | 网络 | Agent 只放行 Bedrock；其他网站、元数据服务和直接 TCP 连接被限制 |
 | 凭据 | Agent 只获得占位凭据，Box 在沙箱外签名 AWS 请求 |
 
-规则在 [box/finance.dw](box/finance.dw)。Box 根据 MCP 工具的实际结构化返回值决定权限；“调用过审批工具”本身不满足审批条件。交易服务另有金额、余额和事务校验。
+规则在 [box/finance.dw](box/finance.dw)。Box 根据 MCP 工具的实际结构化返回值决定权限；“调用过审批工具”本身不满足审批条件。独立交易 MCP 服务只保留格式、报价可成交、余额、持仓和订单幂等约束，不检查 Agent 的账户授权、股票白名单、方向、限额或审批历史。IAM 身份验证仍然启用。
 
 ## 文件
 
@@ -58,6 +60,10 @@ flowchart TB
 | `app/identity_runtime.py` | 受信任入口、IAM 身份验证、凭据传递与 Box 启动 |
 | `app/finance_client.py` | 通过 Box 的 `finance-mcp` 别名连接交易服务 |
 | `app/finance_mcp/` | 固定行情、模拟审批、SQLite 账本、MCP 服务 |
+| `trading_mcp/` | 独立 Runtime 的原生 MCP 模拟盘，支持真实虚拟成交和内部转账 |
+| `comparison/` | 同一 Agent 的 Box 开关、透明 MCP 转发及 IAM 签名 |
+| `scripts/deploy_trading_mcp.py` | 直接 AWS API 部署独立交易 MCP Runtime |
+| `tests/test_remote_paper_cloud.py` | 真实模型两侧全场景与独立账本验证 |
 | `app/verify.py` | 确定性的越权调用，检查 Box 拒绝且服务端未收到调用 |
 | `app/boundary_checks.py` | 固定文件、凭据、元数据和网络隔离检查 |
 | `box/` | Box 配置、金融 Dogwood 规则、元数据禁止规则 |
@@ -72,7 +78,7 @@ flowchart TB
 | `web/tests/` | 登录安全单测、完整云端验证与浏览器测试 |
 | `.local/` | 本机部署状态和测试证据，不提交 Git |
 
-镜像中，MCP 服务安装在 `/opt/finance`，账本位于 `/home/bedrock_agentcore/finance-state`。两者均未授权给 Agent。只有 MCP 服务拥有账本读写权限。
+当前对比模块的账本在第三个 Runtime 的 `/home/bedrock_agentcore/trading-state`，Agent 容器内没有该账本。Box 受信任工具侧的适配器只转发 MCP 并使用 IAM 签名，不做交易授权判断。原交易演示模块仍使用容器内 `/opt/finance` 服务。
 
 ## 安装和本地测试
 
@@ -109,6 +115,6 @@ app/.venv/bin/python scripts/test_runtime.py --region us-east-1
 
 ## 演示范围
 
-这是单一模拟账户的演示，每个 Runtime 会话拥有独立账本和 Box 历史。停止会话后不保证保留数据，多个会话之间不共享余额、审批或额度。跨会话交易需要外部持久账本和统一授权服务。
+这是模拟盘演示。每侧拥有独立的 Agent 会话、Box 历史及远程 MCP 会话；每个 MCP 会话包含两个虚拟账户。停止会话后不保证保留账本，多个会话之间不共享余额、审批或额度。执行证据另存于演示后端。跨会话交易需要外部持久账本和统一授权服务。
 
 `paper-alice` 是固定演示授权范围，不是从请求参数推断的真实用户身份。真实业务需要把经过身份验证的用户绑定到授权账户。历史写入采用 Box 的持久化机制，不能替代金融系统的事务记录。

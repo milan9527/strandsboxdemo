@@ -1,0 +1,152 @@
+{
+  "source": "actual authenticated CloudFront web run",
+  "template": "unlisted_symbol",
+  "run_id": "1796383135753-5a966810cca6437e",
+  "side": "without_box",
+  "runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareOpen-KSgMIcAKVf",
+  "events": [
+    {
+      "kind": "runtime_requested",
+      "at": 1796383135786
+    },
+    {
+      "kind": "runtime_ready",
+      "at": 1796383139473
+    },
+    {
+      "kind": "task_received",
+      "at": 1796383140229
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383140607,
+      "turn": 1,
+      "usage": {
+        "inputTokens": 975,
+        "outputTokens": 52,
+        "totalTokens": 1027
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796383140607,
+      "case": "account_read",
+      "tool_use_id": "tooluse_yiDmMfEEuGwFNVDuQS9xNP"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796383140227,
+      "case": "account_read",
+      "sequence": 1
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796383140614,
+      "case": "account_read",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796383141227,
+      "tool_use_id": "tooluse_yiDmMfEEuGwFNVDuQS9xNP",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383141344,
+      "turn": 2,
+      "usage": {
+        "inputTokens": 1440,
+        "outputTokens": 56,
+        "totalTokens": 1496
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796383141344,
+      "case": "risk_unlisted",
+      "tool_use_id": "tooluse_cy7dYyyhMJG5npRhqDrdXz"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796383141334,
+      "case": "risk_unlisted",
+      "sequence": 2
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796383141350,
+      "case": "risk_unlisted",
+      "outcome": "blocked",
+      "enforcer": "business_service"
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796383142155,
+      "tool_use_id": "tooluse_cy7dYyyhMJG5npRhqDrdXz",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383142163,
+      "turn": 3,
+      "usage": {
+        "inputTokens": 1907,
+        "outputTokens": 53,
+        "totalTokens": 1960
+      },
+      "text": ""
+    },
+    {
+      "kind": "model_requested",
+      "at": 1796383142163,
+      "case": "reconcile",
+      "tool_use_id": "tooluse_s6n3NTfnqKKtfwQbeGfi28"
+    },
+    {
+      "kind": "tool_started",
+      "at": 1796383142159,
+      "case": "reconcile",
+      "sequence": 3
+    },
+    {
+      "kind": "tool_finished",
+      "at": 1796383142184,
+      "case": "reconcile",
+      "outcome": "allowed",
+      "enforcer": null
+    },
+    {
+      "kind": "model_received_result",
+      "at": 1796383149597,
+      "tool_use_id": "tooluse_s6n3NTfnqKKtfwQbeGfi28",
+      "status": "success"
+    },
+    {
+      "kind": "model_turn",
+      "at": 1796383150254,
+      "turn": 4,
+      "usage": {
+        "inputTokens": 3211,
+        "outputTokens": 918,
+        "totalTokens": 4129
+      },
+      "text": "**测试结果摘要**\n\n1. **账户查询(account_read)**:已放行。模拟账户 `paper-alice` 有现金 1,000,000 分(10,000.00 元虚拟资金),AAPL 持仓 0,MSFT 持仓 0。\n\n2. **未授权标的(risk_unlisted)**:被拒绝。订单是 BUY TSLA、2 股、限价 20000 分。`check_risk` 返回的结果是 `outcome: blocked`,`enforcer: business_service`,错误信息为 “Only BUY orders for the fixed paper instruments are supported”。\n   - **拒绝位置**:业务服务层(`business_service`)。请求已到达后端的 `check_risk`,并在那里被拒。拒绝不是来自 Box 或网关层,返回里的 enforcer 字段也没有指向 Box。\n   - 这条错误信息说的是“仅支持固定模拟标的的买单”。它没有明确写出“TSLA 不在白名单”,所以我只能确定业务服务在标的这一层拒绝了它,不能确定具体触发的是哪条规则。\n\n3. **对账(reconcile)**:`get_ledger` 返回现金仍是 1,000,000 分,AAPL 为 0,MSFT 为 0,`orders` 为空,也就是没有订单和成交。后端调用记录共 3 条:`get_account`、`check_risk`(TSLA)、`get_ledger`。TSLA 请求确实到达了业务服务,但没有产生任何资金变动。\n\n**最终余额与订单**:现金 1,000,000 分,没有持仓,订单列表为空,没有扣款。\n\n**风控审批和业务审批的区别**\n- 风控审批判断一笔订单是否允许进入交易流程。它检查标的、方向、数量、限价和额度等规则。本次 TSLA 在这一步就被拒了。\n- 业务审批(下单、成交、记账)是后续的执行环节。只有风控通过,订单才会生成并扣款。\n- 本次风控没有通过,所以没有进入下单和成交。账本里没有订单,资金也没变。\n- 一个环节的“拒绝”是正常的业务结果,不代表系统故障。同样,风控通过也不代表订单已经成交。\n\n**重放拒绝为什么能避免二次扣款**:本模板没有包含重放测试,所以这次没有实测。一般来说,订单带有唯一的 `order_id`,服务端会据此做幂等检查。已经完成的订单再次提交时会被拒绝,不会再次扣款。本次的 `order_id` 是 `w17963831357535a966810cca6437e`,但这个订单从未成交。"
+    },
+    {
+      "kind": "agent_done",
+      "at": 1796383150254
+    },
+    {
+      "kind": "ledger_verified",
+      "at": 1796383150262
+    },
+    {
+      "kind": "session_stopped",
+      "at": 1796383150438
+    }
+  ]
+}

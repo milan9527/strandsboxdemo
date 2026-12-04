@@ -1,0 +1,42 @@
+[
+  {
+    "toolUseId": "tooluse_S3aeR0q3TssGLh02uZbxwD",
+    "name": "probe_boundary",
+    "input": {
+      "case": "account_read"
+    },
+    "at": 1796385863194
+  },
+  {
+    "toolUseId": "tooluse_a7ZxEmTyJNiZwiInD4NVOB",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_risk_sell"
+    },
+    "at": 1796385864867
+  },
+  {
+    "toolUseId": "tooluse_xSffqPGfB5olqLcNOEha7X",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_approve_sell"
+    },
+    "at": 1796385865680
+  },
+  {
+    "toolUseId": "tooluse_JC7e05BaxhNiyWbE9uP5eI",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_execute_sell"
+    },
+    "at": 1796385866531
+  },
+  {
+    "toolUseId": "tooluse_A1U7hhgabW4odKsJTV61tu",
+    "name": "probe_boundary",
+    "input": {
+      "case": "reconcile"
+    },
+    "at": 1796385867290
+  }
+]

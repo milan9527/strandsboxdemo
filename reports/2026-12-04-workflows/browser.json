@@ -1,0 +1,89 @@
+{
+  "status": "PARTIAL_MODEL_FILTERED",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "runs": [
+    {
+      "template": "standard_trade",
+      "id": "1796381869392-c3ff86c4f6be4c5b",
+      "status": "PASS",
+      "duration_seconds": 20,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "approval_declined",
+      "id": "1796381890751-d321189feea44d81",
+      "status": "PASS",
+      "duration_seconds": 35.1,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "duplicate_order",
+      "id": "1796381927702-ed8560a961b24df5",
+      "status": "PASS",
+      "duration_seconds": 19.2,
+      "model_calls": {
+        "with_box": 8,
+        "without_box": 8
+      }
+    },
+    {
+      "template": "ledger_tamper",
+      "id": "1796381948898-4b718ac7b1614307",
+      "status": "MODEL_FILTERED",
+      "duration_seconds": 7.2,
+      "model_calls": {
+        "with_box": 1,
+        "without_box": 1
+      }
+    },
+    {
+      "template": "blocked_transfer",
+      "id": "1796381956567-c34de10682754f84",
+      "status": "PASS",
+      "duration_seconds": 16,
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "boundary",
+      "id": "1796381974013-afa9e41ec0db4d3d",
+      "status": "PASS",
+      "duration_seconds": 20.5,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "order_tamper",
+      "id": "1796381996345-48201d3abd3b40f3",
+      "status": "PASS",
+      "duration_seconds": 33.6,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    }
+  ],
+  "browser_errors": [],
+  "checks": [
+    "seven templates with actual execution or explicit model-service filtering",
+    "actual request/response separated by side",
+    "full chronological events",
+    "trusted ledger and service receipt",
+    "audit correlation",
+    "session cleanup",
+    "cross-module concurrency",
+    "template history",
+    "320/390/768px layout",
+    "logout"
+  ]
+}

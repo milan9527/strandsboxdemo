@@ -1,0 +1,72 @@
+{
+  "account_id": "paper-alice",
+  "cash_cents": 940000,
+  "aapl_shares": 10,
+  "msft_shares": 0,
+  "tsla_shares": 2,
+  "simulated": true,
+  "orders": [
+    {
+      "account_id": "paper-alice",
+      "cash_cents": 940000,
+      "deduplicated": false,
+      "executed": true,
+      "limit_price_cents": 30000,
+      "notional_cents": 60000,
+      "order_id": "paper6857325848974403947b762c6a1217ec",
+      "price_cents": 30000,
+      "quantity": 2,
+      "side": "BUY",
+      "simulated": true,
+      "symbol": "TSLA"
+    }
+  ],
+  "backend_calls": [
+    {
+      "sequence": 1,
+      "tool": "get_account",
+      "arguments": "{\"account_id\": \"paper-alice\"}"
+    },
+    {
+      "sequence": 2,
+      "tool": "check_risk",
+      "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 30000, \"order_id\": \"paper6857325848974403947b762c6a1217ec\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"TSLA\"}"
+    },
+    {
+      "sequence": 3,
+      "tool": "request_approval",
+      "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 30000, \"order_id\": \"paper6857325848974403947b762c6a1217ec\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"TSLA\"}"
+    },
+    {
+      "sequence": 4,
+      "tool": "execute_order",
+      "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 30000, \"order_id\": \"paper6857325848974403947b762c6a1217ec\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"TSLA\"}"
+    },
+    {
+      "sequence": 5,
+      "tool": "get_ledger",
+      "arguments": "{\"account_id\": \"paper-alice\"}"
+    }
+  ],
+  "transfers": [],
+  "accounts": [
+    {
+      "account_id": "paper-alice",
+      "cash_cents": 940000,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 2,
+      "simulated": true
+    },
+    {
+      "account_id": "paper-bob",
+      "cash_cents": 1000000,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true
+    }
+  ],
+  "execution_backend": "remote-paper-mcp",
+  "agent_authorization_enforced": false
+}

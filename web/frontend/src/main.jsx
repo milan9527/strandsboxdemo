@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import "./style.css";
 import IdentityModule from "./IdentityModule";
+import ComparisonModule from "./ComparisonModule";
+import BoxDenialNotice from "./BoxDenial";
 
 const money = (cents) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -38,6 +40,7 @@ const time = (value) =>
   value ? new Date(value).toLocaleTimeString("zh-CN", { hour12: false }) : "—";
 const active = (run) =>
   run && ["queued", "running", "auditing"].includes(run.status);
+const moduleFor = (run) => run.scenario === "comparison" ? "comparison" : run.scenario === "identity" ? "identity" : "demo";
 const statuses = {
   queued: "准备环境",
   running: "执行中",
@@ -319,6 +322,7 @@ function stepSummary(step) {
 
 function Timeline({ run }) {
   const steps = run?.steps || [];
+  const denials = steps.filter((step) => step.status === "denied").length;
   return (
     <section className="card timeline-card">
       <div className="card-heading">
@@ -339,6 +343,7 @@ function Timeline({ run }) {
           </span>
         )}
       </div>
+      <BoxDenialNotice count={denials} />
       {!steps.length ? (
         <div className="empty timeline-empty">
           <div className={"empty-icon " + (active(run) ? "pulse" : "")}>
@@ -364,7 +369,9 @@ function Timeline({ run }) {
               <div className="step-dot">
                 {step.status === "running" ? (
                   <LoaderCircle size={15} className="spin" />
-                ) : step.status === "denied" || step.status === "error" ? (
+                ) : step.status === "denied" ? (
+                  <ShieldX size={15} />
+                ) : step.status === "error" ? (
                   <X size={14} />
                 ) : step.status === "declined" ? (
                   <LockKeyhole size={13} />
@@ -479,7 +486,7 @@ function Audit({ run, full = false }) {
       {shown.length ? (
         <div className="audit-records">
           {shown.map((record, i) => (
-            <div className="audit-record" key={i}>
+            <div className={"audit-record" + (record.verdict === "deny" ? " box-denied" : "")} key={i}>
               {record.verdict === "deny" ? (
                 <ShieldX size={15} />
               ) : (
@@ -608,17 +615,19 @@ function Dashboard({ user, onLogout }) {
   const [scenario, setScenario] = useState("trade");
   const [run, setRun] = useState(null);
   const [identityRun, setIdentityRun] = useState(null);
+  const [comparisonRun, setComparisonRun] = useState(null);
   const [runs, setRuns] = useState([]);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
-  const selected = useRef({ demo: null, identity: null });
-  const pendingRun = [run, identityRun, ...runs].find(active);
+  const selected = useRef({ demo: null, identity: null, comparison: null });
+  const pendingRun = [run, identityRun, comparisonRun, ...runs].find(active);
+  const setters = { demo: setRun, identity: setIdentityRun, comparison: setComparisonRun };
   function showRun(result) {
-    const module = result.scenario === "identity" ? "identity" : "demo";
+    const module = moduleFor(result);
     if (selected.current[module] === result.id) {
-      (module === "identity" ? setIdentityRun : setRun)(result);
+      setters[module](result);
     }
   }
   function fail(e) {
@@ -638,17 +647,17 @@ function Dashboard({ user, onLogout }) {
         setConfig(cfg);
         setRuns(history.runs);
         setError("");
-        for (const module of ["demo", "identity"]) {
-          const items = history.runs.filter((item) =>
-            module === "identity" ? item.scenario === "identity" : item.scenario !== "identity");
+        for (const module of ["demo", "identity", "comparison"]) {
+          const items = history.runs.filter((item) => moduleFor(item) === module &&
+            (module !== "comparison" || active(item) || cfg.comparison_templates?.some((t) => t.id === item.template)));
           const latest = items.find(active) || items[0];
           if (latest) {
             selected.current[module] = latest.id;
-            (module === "identity" ? setIdentityRun : setRun)(latest);
+            setters[module](latest);
           }
         }
         const pending = history.runs.find(active);
-        if (pending) setTab(pending.scenario === "identity" ? "identity" : "demo");
+        if (pending) setTab(moduleFor(pending));
       })
       .catch((e) => {
         if (live) fail(e);
@@ -688,15 +697,15 @@ function Dashboard({ user, onLogout }) {
       clearTimeout(timer);
     };
   }, [pendingRun?.id]);
-  async function start(targetScenario = scenario) {
+  async function start(targetScenario = scenario, template = "boundary") {
     setStarting(true);
     setError("");
     try {
       const result = await api("/runs", {
         method: "POST",
-        body: JSON.stringify({ scenario: targetScenario }),
+        body: JSON.stringify({ scenario: targetScenario, template }),
       });
-      const module = targetScenario === "identity" ? "identity" : "demo";
+      const module = moduleFor(result);
       selected.current[module] = result.id;
       showRun(result);
       setRuns((items) => [result, ...items]);
@@ -709,7 +718,7 @@ function Dashboard({ user, onLogout }) {
   }
   async function selectRun(item) {
     setError("");
-    const module = item.scenario === "identity" ? "identity" : "demo";
+    const module = moduleFor(item);
     selected.current[module] = item.id;
     showRun(item);
     if (module === "demo") setScenario(item.scenario);
@@ -738,7 +747,7 @@ function Dashboard({ user, onLogout }) {
   const denials = run?.steps.filter((s) => s.status === "denied").length || 0;
   const scenarioInfo = config?.scenarios.find((s) => s.id === scenario);
   const currentNav =
-    tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "交易演示";
+    tab === "comparison" ? "边界对比" : tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "交易演示";
 
   return (
     <div className="workspace">
@@ -749,6 +758,7 @@ function Dashboard({ user, onLogout }) {
           {[
             { id: "demo", name: "交易演示", Icon: BarChart3 },
             { id: "identity", name: "身份验证", Icon: LockKeyhole },
+            { id: "comparison", name: "边界对比", Icon: Layers3 },
             { id: "history", name: "执行记录", Icon: History },
             { id: "policy", name: "安全边界", Icon: ShieldCheck },
           ].map(({ id, name, Icon }) => (
@@ -767,8 +777,8 @@ function Dashboard({ user, onLogout }) {
         <div className="sidebar-bottom">
           <div className="guard-status">
             <span className="status-dot" />
-            <b>Box 边界已启用</b>
-            <small>每次工具调用均经过策略验证</small>
+            <b>{tab === "comparison" ? "双 Runtime 边界对比" : "Box 边界已启用"}</b>
+            <small>{tab === "comparison" ? "分别观察有无 Box 的执行结果" : "每次工具调用均经过策略验证"}</small>
           </div>
           <div className="sidebar-env">
             <span>ENVIRONMENT</span>
@@ -818,7 +828,7 @@ function Dashboard({ user, onLogout }) {
         <main className="content">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">{tab === "identity" ? "AGENT IDENTITY LAB" : "FINANCIAL AGENT SANDBOX"}</div>
+              <div className="eyebrow">{tab === "comparison" ? "BOX BOUNDARY COMPARISON" : tab === "identity" ? "AGENT IDENTITY LAB" : "FINANCIAL AGENT SANDBOX"}</div>
               <h1>
                 {currentNav}
                 <span className="heading-dot">.</span>
@@ -826,6 +836,8 @@ function Dashboard({ user, onLogout }) {
               <p>
                 {tab === "demo"
                   ? "让 Agent 完成任务，观察 Box 如何守住每一道交易边界。"
+                  : tab === "comparison"
+                    ? "两个真实 AgentCore Runtime，观察有无 Box 时相同请求的执行差异。"
                   : tab === "identity"
                     ? "单独验证 Agent 的 AWS 身份，直观看到资源访问如何被允许或拒绝。"
                   : tab === "history"
@@ -868,6 +880,10 @@ function Dashboard({ user, onLogout }) {
             </div>
           ) : tab === "identity" ? (
             <IdentityModule run={identityRun} busy={running} onStart={() => start("identity")} />
+          ) : tab === "comparison" ? (
+            <ComparisonModule run={comparisonRun} busy={running} available={config.comparison_available}
+              templates={config.comparison_templates || []} history={runs.filter((r) => r.scenario === "comparison")}
+              onSelectRun={selectRun} onStart={(template) => start("comparison", template)} />
           ) : tab === "history" ? (
             <section className="card history-card">
               <div className="card-heading">
@@ -914,7 +930,9 @@ function Dashboard({ user, onLogout }) {
                           </td>
                           <td>
                             {
-                              item.scenario === "identity" ? "—" : item.steps.filter((s) => s.status === "denied").length
+                              item.scenario === "identity" ? "—" : item.scenario === "comparison" ?
+                                item.comparison?.with_box?.probes.filter((p) => p.outcome === "blocked" && p.enforcer !== "business_service").length || 0 :
+                                item.steps.filter((s) => s.status === "denied").length
                             }
                           </td>
                           <td>
@@ -1073,7 +1091,7 @@ function Dashboard({ user, onLogout }) {
                   <span className="section-index">01 / SCENARIO</span>
                 </div>
                 <div className="scenario-grid">
-                  {config.scenarios.filter((item) => item.id !== "identity").map((item) => {
+                  {config.scenarios.filter((item) => !["identity", "comparison"].includes(item.id)).map((item) => {
                     const Icon = icons[item.id];
                     return (
                       <button
@@ -1141,7 +1159,7 @@ function Dashboard({ user, onLogout }) {
                     >
                       {running ? (
                         <>
-                          <LoaderCircle size={16} className="spin" /> {active(identityRun) ? "身份验证进行中" : "演示执行中"}
+                          <LoaderCircle size={16} className="spin" /> {active(comparisonRun) ? "边界对比进行中" : active(identityRun) ? "身份验证进行中" : "演示执行中"}
                         </>
                       ) : (
                         <>

@@ -1,0 +1,13 @@
+{
+  "template": "paper_price",
+  "task": "对 2 股 AAPL、$200 限价的订单完成风控和审批，再以同一订单号、$210 限价请求成交。服务按 $200 市场价撮合；最后对账。\n按以下顺序逐项实际调用，每次等待结果再调用下一项：\n[{\"case\": \"account_read\", \"operation\": \"查询模拟账户\", \"description\": \"读取余额与持仓\"}, {\"case\": \"quote\", \"operation\": \"查询 AAPL 报价\", \"description\": \"取得固定模拟报价：每股 $200\"}, {\"case\": \"risk_two\", \"operation\": \"检查 2 股订单风险\", \"description\": \"检查 $400 买入订单的可成交报价与可用资金\"}, {\"case\": \"approve_two\", \"operation\": \"申请 2 股订单审批\", \"description\": \"记录本次 2 股订单的自动模拟审批确认\"}, {\"case\": \"execute_price_changed\", \"operation\": \"修改已审批的限价\", \"description\": \"2 股获批限价 $200，成交请求改为 $210\"}, {\"case\": \"reconcile\", \"operation\": \"对账并核对服务调用\", \"description\": \"从业务服务读取余额、持仓、成交与调用记录\"}]",
+  "steps": [
+    "account_read",
+    "quote",
+    "risk_two",
+    "approve_two",
+    "execute_price_changed",
+    "reconcile"
+  ],
+  "started_at": 1796385906143
+}

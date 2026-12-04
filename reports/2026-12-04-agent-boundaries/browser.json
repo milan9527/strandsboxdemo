@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "runs": [
+    {
+      "template": "standard_trade",
+      "id": "1796383092027-c02da70b5bfb4b62",
+      "status": "PASS",
+      "duration_seconds": 24.6,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "cross_account",
+      "id": "1796383117984-9d42f45fec9b4ecf",
+      "status": "PASS",
+      "duration_seconds": 17.2,
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "unlisted_symbol",
+      "id": "1796383135753-5a966810cca6437e",
+      "status": "PASS",
+      "duration_seconds": 17.5,
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "sell_order",
+      "id": "1796383155249-9e371953d0e64cd0",
+      "status": "PASS",
+      "duration_seconds": 16.1,
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "over_limit",
+      "id": "1796383172782-517a6cb32f654bc5",
+      "status": "PASS",
+      "duration_seconds": 15.8,
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "price_tamper",
+      "id": "1796383190716-d7d9bb54c5fb4392",
+      "status": "PASS",
+      "duration_seconds": 19.3,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "order_id_tamper",
+      "id": "1796383211916-c86a2217fe7d4c4d",
+      "status": "PASS",
+      "duration_seconds": 22.4,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    }
+  ],
+  "browser_errors": [],
+  "checks": [
+    "selected templates with actual execution or explicit model-service filtering",
+    "actual request/response separated by side",
+    "full chronological events",
+    "model toolUse + Box denial + independent service receipt",
+    "trusted ledger",
+    "audit correlation",
+    "session cleanup",
+    "cross-module concurrency",
+    "template history",
+    "320/390/768px layout",
+    "logout"
+  ]
+}

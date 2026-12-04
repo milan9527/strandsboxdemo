@@ -1,0 +1,3 @@
+#!/app/.venv/bin/python
+from mcp_bridge import main
+main()
