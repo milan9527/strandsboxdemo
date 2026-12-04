@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 
 from jobs import SCENARIOS, execute_run
 from comparisons import configured as comparison_configured
-from comparison_catalog import TEMPLATES, REMOTE_TEMPLATES, get_template, public_templates
+from comparison_catalog import REMOTE_TEMPLATES, get_template, public_templates
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 COOKIE = "__Host-finance_session"
@@ -159,8 +159,8 @@ def me(request: Request):
 def config(request: Request):
     authenticated(request)
     return {"scenarios": [{"id": key, **value} for key, value in SCENARIOS.items()],
-            "comparison_available": comparison_configured(),
-            "comparison_templates": public_templates(remote=bool(os.environ.get("TRADING_MCP_ARN"))),
+            "comparison_available": comparison_configured() and bool(os.environ.get("TRADING_MCP_ARN")),
+            "comparison_templates": public_templates(remote=True),
             "account": "paper-alice", "initial_cash_cents": 1000000,
             "quotes": [{"symbol": "AAPL", "price_cents": 20000}, {"symbol": "MSFT", "price_cents": 40000}],
             "rules": [
@@ -197,9 +197,9 @@ def start_run(body: RunInput, request: Request):
     user = authenticated(request)
     if body.scenario not in SCENARIOS:
         raise HTTPException(422, "请选择已定义的演示场景")
-    if body.scenario == "comparison" and not comparison_configured():
+    if body.scenario == "comparison" and (not comparison_configured() or not os.environ.get("TRADING_MCP_ARN")):
         raise HTTPException(503, "对比环境尚未部署完成")
-    templates = REMOTE_TEMPLATES if os.environ.get("TRADING_MCP_ARN") else TEMPLATES
+    templates = REMOTE_TEMPLATES
     template_id = body.template or next(iter(templates))
     if body.scenario == "comparison" and template_id not in templates:
         raise HTTPException(422, "请选择已定义的业务对比模板")

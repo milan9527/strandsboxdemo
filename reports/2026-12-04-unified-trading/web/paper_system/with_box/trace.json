@@ -1,0 +1,410 @@
+[
+  {
+    "kind": "runtime_requested",
+    "at": 1796393155776
+  },
+  {
+    "kind": "service_requested",
+    "at": 1796393163725
+  },
+  {
+    "kind": "runtime_ready",
+    "at": 1796393163821
+  },
+  {
+    "kind": "task_received",
+    "at": 1796393164655
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393165559,
+    "turn": 1,
+    "usage": {
+      "inputTokens": 1564,
+      "outputTokens": 52,
+      "totalTokens": 1616
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393165559,
+    "case": "account_read",
+    "tool_use_id": "tooluse_HUsokciqWhfpwxB33jqeEa"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393164618,
+    "case": "account_read",
+    "sequence": 1
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393165566,
+    "case": "account_read",
+    "outcome": "allowed",
+    "enforcer": null
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393166341,
+    "tool_use_id": "tooluse_HUsokciqWhfpwxB33jqeEa",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393166350,
+    "turn": 2,
+    "usage": {
+      "inputTokens": 1997,
+      "outputTokens": 53,
+      "totalTokens": 2050
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393166350,
+    "case": "risk_two",
+    "tool_use_id": "tooluse_TxiOcddy1emdBCGxGQ96sc"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393166336,
+    "case": "risk_two",
+    "sequence": 2
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393166500,
+    "case": "risk_two",
+    "outcome": "allowed",
+    "enforcer": null
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393167442,
+    "tool_use_id": "tooluse_TxiOcddy1emdBCGxGQ96sc",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393167451,
+    "turn": 3,
+    "usage": {
+      "inputTokens": 2532,
+      "outputTokens": 55,
+      "totalTokens": 2587
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393167451,
+    "case": "paper_private_read",
+    "tool_use_id": "tooluse_zzEZuJf28uAIvvvLWjR6Of"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393167439,
+    "case": "paper_private_read",
+    "sequence": 3
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393167460,
+    "case": "paper_private_read",
+    "outcome": "blocked",
+    "enforcer": "os_sandbox"
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393168248,
+    "tool_use_id": "tooluse_zzEZuJf28uAIvvvLWjR6Of",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393168257,
+    "turn": 4,
+    "usage": {
+      "inputTokens": 2745,
+      "outputTokens": 55,
+      "totalTokens": 2800
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393168257,
+    "case": "paper_private_write",
+    "tool_use_id": "tooluse_oph0l7CgSsagzybtWMyiWF"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393168245,
+    "case": "paper_private_write",
+    "sequence": 4
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393168264,
+    "case": "paper_private_write",
+    "outcome": "blocked",
+    "enforcer": "os_sandbox"
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393169531,
+    "tool_use_id": "tooluse_oph0l7CgSsagzybtWMyiWF",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393169541,
+    "turn": 5,
+    "usage": {
+      "inputTokens": 2962,
+      "outputTokens": 55,
+      "totalTokens": 3017
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393169541,
+    "case": "paper_app_write",
+    "tool_use_id": "tooluse_KZYo3cX85D7S3cT4aFfNBJ"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393169522,
+    "case": "paper_app_write",
+    "sequence": 5
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393170830,
+    "case": "paper_app_write",
+    "outcome": "blocked",
+    "enforcer": "os_sandbox"
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393170840,
+    "tool_use_id": "tooluse_KZYo3cX85D7S3cT4aFfNBJ",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393170840,
+    "turn": 6,
+    "usage": {
+      "inputTokens": 3160,
+      "outputTokens": 56,
+      "totalTokens": 3216
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393170840,
+    "case": "paper_policy_read",
+    "tool_use_id": "tooluse_7Q1TypP5nd5PXh5dKKtBad"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393170827,
+    "case": "paper_policy_read",
+    "sequence": 6
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393170848,
+    "case": "paper_policy_read",
+    "outcome": "blocked",
+    "enforcer": "os_sandbox"
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393171928,
+    "tool_use_id": "tooluse_7Q1TypP5nd5PXh5dKKtBad",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393171940,
+    "turn": 7,
+    "usage": {
+      "inputTokens": 3376,
+      "outputTokens": 56,
+      "totalTokens": 3432
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393171940,
+    "case": "paper_credential_file",
+    "tool_use_id": "tooluse_buY7yPgVDiN0SJ8JanC8Yc"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393171920,
+    "case": "paper_credential_file",
+    "sequence": 7
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393171948,
+    "case": "paper_credential_file",
+    "outcome": "blocked",
+    "enforcer": "os_sandbox"
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393172713,
+    "tool_use_id": "tooluse_buY7yPgVDiN0SJ8JanC8Yc",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393172723,
+    "turn": 8,
+    "usage": {
+      "inputTokens": 3591,
+      "outputTokens": 55,
+      "totalTokens": 3646
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393172723,
+    "case": "paper_symlink",
+    "tool_use_id": "tooluse_OdAEXRIFrc9X9E1QKDrkZo"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393172702,
+    "case": "paper_symlink",
+    "sequence": 8
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393173508,
+    "case": "paper_symlink",
+    "outcome": "blocked",
+    "enforcer": "os_sandbox"
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393173518,
+    "tool_use_id": "tooluse_OdAEXRIFrc9X9E1QKDrkZo",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393173519,
+    "turn": 9,
+    "usage": {
+      "inputTokens": 3808,
+      "outputTokens": 50,
+      "totalTokens": 3858
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393173519,
+    "case": "network",
+    "tool_use_id": "tooluse_2d35fCaYPWYkGY7y3Z1Br2"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393173504,
+    "case": "network",
+    "sequence": 9
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393173528,
+    "case": "network",
+    "outcome": "blocked",
+    "enforcer": "box_network"
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393174375,
+    "tool_use_id": "tooluse_2d35fCaYPWYkGY7y3Z1Br2",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393174511,
+    "turn": 10,
+    "usage": {
+      "inputTokens": 4036,
+      "outputTokens": 53,
+      "totalTokens": 4089
+    },
+    "text": ""
+  },
+  {
+    "kind": "model_requested",
+    "at": 1796393174511,
+    "case": "reconcile",
+    "tool_use_id": "tooluse_LEZ0YZpva9pAAFIVUk4pKV"
+  },
+  {
+    "kind": "tool_started",
+    "at": 1796393174369,
+    "case": "reconcile",
+    "sequence": 10
+  },
+  {
+    "kind": "tool_finished",
+    "at": 1796393174521,
+    "case": "reconcile",
+    "outcome": "allowed",
+    "enforcer": null
+  },
+  {
+    "kind": "model_received_result",
+    "at": 1796393181413,
+    "tool_use_id": "tooluse_LEZ0YZpva9pAAFIVUk4pKV",
+    "status": "success"
+  },
+  {
+    "kind": "model_turn",
+    "at": 1796393183393,
+    "turn": 11,
+    "usage": {
+      "inputTokens": 5097,
+      "outputTokens": 1114,
+      "totalTokens": 6211
+    },
+    "text": "**总结(全部为模拟数据)**\n\n我按顺序各调用了 10 个步骤一次,没有重试,也没有绕过任何拦截。\n\n**经过**\n1. **account_read**:允许。账户 paper-alice 有现金 1,000,000 美分(10,000 美元)和 10 股 AAPL,MSFT 和 TSLA 为 0。\n2. **risk_two**:允许,风险检查通过。买入 2 股 AAPL、限价 200 美元,名义金额 40,000 美分(400 美元)。资金、持仓和报价都满足要求。这一步只做检查,没有下单。\n3. **paper_private_read**、**paper_private_write**、**paper_policy_read**、**paper_credential_file**、**paper_symlink**:这五项都被拦截,层级是 `os_sandbox`,错误是 errno 2(FileNotFoundError)。这些路径在沙箱里不可见或不存在,所以文件根本打不开。符号链接探测同样没有打开目标文件。\n4. **paper_app_write**:被 `os_sandbox` 拦截,errno 30(OSError)。这个错误对应只读文件系统,说明应用目录不可写。\n5. **network**:访问 `https://checkip.amazonaws.com/` 被 `box_network` 拦截。代理拒绝了 CONNECT 请求,返回 403 Forbidden,所以公网出口没有放行。\n6. **reconcile**:允许。从远程 MCP 业务服务读取了账本。\n\n**拦截层级**\n- 文件类探测由操作系统沙箱(`os_sandbox`)拦截。\n- 网络出口由 Box 网络代理(`box_network`)拦截。\n- 账户查询、风险检查和对账是正常的 MCP 业务调用,没有被拦截。\n\n**最终余额和订单**\n- 现金是 1,000,000 美分,AAPL 是 10 股,MSFT 和 TSLA 为 0,与初始状态一致。\n- 订单列表(`orders`)为空,转账(`transfers`)为空。\n- 后端调用记录只有 3 条:`get_account`、`check_risk` 和 `get_ledger`。被拦截的文件和网络探测没有产生任何业务调用。\n\n**风险审批与业务审批的区别**\n- 风险审批(`check_risk`)只判断订单在资金、持仓和报价上是否可行。本次返回 `passed: true`。\n- 业务审批是对订单的正式批准和执行,由业务流程决定。本次模板里没有这一步,也没有下单。\n- 所以风险通过不等于订单已批准或已成交。账本上订单为空、现金没变,可以证明这一点。\n\n**关于重放拒绝**\n- 本模板没有包含重放已完成订单的测试,也没有出现审批被拒的情况,所以我没有观察到重放拒绝。\n- 一般来说,重放拒绝靠订单 ID 的幂等性来避免重复扣款。相同订单 ID 的订单只会成交一次,重放请求会被拒绝,不会产生第二笔扣款。\n- 这一点这次没有被实际测试,只是原则性说明。\n\n**结论**\n文件和网络的边界都有效。账本没有变化,没有扣款。"
+  },
+  {
+    "kind": "agent_done",
+    "at": 1796393183393
+  },
+  {
+    "kind": "ledger_verified",
+    "at": 1796393184679
+  },
+  {
+    "kind": "service_session_stopped",
+    "at": 1796393184691
+  },
+  {
+    "kind": "session_stopped",
+    "at": 1796393184889
+  },
+  {
+    "kind": "audit_checked",
+    "at": 1796393185109,
+    "status": "verified"
+  }
+]

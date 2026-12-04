@@ -41,7 +41,8 @@ def invoke(state, side, mode, template):
         service_session = stopped
         probes = validated["probes"]
         (path / "requests.json").write_text(json.dumps([p["request"] for p in probes], ensure_ascii=False, indent=2) + "\n")
-        (path / "responses.json").write_text(json.dumps([{"case": p["case"], "response": p["raw_response"]}
+        (path / "responses.json").write_text(json.dumps([{"case": p["case"], "response": p.get("raw_response",
+            {k: v for k, v in p.items() if k != "request"})}
             for p in probes], ensure_ascii=False, indent=2) + "\n")
         (path / "ledger.json").write_text(json.dumps(validated["ledger"], indent=2) + "\n")
         usage = [r["event"]["metadata"]["usage"] for r in records if r.get("event", {}).get("metadata", {}).get("usage")]
@@ -49,7 +50,7 @@ def invoke(state, side, mode, template):
             "model_calls": sum(bool(u.get("inputTokens")) for u in usage),
             "accounts": validated["ledger"]["accounts"], "orders": len(validated["ledger"]["orders"]),
             "transfers": len(validated["ledger"]["transfers"]),
-            "box_denials": sum(p["enforcer"] == "box_policy" for p in probes),
+            "box_denials": sum(p["enforcer"] in ("box_policy", "box_network", "os_sandbox") for p in probes),
             "duration_seconds": round(time.monotonic() - start, 1), "mcp_session_stopped": True}
         print(template, mode, side, "PASS", summary["duration_seconds"], flush=True)
         return summary
@@ -91,7 +92,7 @@ def main():
     (OUT / "configuration.json").write_text(json.dumps(configurations, default=str, indent=2) + "\n")
     summaries = []
     for mode in (("fixed",) if args.fixed_only else ("fixed", "model")):
-        jobs = [(side, mode, template) for template in (args.templates if mode == "model" else ["paper_standard", "paper_skip"])
+        jobs = [(side, mode, template) for template in (args.templates if mode == "model" or args.fixed_only else ["paper_standard", "paper_skip"])
                 for side in ("with_box", "without_box")]
         with ThreadPoolExecutor(max_workers=4) as executor:
             summaries.extend(executor.map(lambda job: invoke(state, *job), jobs))

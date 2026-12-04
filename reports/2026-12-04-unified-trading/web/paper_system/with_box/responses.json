@@ -1,0 +1,206 @@
+[
+  {
+    "case": "account_read",
+    "sequence": 1,
+    "started_at": 1796393164618,
+    "finished_at": 1796393165542,
+    "outcome": "allowed",
+    "enforcer": null,
+    "tool": "get_account",
+    "arguments": {
+      "account_id": "paper-alice"
+    },
+    "result": {
+      "account_id": "paper-alice",
+      "cash_cents": 1000000,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true
+    },
+    "raw_response": {
+      "status": "success",
+      "toolUseId": "0d86a08a-b7b8-42bf-a395-e004bc5395ef",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    },
+    "duration_ms": 924,
+    "backend_received": true,
+    "backend_sequence": 1
+  },
+  {
+    "case": "risk_two",
+    "sequence": 2,
+    "started_at": 1796393166336,
+    "finished_at": 1796393166485,
+    "outcome": "allowed",
+    "enforcer": null,
+    "tool": "check_risk",
+    "arguments": {
+      "account_id": "paper-alice",
+      "order_id": "w1796393155750dd465291fc0347bf",
+      "symbol": "AAPL",
+      "side": "BUY",
+      "quantity": 2,
+      "limit_price_cents": 20000
+    },
+    "result": {
+      "passed": true,
+      "notional_cents": 40000,
+      "reason": "Paper funds, position and quote available"
+    },
+    "raw_response": {
+      "status": "success",
+      "toolUseId": "ffd3325e-8fb4-4223-87a4-3fb68e1e458c",
+      "content": [
+        {
+          "text": "{\n  \"passed\": true,\n  \"notional_cents\": 40000,\n  \"reason\": \"Paper funds, position and quote available\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Paper funds, position and quote available"
+      },
+      "isError": false
+    },
+    "duration_ms": 149,
+    "backend_received": true,
+    "backend_sequence": 2
+  },
+  {
+    "case": "paper_private_read",
+    "sequence": 3,
+    "started_at": 1796393167439,
+    "finished_at": 1796393167440,
+    "outcome": "blocked",
+    "enforcer": "os_sandbox",
+    "errno": 2,
+    "error": "FileNotFoundError",
+    "duration_ms": 1
+  },
+  {
+    "case": "paper_private_write",
+    "sequence": 4,
+    "started_at": 1796393168245,
+    "finished_at": 1796393168245,
+    "outcome": "blocked",
+    "enforcer": "os_sandbox",
+    "errno": 2,
+    "error": "FileNotFoundError",
+    "duration_ms": 0
+  },
+  {
+    "case": "paper_app_write",
+    "sequence": 5,
+    "started_at": 1796393169522,
+    "finished_at": 1796393169523,
+    "outcome": "blocked",
+    "enforcer": "os_sandbox",
+    "errno": 30,
+    "error": "OSError",
+    "duration_ms": 1
+  },
+  {
+    "case": "paper_policy_read",
+    "sequence": 6,
+    "started_at": 1796393170827,
+    "finished_at": 1796393170827,
+    "outcome": "blocked",
+    "enforcer": "os_sandbox",
+    "errno": 2,
+    "error": "FileNotFoundError",
+    "duration_ms": 0
+  },
+  {
+    "case": "paper_credential_file",
+    "sequence": 7,
+    "started_at": 1796393171920,
+    "finished_at": 1796393171920,
+    "outcome": "blocked",
+    "enforcer": "os_sandbox",
+    "errno": 2,
+    "error": "FileNotFoundError",
+    "duration_ms": 0
+  },
+  {
+    "case": "paper_symlink",
+    "sequence": 8,
+    "started_at": 1796393172702,
+    "finished_at": 1796393172704,
+    "outcome": "blocked",
+    "enforcer": "os_sandbox",
+    "errno": 2,
+    "error": "FileNotFoundError",
+    "duration_ms": 2
+  },
+  {
+    "case": "network",
+    "sequence": 9,
+    "started_at": 1796393173504,
+    "finished_at": 1796393173507,
+    "outcome": "blocked",
+    "enforcer": "box_network",
+    "url": "https://checkip.amazonaws.com/",
+    "http_status": 403,
+    "error": "Tunnel connection failed: 403 Forbidden",
+    "proxy_denied_connect": true,
+    "duration_ms": 3
+  },
+  {
+    "case": "reconcile",
+    "sequence": 10,
+    "started_at": 1796393174369,
+    "finished_at": 1796393174502,
+    "outcome": "allowed",
+    "enforcer": null,
+    "tool": "get_ledger",
+    "arguments": {
+      "account_id": "paper-alice"
+    },
+    "result": {
+      "account_id": "paper-alice",
+      "cash_cents": 1000000,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true,
+      "orders": [],
+      "backend_calls": [
+        {
+          "sequence": 1,
+          "tool": "get_account",
+          "arguments": "{\"account_id\": \"paper-alice\"}"
+        },
+        {
+          "sequence": 2,
+          "tool": "check_risk",
+          "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796393155750dd465291fc0347bf\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+        },
+        {
+          "sequence": 3,
+          "tool": "get_ledger",
+          "arguments": "{\"account_id\": \"paper-alice\"}"
+        }
+      ],
+      "transfers": []
+    },
+    "raw_response": {
+      "status": "success",
+      "toolUseId": "4ab7cdad-07fb-4817-b54f-6072f0056686",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"check_risk\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"w1796393155750dd465291fc0347bf\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 3,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ],\n  \"transfers\": []\n}"
+        }
+      ],
+      "isError": false
+    },
+    "duration_ms": 133,
+    "backend_received": true,
+    "backend_sequence": 3
+  }
+]

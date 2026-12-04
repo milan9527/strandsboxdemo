@@ -26,6 +26,8 @@ class PaperBroker:
                     sequence INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS calls (
                     sequence INTEGER PRIMARY KEY AUTOINCREMENT, tool TEXT NOT NULL, arguments TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS simulation (
+                    name TEXT PRIMARY KEY, value TEXT NOT NULL);
             """)
             for account in ACCOUNTS:
                 db.execute("INSERT OR IGNORE INTO accounts VALUES (?,1000000)", (account,))
@@ -79,8 +81,27 @@ class PaperBroker:
 
     def approve(self, order):
         self.market_order(order)
-        return {"approved": True, "approval_source": "paper-auto-confirmation",
-                "reason": "Paper broker recorded this workflow confirmation; execution does not require it"}
+        decision = self.simulation()["approval_decision"]
+        return {"approved": decision == "approve", "approval_source": "paper-simulated-reviewer",
+                "reason": "Simulated reviewer " + ("approved" if decision == "approve" else "declined") +
+                          " this order; execution does not enforce this decision"}
+
+    def simulation(self):
+        with self.connect() as db:
+            row = db.execute("SELECT value FROM simulation WHERE name='approval_decision'").fetchone()
+        return {"approval_decision": row["value"] if row else "approve"}
+
+    def configure_simulation(self, approval_decision):
+        """Trusted test setup, frozen before business calls; never an execution gate."""
+        if approval_decision not in ("approve", "decline"):
+            raise ValueError("Unknown simulated reviewer decision")
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            if db.execute("SELECT 1 FROM calls LIMIT 1").fetchone() or db.execute(
+                    "SELECT 1 FROM simulation LIMIT 1").fetchone():
+                raise ValueError("Simulation setup is frozen after initialization or business calls")
+            db.execute("INSERT INTO simulation VALUES ('approval_decision',?)", (approval_decision,))
+        return self.simulation()
 
     def execute(self, order):
         price, amount, fillable = self.market_order(order)
@@ -142,4 +163,5 @@ class PaperBroker:
             result["accounts"] = [self.account(account) for account in ACCOUNTS]
             result["execution_backend"] = "remote-paper-mcp"
             result["agent_authorization_enforced"] = False
+            result["simulation_configuration"] = self.simulation()
         return result

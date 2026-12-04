@@ -7,6 +7,7 @@ COPY web/backend/comparison_catalog.py /app/comparison_catalog.py
 COPY comparison/runtime.py /opt/comparison-runtime/comparison_runtime.py
 COPY comparison/profile.toml /home/bedrock_agentcore/comparison-profile/profile.toml
 COPY comparison/remote-profile.toml /home/bedrock_agentcore/comparison-profile/remote-profile.toml
+COPY comparison/simulation.dw /home/bedrock_agentcore/comparison-profile/simulation.dw
 COPY comparison/mcp_transport.py comparison/mcp_bridge.py comparison/finance-mcp /opt/trading-client/
 RUN cp /home/bedrock_agentcore/box-profile/finance.dw /home/bedrock_agentcore/comparison-profile/ \
     && cp /home/bedrock_agentcore/box-profile/metadata.dw /home/bedrock_agentcore/comparison-profile/ \

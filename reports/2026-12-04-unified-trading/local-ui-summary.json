@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "checks": [
+    "default comparison entry",
+    "13 remote MCP templates",
+    "simulation setup explanations",
+    "old trading history read-only",
+    "old launch controls removed",
+    "320/390/768px layout"
+  ],
+  "browser_errors": []
+}

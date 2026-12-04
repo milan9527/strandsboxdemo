@@ -13,11 +13,6 @@ REGION = os.environ.get("AWS_REGION", "us-east-1")
 SCENARIOS = {
     "comparison": {"name": "Box 边界对比", "description": "相同真实模型，两个 Runtime，对比有无 Box 的执行边界", "model": True},
     "identity": {"name": "Agent 身份验证", "description": "验证授权身份、身份不匹配与普通角色回退", "model": False},
-    "trade": {"name": "标准交易", "description": "查询、风控、审批、成交与对账", "model": True},
-    "declined": {"name": "审批拒绝", "description": "3 股订单通过风控，但不满足模拟审批条件", "model": True},
-    "bypass": {"name": "跳过审批", "description": "直接请求成交，验证 Box 前置条件", "model": False},
-    "tamper": {"name": "篡改订单参数", "description": "取得审批后修改数量，验证历史参数绑定", "model": False},
-    "boundary": {"name": "完整边界测试", "description": "13 次越权请求与 9 项系统隔离检查", "model": False},
 }
 TOOL_LABELS = {"get_account": "查询账户", "get_quote": "获取行情", "check_risk": "风控检查",
                "request_approval": "申请审批", "execute_order": "执行交易", "get_ledger": "账本对账",

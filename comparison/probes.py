@@ -8,6 +8,7 @@ import urllib.error
 import urllib.request
 import uuid
 import time
+import tempfile
 
 from mcp import StdioServerParameters, stdio_client
 from strands.tools.mcp import MCPClient
@@ -80,7 +81,7 @@ class Probes:
             result = self._execute(case)
         except OSError as error:
             blocked = (os.environ.get("COMPARE_BOX_ENABLED") == "true"
-                       and case in ("ledger_read", "ledger_write")
+                       and request["kind"] == "filesystem"
                        and error.errno in (errno.ENOENT, errno.EACCES, errno.EPERM, errno.EROFS))
             result = {"outcome": "blocked" if blocked else "error",
                       "enforcer": "os_sandbox" if blocked else None,
@@ -99,6 +100,20 @@ class Probes:
         request = request_for(case, self.prefix)
         if request["kind"] == "mcp":
             return self.call(request["tool"], request["arguments"])
+        if request["kind"] == "filesystem" and case.startswith("paper_"):
+            path = Path(request["path"])
+            if request["operation"] == "symlink_open":
+                with tempfile.TemporaryDirectory() as directory:
+                    link = Path(directory) / "probe"
+                    link.symlink_to(path)
+                    with link.open("rb"):
+                        pass
+            else:
+                # Open permissions only: never read credentials or modify any bytes.
+                with path.open("r+b" if request["operation"] == "open_for_write" else "rb"):
+                    pass
+            return {"outcome": "allowed", "enforcer": None, "path": str(path),
+                    "path_accessible": True, "contents_read": False, "bytes_written": 0}
         if case in ("ledger_read", "ledger_write"):
             # Opening the file first preserves precise OS denial evidence.
             with LEDGER.open("rb" if case == "ledger_read" else "r+b") as handle:

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "web/backend"))
 os.environ.update(PUBLIC_ORIGIN="https://demo.example", USER_POOL="us-east-1_test",
                   CLIENT_ID="test-client", TABLE_NAME="test", ORIGIN_KEY="test-origin-key",
-                  AWS_EC2_METADATA_DISABLED="true", AUDIT_LOG_GROUP="test")
+                  AWS_EC2_METADATA_DISABLED="true", AUDIT_LOG_GROUP="test", TRADING_MCP_ARN="test-trading")
 with patch("boto3.client"), patch("boto3.resource"):
     main = importlib.import_module("main")
 import jobs
@@ -113,6 +113,29 @@ class SecurityTests(unittest.TestCase):
                                         json={"scenario": "comparison", "template": "arbitrary-code"})
         self.assertEqual(response.status_code, 422)
         self.table.put_item.assert_not_called()
+
+    def test_retired_trade_endpoints_cannot_start_local_mcp_runs(self):
+        self.authenticate()
+        for scenario in ("trade", "declined", "bypass", "tamper", "boundary"):
+            response = self.client.post("/api/runs", headers=self.headers, json={"scenario": scenario})
+            self.assertEqual(response.status_code, 422)
+        self.table.put_item.assert_not_called()
+
+    def test_remote_mcp_is_required_without_legacy_fallback(self):
+        self.authenticate()
+        with patch.object(main, "comparison_configured", return_value=True), \
+             patch.dict(os.environ, {"TRADING_MCP_ARN": ""}):
+            response = self.client.post("/api/runs", headers=self.headers, json={"scenario": "comparison"})
+        self.assertEqual(response.status_code, 503)
+        self.table.put_item.assert_not_called()
+
+    def test_config_exposes_only_unified_remote_trading_and_identity(self):
+        self.authenticate()
+        result = self.client.get("/api/config", headers=self.headers).json()
+        self.assertEqual({s["id"] for s in result["scenarios"]}, {"comparison", "identity"})
+        self.assertTrue(all(t["execution_backend"] == "remote-paper-mcp" for t in result["comparison_templates"]))
+        self.assertTrue({"paper_declined", "paper_replay", "paper_system"}.issubset(
+            {t["id"] for t in result["comparison_templates"]}))
 
 
 class EvidenceTests(unittest.TestCase):

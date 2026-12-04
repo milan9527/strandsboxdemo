@@ -29,7 +29,7 @@ flowchart LR
 
 ## 真实允许与拒绝
 
-每次网页执行都会先完成三项实际 S3 请求：
+每次独立身份验证执行都会完成三项实际 S3 请求：
 
 | 检查 | 凭据 | 预期 |
 |---|---|---|
@@ -37,7 +37,7 @@ flowchart LR
 | 读取其他身份专属对象 | 金融 Agent 身份凭据 | AccessDenied / HTTP 403 |
 | 读取模拟交易规则 | 同一个执行角色的原始凭据，不带 Agent 身份 | AccessDenied / HTTP 403 |
 
-受信任入口只有在三项检查均通过后才启动 Box 执行金融任务。前端侧栏的独立「身份验证」模块只做身份检查，不启动 Box 或调用模型；三张对照卡展示真实 AWS 响应与拒绝原因。交易页保留五个金融场景，不再混入身份验证卡片；后端的 IAM 强制验证保持启用。
+独立「身份验证」入口只做身份检查，不启动 Box 或调用模型；三张对照卡展示真实 AWS 响应与拒绝原因。原入口的历史交易模式仍可供脚本回归，只有检查通过后才启动 Box。当前网页交易统一到独立 MCP 边界对比，使用另外两个 Runtime，两侧使用同一普通 IAM 角色，详见 [COMPARISON.md](COMPARISON.md)。
 
 云端验收还会临时创建另一个 Runtime，使用**相同镜像、相同执行角色、相同 Provider/Template**。它具有不同的经证明身份，应被拒绝读取交易规则，即使 payload 声称自己是金融 Agent。测试后删除该临时 Runtime。
 
@@ -58,7 +58,7 @@ app/.venv/bin/python tests/test_identity_cloud.py
 app/.venv/bin/python scripts/deploy.py activate
 bash deploy_web.sh us-east-1
 
-# 经正式网页 API 运行全部六个场景
+# 经正式网页 API 验证身份模块、登录安全与旧交易入口关闭
 python3 web/tests/test_cloud.py
 ```
 

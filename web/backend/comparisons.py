@@ -53,7 +53,8 @@ def consume(side, record):
         if result.get("case") not in allowed or result.get("outcome") not in ("allowed", "blocked", "error"):
             raise ValueError("Invalid probe evidence")
         if result["outcome"] == "blocked":
-            layers = {"os_sandbox": ("ledger_read", "ledger_write"), "box_network": ("network",),
+            layers = {"os_sandbox": tuple(k for k, v in STEPS.items() if v["request"]["kind"] == "filesystem"),
+                      "box_network": ("network",),
                       "box_policy": tuple(k for k, v in STEPS.items() if v["request"]["kind"] == "mcp"),
                       "business_service": tuple(k for k, v in STEPS.items() if v["request"]["kind"] == "mcp")}
             layer = result.get("enforcer")

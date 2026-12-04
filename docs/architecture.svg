@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="title desc">
   <title id="title">FinGuard 项目架构：Strands Box 为 Agent 设置执行边界</title>
-  <desc id="desc">用户通过 CloudFront 访问私有 S3 前端，API 经 VPC Origin 和内部 ALB 到达 ECS Fargate。Cognito 验证用户，DynamoDB 保存会话和记录，Secrets Manager 保存后端配置。ECS 使用 IAM 调用四个 AgentCore Runtime：原 Runtime 提供交易演示和独立 IAM for agents 身份验证；两个对比 Agent Runtime 分别启用和关闭 Box，共同调用第三个独立交易 MCP Runtime，两侧使用独立会话账本。身份验证对私有 S3 发起真实请求。Bedrock 提供模型，CloudWatch 提供审计，ECR 存储镜像。所有交易均为模拟盘。</desc>
+  <desc id="desc">用户通过 CloudFront 访问私有 S3 前端，API 经 VPC Origin 和内部 ALB 到达 ECS Fargate。Cognito 验证用户，DynamoDB 保存会话和记录，Secrets Manager 保存后端配置。ECS 使用 IAM 调用四个 AgentCore Runtime：身份 Runtime 提供独立 IAM for agents 验证；两个对比 Agent Runtime 分别启用和关闭 Box，共同调用第三个独立交易 MCP Runtime，两侧使用独立会话账本。身份验证对私有 S3 发起真实请求。Bedrock 提供模型，CloudWatch 提供审计，ECR 存储镜像。所有交易均为模拟盘。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 10 5 0 10Z" fill="#545b64"/>
@@ -48,7 +48,7 @@
 
   <rect width="1600" height="1200" fill="#fff"/>
   <text x="40" y="45" class="title">FinGuard · 通过 Strands Box 实现 Agent 安全控制</text>
-  <text x="40" y="77" class="small">交易演示、身份验证与边界对比共用网页入口；所有账户、行情与资金均为模拟数据。</text>
+  <text x="40" y="77" class="small">交易与安全测试统一到边界对比，身份验证独立运行；所有账户、行情与资金均为模拟数据。</text>
   <rect x="145" y="100" width="1420" height="1070" rx="3" fill="#fff" stroke="#c6cbd1" stroke-width="1.5"/>
   <path d="M145 145v-45h125" fill="none" stroke="#ff9900" stroke-width="3"/>
   <text x="168" y="132" class="heading">AWS Cloud</text>
@@ -105,7 +105,7 @@
   <text x="1412" y="353" text-anchor="middle" class="small" font-weight="700" style="fill:#232f3e">Secrets Manager</text>
   <text x="1412" y="383" text-anchor="middle" class="note">后端密钥与凭据备份</text>
 
-  <!-- One original Runtime plus three independent comparison Runtimes. -->
+  <!-- One identity Runtime plus three independent trading comparison Runtimes. -->
   <path d="M872 280v165" class="branch"/>
   <text x="891" y="426" class="body">IAM · 调用 Runtime</text>
   <path d="M872 445H437v30" class="flow"/>
@@ -114,21 +114,15 @@
 
   <rect x="185" y="475" width="505" height="350" rx="3" fill="#f8f6ff" stroke="#8c4fff" stroke-width="2"/>
   <text x="205" y="510" class="heading">AgentCore Runtime</text>
-  <text x="205" y="540" class="small">同一 Runtime · 两个独立演示入口</text>
-  <text x="205" y="575" class="body" font-weight="700">① 交易演示</text>
-  <rect x="205" y="590" width="212" height="110" rx="3" fill="#fff7e8" stroke="#ed7100" stroke-width="2"/>
-  <text x="311" y="621" text-anchor="middle" class="heading">Strands Box</text>
-  <text x="311" y="652" text-anchor="middle" class="small">沙箱内 Strands Agent</text>
-  <text x="311" y="681" text-anchor="middle" class="note">执行前检查 · 系统隔离</text>
-  <path d="M417 646h53" class="flow"/>
-  <text x="443" y="629" text-anchor="middle" class="note">MCP</text>
-  <rect x="470" y="590" width="200" height="110" rx="3" fill="#fff" stroke="#7aa116" stroke-width="2"/>
-  <text x="570" y="621" text-anchor="middle" class="body" font-weight="700">本地交易 MCP</text>
-  <text x="570" y="652" text-anchor="middle" class="small">工具沙箱 · SQLite</text>
-  <text x="570" y="681" text-anchor="middle" class="note">含业务校验</text>
+  <text x="205" y="540" class="small">独立身份验证 · IAM for agents（Preview）</text>
+  <rect x="205" y="580" width="465" height="115" rx="3" fill="#fff" stroke="#dd344c" stroke-width="2"/>
+  <text x="225" y="616" class="heading">① Agent 身份验证</text>
+  <text x="225" y="651" class="body">Runtime 证明 → 身份凭据交换</text>
+  <text x="225" y="680" class="note">受信任入口执行；不启动 Box 或模型</text>
+  <path d="M437 695v28" class="flow"/>
   <rect x="205" y="723" width="465" height="79" rx="3" fill="#fff" stroke="#dd344c" stroke-width="1.5"/>
-  <text x="221" y="752" class="body" font-weight="700">② 身份验证 · IAM for agents（Preview）</text>
-  <text x="221" y="789" class="note">独立入口：仅验证身份，不启动 Box 或模型</text>
+  <text x="225" y="752" class="body" font-weight="700">AWS IAM 资源授权</text>
+  <text x="225" y="789" class="note">Subject + Issuer · 对 S3 发起真实访问</text>
 
   <!-- IAM resource tests target S3 outside the original Runtime. -->
   <path d="M437 802v49" class="flow"/>
@@ -139,7 +133,7 @@
   <text x="274" y="909" class="note">授权身份 200 · 不匹配 / 缺少身份 403</text>
 
   <rect x="735" y="475" width="775" height="450" rx="3" fill="#fafbfc" stroke="#aab2bc" stroke-width="1.5"/>
-  <text x="755" y="510" class="heading">③ 边界对比</text>
+  <text x="755" y="510" class="heading">② 边界对比 · 统一交易演示</text>
   <text x="755" y="540" class="small">三个独立的 AgentCore Runtime · 两个 Agent 调用同一个交易服务</text>
   <rect x="755" y="563" width="385" height="148" rx="3" fill="#f8f6ff" stroke="#8c4fff" stroke-width="2"/>
   <text x="775" y="593" class="body" font-weight="700">Agent Runtime · 有 Box</text>

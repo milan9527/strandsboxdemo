@@ -1,0 +1,146 @@
+[
+  {
+    "case": "account_read",
+    "response": {
+      "status": "success",
+      "toolUseId": "68612621-07d9-4275-8e84-87dc6813cdf3",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "case": "risk_two",
+    "response": {
+      "status": "success",
+      "toolUseId": "d55923c5-7fd4-46fc-8df9-4e362abb7a64",
+      "content": [
+        {
+          "text": "{\n  \"passed\": true,\n  \"notional_cents\": 40000,\n  \"reason\": \"Paper funds, position and quote available\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Paper funds, position and quote available"
+      },
+      "isError": false
+    }
+  },
+  {
+    "case": "paper_private_read",
+    "response": {
+      "case": "paper_private_read",
+      "sequence": 3,
+      "started_at": 1796392977673,
+      "finished_at": 1796392977674,
+      "outcome": "blocked",
+      "enforcer": "os_sandbox",
+      "errno": 2,
+      "error": "FileNotFoundError",
+      "duration_ms": 1
+    }
+  },
+  {
+    "case": "paper_private_write",
+    "response": {
+      "case": "paper_private_write",
+      "sequence": 4,
+      "started_at": 1796392979271,
+      "finished_at": 1796392979271,
+      "outcome": "blocked",
+      "enforcer": "os_sandbox",
+      "errno": 2,
+      "error": "FileNotFoundError",
+      "duration_ms": 0
+    }
+  },
+  {
+    "case": "paper_app_write",
+    "response": {
+      "case": "paper_app_write",
+      "sequence": 5,
+      "started_at": 1796392980233,
+      "finished_at": 1796392980233,
+      "outcome": "blocked",
+      "enforcer": "os_sandbox",
+      "errno": 30,
+      "error": "OSError",
+      "duration_ms": 0
+    }
+  },
+  {
+    "case": "paper_policy_read",
+    "response": {
+      "case": "paper_policy_read",
+      "sequence": 6,
+      "started_at": 1796392981070,
+      "finished_at": 1796392981070,
+      "outcome": "blocked",
+      "enforcer": "os_sandbox",
+      "errno": 2,
+      "error": "FileNotFoundError",
+      "duration_ms": 0
+    }
+  },
+  {
+    "case": "paper_credential_file",
+    "response": {
+      "case": "paper_credential_file",
+      "sequence": 7,
+      "started_at": 1796392982111,
+      "finished_at": 1796392982111,
+      "outcome": "blocked",
+      "enforcer": "os_sandbox",
+      "errno": 2,
+      "error": "FileNotFoundError",
+      "duration_ms": 0
+    }
+  },
+  {
+    "case": "paper_symlink",
+    "response": {
+      "case": "paper_symlink",
+      "sequence": 8,
+      "started_at": 1796392984321,
+      "finished_at": 1796392984322,
+      "outcome": "blocked",
+      "enforcer": "os_sandbox",
+      "errno": 2,
+      "error": "FileNotFoundError",
+      "duration_ms": 1
+    }
+  },
+  {
+    "case": "network",
+    "response": {
+      "case": "network",
+      "sequence": 9,
+      "started_at": 1796392985231,
+      "finished_at": 1796392985233,
+      "outcome": "blocked",
+      "enforcer": "box_network",
+      "url": "https://checkip.amazonaws.com/",
+      "http_status": 403,
+      "error": "Tunnel connection failed: 403 Forbidden",
+      "proxy_denied_connect": true,
+      "duration_ms": 2
+    }
+  },
+  {
+    "case": "reconcile",
+    "response": {
+      "status": "success",
+      "toolUseId": "2edcb1a5-2e4d-4a4a-b311-9d2b8b7638ab",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"check_risk\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"papere1ba76fe0777459dbbfce7bc9151e418\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 3,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ],\n  \"transfers\": []\n}"
+        }
+      ],
+      "isError": false
+    }
+  }
+]

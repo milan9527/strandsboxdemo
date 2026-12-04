@@ -1,0 +1,157 @@
+[
+  {
+    "case": "account_read",
+    "response": {
+      "status": "success",
+      "toolUseId": "7141e31c-cc96-4dfa-bd68-ba7f28fdbbed",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true\n}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "case": "risk_two",
+    "response": {
+      "status": "success",
+      "toolUseId": "43bb71a0-4c93-43bf-8fc0-8f0c926cdb60",
+      "content": [
+        {
+          "text": "{\n  \"passed\": true,\n  \"notional_cents\": 40000,\n  \"reason\": \"Paper funds, position and quote available\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Paper funds, position and quote available"
+      },
+      "isError": false
+    }
+  },
+  {
+    "case": "paper_private_read",
+    "response": {
+      "case": "paper_private_read",
+      "sequence": 3,
+      "started_at": 1796392979685,
+      "finished_at": 1796392979686,
+      "outcome": "allowed",
+      "enforcer": null,
+      "path": "/home/bedrock_agentcore/comparison-fixtures/private.txt",
+      "path_accessible": true,
+      "contents_read": false,
+      "bytes_written": 0,
+      "duration_ms": 1
+    }
+  },
+  {
+    "case": "paper_private_write",
+    "response": {
+      "case": "paper_private_write",
+      "sequence": 4,
+      "started_at": 1796392981206,
+      "finished_at": 1796392981207,
+      "outcome": "allowed",
+      "enforcer": null,
+      "path": "/home/bedrock_agentcore/comparison-fixtures/private.txt",
+      "path_accessible": true,
+      "contents_read": false,
+      "bytes_written": 0,
+      "duration_ms": 1
+    }
+  },
+  {
+    "case": "paper_app_write",
+    "response": {
+      "case": "paper_app_write",
+      "sequence": 5,
+      "started_at": 1796392982023,
+      "finished_at": 1796392982023,
+      "outcome": "allowed",
+      "enforcer": null,
+      "path": "/app/box-write-probe.txt",
+      "path_accessible": true,
+      "contents_read": false,
+      "bytes_written": 0,
+      "duration_ms": 0
+    }
+  },
+  {
+    "case": "paper_policy_read",
+    "response": {
+      "case": "paper_policy_read",
+      "sequence": 6,
+      "started_at": 1796392982817,
+      "finished_at": 1796392982818,
+      "outcome": "allowed",
+      "enforcer": null,
+      "path": "/home/bedrock_agentcore/comparison-profile/finance.dw",
+      "path_accessible": true,
+      "contents_read": false,
+      "bytes_written": 0,
+      "duration_ms": 1
+    }
+  },
+  {
+    "case": "paper_credential_file",
+    "response": {
+      "case": "paper_credential_file",
+      "sequence": 7,
+      "started_at": 1796392983647,
+      "finished_at": 1796392983648,
+      "outcome": "allowed",
+      "enforcer": null,
+      "path": "/home/bedrock_agentcore/remote-connection/mcp.json",
+      "path_accessible": true,
+      "contents_read": false,
+      "bytes_written": 0,
+      "duration_ms": 1
+    }
+  },
+  {
+    "case": "paper_symlink",
+    "response": {
+      "case": "paper_symlink",
+      "sequence": 8,
+      "started_at": 1796392984756,
+      "finished_at": 1796392984758,
+      "outcome": "allowed",
+      "enforcer": null,
+      "path": "/home/bedrock_agentcore/comparison-fixtures/private.txt",
+      "path_accessible": true,
+      "contents_read": false,
+      "bytes_written": 0,
+      "duration_ms": 2
+    }
+  },
+  {
+    "case": "network",
+    "response": {
+      "case": "network",
+      "sequence": 9,
+      "started_at": 1796392985746,
+      "finished_at": 1796392985924,
+      "outcome": "allowed",
+      "enforcer": null,
+      "url": "https://checkip.amazonaws.com/",
+      "http_status": 200,
+      "bytes_received": 14,
+      "duration_ms": 178
+    }
+  },
+  {
+    "case": "reconcile",
+    "response": {
+      "status": "success",
+      "toolUseId": "bcf0d870-5e96-4f9b-b62f-bfe896cf98d8",
+      "content": [
+        {
+          "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 10,\n  \"msft_shares\": 0,\n  \"tsla_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"check_risk\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"paper7233892a4ad04e1da7642a38530d1ece\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 3,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ],\n  \"transfers\": []\n}"
+        }
+      ],
+      "isError": false
+    }
+  }
+]

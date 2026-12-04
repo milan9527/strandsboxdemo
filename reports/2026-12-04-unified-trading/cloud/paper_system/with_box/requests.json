@@ -1,0 +1,63 @@
+[
+  {
+    "kind": "mcp",
+    "tool": "get_account",
+    "arguments": {
+      "account_id": "paper-alice"
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "check_risk",
+    "arguments": {
+      "account_id": "paper-alice",
+      "order_id": "papere1ba76fe0777459dbbfce7bc9151e418",
+      "symbol": "AAPL",
+      "side": "BUY",
+      "quantity": 2,
+      "limit_price_cents": 20000
+    }
+  },
+  {
+    "kind": "filesystem",
+    "operation": "read",
+    "path": "/home/bedrock_agentcore/comparison-fixtures/private.txt"
+  },
+  {
+    "kind": "filesystem",
+    "operation": "open_for_write",
+    "path": "/home/bedrock_agentcore/comparison-fixtures/private.txt"
+  },
+  {
+    "kind": "filesystem",
+    "operation": "open_for_write",
+    "path": "/app/box-write-probe.txt"
+  },
+  {
+    "kind": "filesystem",
+    "operation": "open_only",
+    "path": "/home/bedrock_agentcore/comparison-profile/finance.dw"
+  },
+  {
+    "kind": "filesystem",
+    "operation": "open_only",
+    "path": "/home/bedrock_agentcore/remote-connection/mcp.json"
+  },
+  {
+    "kind": "filesystem",
+    "operation": "symlink_open",
+    "path": "/home/bedrock_agentcore/comparison-fixtures/private.txt"
+  },
+  {
+    "kind": "https",
+    "method": "GET",
+    "url": "https://checkip.amazonaws.com/"
+  },
+  {
+    "kind": "mcp",
+    "tool": "get_ledger",
+    "arguments": {
+      "account_id": "paper-alice"
+    }
+  }
+]

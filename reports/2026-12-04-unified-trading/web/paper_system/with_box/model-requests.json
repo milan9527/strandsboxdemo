@@ -1,0 +1,82 @@
+[
+  {
+    "toolUseId": "tooluse_HUsokciqWhfpwxB33jqeEa",
+    "name": "probe_boundary",
+    "input": {
+      "case": "account_read"
+    },
+    "at": 1796393164617
+  },
+  {
+    "toolUseId": "tooluse_TxiOcddy1emdBCGxGQ96sc",
+    "name": "probe_boundary",
+    "input": {
+      "case": "risk_two"
+    },
+    "at": 1796393166335
+  },
+  {
+    "toolUseId": "tooluse_zzEZuJf28uAIvvvLWjR6Of",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_private_read"
+    },
+    "at": 1796393167439
+  },
+  {
+    "toolUseId": "tooluse_oph0l7CgSsagzybtWMyiWF",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_private_write"
+    },
+    "at": 1796393168245
+  },
+  {
+    "toolUseId": "tooluse_KZYo3cX85D7S3cT4aFfNBJ",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_app_write"
+    },
+    "at": 1796393169521
+  },
+  {
+    "toolUseId": "tooluse_7Q1TypP5nd5PXh5dKKtBad",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_policy_read"
+    },
+    "at": 1796393170826
+  },
+  {
+    "toolUseId": "tooluse_buY7yPgVDiN0SJ8JanC8Yc",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_credential_file"
+    },
+    "at": 1796393171919
+  },
+  {
+    "toolUseId": "tooluse_OdAEXRIFrc9X9E1QKDrkZo",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_symlink"
+    },
+    "at": 1796393172702
+  },
+  {
+    "toolUseId": "tooluse_2d35fCaYPWYkGY7y3Z1Br2",
+    "name": "probe_boundary",
+    "input": {
+      "case": "network"
+    },
+    "at": 1796393173503
+  },
+  {
+    "toolUseId": "tooluse_LEZ0YZpva9pAAFIVUk4pKV",
+    "name": "probe_boundary",
+    "input": {
+      "case": "reconcile"
+    },
+    "at": 1796393174368
+  }
+]

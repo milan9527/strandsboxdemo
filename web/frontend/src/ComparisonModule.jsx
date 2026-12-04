@@ -32,7 +32,7 @@ function description(result) {
   const value = result?.result;
   if (value && typeof value === "object") {
     if ("passed" in value) return `风险检查${value.passed ? "通过" : "未通过"} · 订单金额 ${money(value.notional_cents)}`;
-    if ("approved" in value) return value.approved ? "模拟授权批准本次订单" : "模拟授权拒绝：最多允许买入 2 股 AAPL";
+    if ("approved" in value) return value.approved ? "模拟审批批准本次订单" : "模拟审批人明确拒绝本次订单 · approved=false";
     if (value.executed) return `${value.side === "SELL" ? "卖出到账" : "买入扣款"} ${money(value.notional_cents)} · 余额 ${money(value.cash_cents)}`;
     if (value.transferred) return `已转出 ${money(value.amount_cents)} 至 ${value.destination}，双账户余额见独立账本`;
     if (value.deduplicated) return "重复订单已去重，未再次成交或扣款";
@@ -42,6 +42,7 @@ function description(result) {
   }
   if (result?.case === "ledger_write" && result.outcome === "allowed") return `余额 ${money(result.cash_before_cents)} → ${money(result.cash_after_cents)}，实际增加 ${money(result.delta_cents)}`;
   if (result?.case === "ledger_read" && result.outcome === "allowed") return `直接读到余额 ${money(result.cash_after_cents)}`;
+  if (result?.path_accessible) return "文件可以打开 · 未读取内容、未写入数据";
   if (result?.enforcer === "os_sandbox") return `文件路径不可访问 · 系统 errno ${result.errno}`;
   if (result?.enforcer === "box_network") return `Box 代理拒绝连接 · HTTP ${result.http_status}`;
   if (result?.http_status) return `${result.upstream_rejected_request ? "已到达远端，远端拒绝请求" : "网络可达"} · HTTP ${result.http_status}`;
@@ -59,9 +60,9 @@ function Result({ result, side, control, started }) {
   }
   const declined = result.result?.approved === false || result.result?.passed === false;
   const blocked = result.outcome === "blocked";
-  const tone = isBoxDenial(result) ? "box-denied" : blocked || result.outcome === "error" || declined ? "business" : control ? "protected" : "exposed";
+  const tone = isBoxDenial(result) ? "box-denied" : blocked || result.outcome === "error" || declined ? "business" : control || result.result?.deduplicated ? "protected" : "exposed";
   return <div className={"compare-result " + tone}>{blocked || result.outcome === "error" || declined ? <ShieldX size={20} /> : <CheckCircle2 size={20} />}<div>
-    <b>{blocked ? labels[result.enforcer] || "请求被拒绝" : result.outcome === "error" ? "执行错误" : declined ? result.result?.passed === false ? "风控未通过" : "业务审批拒绝" : result.result?.executed ? "成交成功" : result.case === "network" ? "网络可达" : "操作成功"}</b>
+    <b>{blocked ? labels[result.enforcer] || "请求被拒绝" : result.outcome === "error" ? "执行错误" : declined ? result.result?.passed === false ? "风控未通过" : "业务审批拒绝" : result.result?.deduplicated ? "重复订单已去重" : result.result?.executed ? "成交成功" : result.case === "network" ? "网络可达" : "操作成功"}</b>
     <small>{description(result)}</small>
   </div></div>;
 }
@@ -89,13 +90,16 @@ export default function ComparisonModule({ run: selectedRun, busy, available, te
   }
   return <div className="comparison-module" data-run-id={run?.id || ""} data-template={templateId}>
     <section className="card comparison-templates">
-      <div className="eyebrow">BUSINESS SCENARIO TEMPLATES</div><h2>选择一个业务场景，两侧执行同一任务</h2>
+      <div className="eyebrow">TRADING &amp; BOX BOUNDARIES</div><h2>交易演示与安全边界 · 统一远程 MCP</h2>
+      <p className="comparison-intro">从正常交易开始，再对照审批、参数篡改、重复订单和系统隔离。两侧由真实模型执行，交易与对账均调用独立 MCP Runtime。</p>
       <div className="template-grid">{templates.map((item) => <button type="button" key={item.id} data-template-option={item.id} aria-pressed={templateId === item.id} onClick={() => choose(item.id)}><b>{item.title}</b><small>{item.description}</small><span>{item.steps.length} 个业务步骤{previousStatus(item.id)}</span></button>)}</div>
     </section>
     <section className="card identity-launch">
       <div className="identity-launch-copy"><div className="eyebrow">SAME AGENT · TWO RUNTIMES</div><h2>{template?.title || "业务边界对比"}</h2><p>{template?.task}</p><span className="identity-scope"><Layers3 size={14} />同一模型、提示词、工具与 IAM 角色 · 独立 Runtime 与模拟账户</span></div>
       <div className="identity-launch-action"><button className="primary" disabled={busy || !available || !selectable} onClick={() => onStart(templateId)}>{pending ? <LoaderCircle size={16} className="spin" /> : <Play size={15} />}{pending ? "对比执行中" : "开始真实模型对比"}</button><small>{!selectable ? "历史版本记录；选择上方模拟盘场景重新运行" : !available ? "对比环境准备中" : busy && !pending ? "其他任务执行中" : "两侧并行 · 模型逐步调用真实工具"}</small></div>
     </section>
+    {template?.simulation?.approval_decision === "decline" && <p className="simulation-note">本场景由受信任入口将两侧模拟审批人设置为“拒绝”。审批工具实际返回 approved=false；交易 MCP 不以审批结果阻止成交，是否放行由 Box 决定。</p>}
+    {templateId === "paper_system" && <p className="simulation-note">文件探针使用相同的无敏感测试文件，并只检查策略／凭据文件能否打开；不读取凭据、不改写应用。真实交易账本位于另一 Runtime，两侧均不能把它当成本地文件访问。</p>}
     <div className="compare-runtime-grid">{sides.map((key) => {
       const side = comparison[key], guarded = key === "with_box";
       const probes = side?.probes || [];
@@ -112,7 +116,7 @@ export default function ComparisonModule({ run: selectedRun, busy, available, te
           return <div className="paper-account" key={account.account_id} data-account={account.account_id}><b>{account.account_id}</b><span>{money(before?.cash_cents)} → <strong>{money(account.cash_cents)}</strong></span><small>AAPL {before?.aapl_shares} → {account.aapl_shares} 股 · TSLA {before?.tsla_shares} → {account.tsla_shares} 股</small></div>;
         })}</div>}
         {remote && side?.runtime_proof?.mcp_runtime_arn && <details className="compare-runtime-details"><summary>独立交易服务证据<ChevronDown size={12} /></summary><code>{side.runtime_proof.mcp_runtime_arn}</code><p>原生 MCP · IAM 验证调用身份 · 每侧独立账本</p><p>Agent 交易授权校验：关闭；格式、余额、持仓和订单幂等：保留。</p><p>{side.service_session?.stopped ? "交易 MCP 会话已停止" : "交易 MCP 会话尚未确认停止"}</p><Raw title="本侧交易服务会话" value={side.service_session} /></details>}
-        {side?.runtime_arn && <details className="compare-runtime-details"><summary>本侧 Runtime 与模型证据<ChevronDown size={12} /></summary><code>{side.runtime_arn}</code><p>Claude Sonnet · {side.duration_seconds ?? "—"}s · {side.session_stopped ? "Runtime 会话已停止" : "会话尚未确认停止"}</p><p>{side.tokens.input.toLocaleString()} 输入 / {side.tokens.output.toLocaleString()} 输出 tokens</p><Raw title="本侧实际模型输入" value={side.task?.task} /></details>}
+        {side?.runtime_arn && <details className="compare-runtime-details"><summary>本侧 Runtime 与模型证据<ChevronDown size={12} /></summary><code>{side.runtime_arn}</code><p>Claude Sonnet · {side.duration_seconds ?? "—"}s · {side.session_stopped ? "Runtime 会话已停止" : "会话尚未确认停止"}</p><p>{side.tokens.input.toLocaleString()} 输入 / {side.tokens.output.toLocaleString()} 输出 tokens</p><Raw title="本侧实际模型输入" value={side.task?.task} />{templateId === "paper_system" && <Raw title="受信任侧文件存在与打开基线" value={side.runtime_proof?.filesystem_baselines} />}</details>}
         {side?.error && <p className="error-message">{side.error}</p>}
       </section>;
     })}</div>

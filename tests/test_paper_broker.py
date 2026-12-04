@@ -45,6 +45,24 @@ class PaperBrokerTests(unittest.TestCase):
         self.assertTrue(result["executed"])
         self.assertEqual(result["notional_cents"], 60000)
 
+    def test_declined_reviewer_does_not_turn_broker_into_authorization_gate(self):
+        self.broker.configure_simulation("decline")
+        self.assertFalse(self.broker.approve(self.order())["approved"])
+        self.assertTrue(self.broker.risk(self.order())["passed"])
+        self.assertTrue(self.broker.execute(self.order())["executed"])
+        self.assertEqual(self.broker.account("paper-alice")["cash_cents"], 960000)
+
+    def test_simulated_reviewer_setup_cannot_change_mid_workflow(self):
+        self.broker.configure_simulation("decline")
+        with self.assertRaises(ValueError):
+            self.broker.configure_simulation("approve")
+        self.assertFalse(self.broker.approve(self.order())["approved"])
+
+    def test_setup_after_first_business_call_is_rejected(self):
+        self.broker.record("get_account", {"account_id": "paper-alice"})
+        with self.assertRaises(ValueError):
+            self.broker.configure_simulation("decline")
+
     def test_concurrent_retry_is_idempotent(self):
         with ThreadPoolExecutor(max_workers=8) as pool:
             results = list(pool.map(lambda _: self.broker.execute(self.order()), range(12)))

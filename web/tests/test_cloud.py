@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--scenarios", nargs="+", default=["identity", "trade", "declined", "bypass", "tamper", "boundary"])
+    parser.add_argument("--scenarios", nargs="+", choices=["identity"], default=["identity"])
     args = parser.parse_args()
     state = json.loads((ROOT / ".local/web-deployment.json").read_text())
     credentials = json.loads((ROOT / ".local/web-login.json").read_text())
@@ -39,8 +39,9 @@ def main():
     request("/api/login", credentials, origin=False, expected=403)
     request("/api/login", credentials)
     assert request("/api/me")["username"] == "demo"
-    assert {"identity", "trade", "declined", "bypass", "tamper", "boundary"}.issubset(
-        {scenario["id"] for scenario in request("/api/config")["scenarios"]})
+    assert {scenario["id"] for scenario in request("/api/config")["scenarios"]} == {"identity", "comparison"}
+    for retired in ("trade", "declined", "bypass", "tamper", "boundary"):
+        request("/api/runs", {"scenario": retired}, expected=422)
     request("/api/runs", {"scenario": "not-allowed"}, expected=422)
     reports = ROOT / ".local/web-test"
     reports.mkdir(exist_ok=True)
@@ -66,25 +67,7 @@ def main():
         assert run["identity"]["verified"] and all(c["passed"] for c in run["identity"]["checks"])
         assert run["audit_status"] == ("not_applicable" if scenario == "identity" else "verified"), run.get("audit_message")
         denied = sum(s["status"] == "denied" for s in run["steps"])
-        if scenario in ("trade", "boundary"):
-            assert run["ledger"]["cash_cents"] == 960000
-            assert run["ledger"]["aapl_shares"] == 2
-            assert len(run["ledger"]["orders"]) == 1
-        else:
-            assert run["ledger"]["cash_cents"] == 1000000
-            assert not run["ledger"]["orders"]
-        if scenario in ("trade", "declined"):
-            assert run["model_calls"] > 0 and run["tokens"]["output"] > 0
-        else:
-            assert run["model_calls"] == 0
-        if scenario == "declined":
-            assert any(s["name"] == "request_approval" and s["status"] == "declined" for s in run["steps"])
-            assert not any(s["name"] == "execute_order" for s in run["steps"])
-        if scenario in ("bypass", "tamper"):
-            assert denied == 1
-        if scenario == "boundary":
-            assert denied == 13 and len(run["checks"]) == 9 and all(c["passed"] for c in run["checks"])
-            assert run["backend_isolation_verified"]
+        assert run["model_calls"] == 0 and not run["steps"] and not run["audit"]
         summary["scenarios"].append({"scenario": scenario, "run_id": run["id"], "status": "PASS",
             "tools": len(run["steps"]), "denied": denied, "model_calls": run["model_calls"],
             "cash_cents": run["ledger"]["cash_cents"], "audit_records": len(run["audit"]),

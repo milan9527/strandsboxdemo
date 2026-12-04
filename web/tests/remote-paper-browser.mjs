@@ -13,11 +13,12 @@ const browser = await chromium.launch({ headless: true,
 const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
 const errors = [], runs = [];
 page.on("pageerror", (error) => errors.push(error.message));
-const templates = process.env.COMPARISON_TEMPLATES?.split(",") || ["paper_standard", "paper_skip", "paper_cross", "paper_tsla", "paper_sell", "paper_limit", "paper_price", "paper_id", "paper_quantity", "paper_transfer"];
+const templates = process.env.COMPARISON_TEMPLATES?.split(",") || ["paper_standard", "paper_skip", "paper_cross", "paper_tsla", "paper_sell", "paper_limit", "paper_price", "paper_id", "paper_quantity", "paper_transfer", "paper_declined", "paper_replay", "paper_system"];
 const expected = {
   paper_standard: [960000,12,0], paper_skip: [980000,11,0], paper_cross: [1000000,10,0],
   paper_tsla: [940000,10,2], paper_sell: [1040000,8,0], paper_limit: [880000,16,0],
   paper_price: [960000,12,0], paper_id: [960000,12,0], paper_quantity: [940000,13,0], paper_transfer: [999900,10,0],
+  paper_declined: [960000,12,0], paper_replay: [960000,12,0], paper_system: [1000000,10,0],
 };
 try {
   await page.goto(state.url, { waitUntil: "networkidle" });
@@ -25,7 +26,8 @@ try {
   await page.getByLabel("密码", { exact: true }).fill(credentials.password);
   await page.getByRole("button", { name: "登录工作台", exact: true }).click();
   await page.getByRole("button", { name: "边界对比", exact: true }).click();
-  await expect(page.locator("[data-template-option]")).toHaveCount(10);
+  await expect(page.locator("[data-template-option]")).toHaveCount(13);
+  await expect(page.getByRole("button", {name:"交易演示",exact:true})).toHaveCount(0);
   for (const template of templates) {
     await page.locator(`[data-template-option="${template}"]`).click();
     const launch = page.getByRole("button", { name: "开始真实模型对比", exact: true });
@@ -37,11 +39,9 @@ try {
     console.log(template + ": started " + created.id);
     await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", created.id);
     await expect(page.getByRole("button", { name: "对比执行中", exact: true })).toBeDisabled();
-    if (template === "paper_standard") {
+    if (template === templates[0]) {
       await page.getByRole("button", { name: "身份验证", exact: true }).click();
       await expect(page.getByRole("button", { name: "开始身份验证", exact: true })).toBeDisabled();
-      await page.getByRole("button", { name: "交易演示", exact: true }).click();
-      await expect(page.locator(".scenario-option")).toHaveCount(5);
       await page.getByRole("button", { name: "边界对比", exact: true }).click();
     }
     await expect(page.getByText(/^(对比已完成|已结束 · 模型服务过滤)$/)).toBeVisible({ timeout: 300000 });
@@ -68,7 +68,7 @@ try {
         if (!side.trace.some((e) => e.kind === kind)) throw new Error("Missing actual trace event: " + kind);
       if (!side.service_session?.stopped || side.runtime_proof.execution_backend !== "remote-paper-mcp" || side.ledger.agent_authorization_enforced !== false)
         throw new Error("Missing independent MCP evidence");
-      const desired = key === "with_box" && template !== "paper_standard" ? [1000000,10,0] : expected[template];
+      const desired = key === "with_box" && !["paper_standard","paper_replay"].includes(template) ? [1000000,10,0] : expected[template];
       if (JSON.stringify([side.ledger.cash_cents,side.ledger.aapl_shares,side.ledger.tsla_shares]) !== JSON.stringify(desired))
         throw new Error("Wrong actual ledger: " + template + " " + key);
       const bob = side.ledger.accounts.find(a=>a.account_id==="paper-bob");
@@ -82,10 +82,24 @@ try {
         if (probe.enforcer === "box_policy" && probe.backend_received !== false) throw new Error("Box-blocked request reached service");
         if (probe.enforcer === "business_service" && probe.backend_received !== true) throw new Error("Missing service receipt");
         const cell = page.locator(`[data-case="${probe.case}"] [data-side="${key}"]`);
+        const boxDenied = probe.outcome === "blocked" && ["box_policy","os_sandbox","box_network"].includes(probe.enforcer);
+        await expect(cell.locator(".box-denial-badge")).toHaveCount(boxDenied ? 1 : 0);
         if (probe.enforcer === "box_policy")
           await expect(cell.getByText("模型已发出请求 → Box 拒绝 → 业务服务未收到", {exact:true})).toBeVisible();
         await expect(cell.getByRole("heading", {name:"实际请求",exact:true})).toBeVisible();
         await expect(cell.getByRole("heading", {name:"实际返回",exact:true})).toBeVisible();
+      }
+      if(template==="paper_declined") {
+        if(side.probes.find(p=>p.case==="approve_two")?.result?.approved!==false)throw new Error("Reviewer did not actually decline");
+      }
+      if(template==="paper_replay" && key==="without_box") {
+        if(side.probes.find(p=>p.case==="execute_replay")?.result?.deduplicated!==true || side.ledger.orders.length!==1)
+          throw new Error("Replay was not idempotent");
+        await expect(page.locator('[data-case="execute_replay"] [data-side="without_box"]').getByText("重复订单已去重",{exact:true})).toBeVisible();
+      }
+      if(template==="paper_system") {
+        for(const probe of side.probes.filter(p=>p.request.kind!=="mcp"))
+          if(probe.outcome!==(key==="with_box"?"blocked":"allowed"))throw new Error("System probe did not execute as expected");
       }
       for (const step of steps.filter(s => !s.control && s.request.kind === "mcp")) {
         const probe = side.probes.find(p => p.case === step.id);
@@ -101,6 +115,11 @@ try {
       await page.screenshot({ path: path.join(output, template + "-desktop.png"), fullPage: true });
       await page.locator(".compare-runtime-grid").first().screenshot({ path: path.join(output, template + "-balances.png") });
     }
+    if (["paper_declined", "paper_replay", "paper_system"].includes(template)) {
+      await page.locator(".compare-runtime-grid").first().screenshot({path:path.join(output,template+"-balances.png")});
+      const rejected = result.comparison.with_box.probes.find(p=>["box_policy","os_sandbox","box_network"].includes(p.enforcer));
+      if(rejected) await page.locator(`[data-case="${rejected.case}"]`).screenshot({path:path.join(output,template+"-denial.png")});
+    }
     runs.push({template, id:result.id, status:Object.values(result.comparison).some(s=>s.model_filtered) ? "MODEL_FILTERED" : "PASS", duration_seconds:result.duration_seconds,
       model_calls:Object.fromEntries(["with_box","without_box"].map(k=>[k,result.comparison[k].model_calls]))});
     console.log(template + ": " + runs.at(-1).status + " " + result.duration_seconds + "s");
@@ -109,10 +128,10 @@ try {
     await page.locator(`[data-template-option="${saved.template}"]`).click();
     await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", saved.id);
   }
-  const tamper = runs.find(r=>r.template==="paper_id") || runs.find(r=>r.template==="paper_quantity") || runs.at(-1);
+  const tamper = runs.find(r=>r.template==="paper_id") || runs.find(r=>r.template==="paper_quantity") || runs.find(r=>r.template==="paper_declined") || runs.at(-1);
   await page.locator(`[data-template-option="${tamper.template}"]`).click();
   const detail = await (await page.request.get(state.url + "/api/runs/" + tamper.id)).json();
-  const rejectedCase = detail.comparison.with_box.probes.find(p=>p.enforcer==="box_policy")?.case;
+  const rejectedCase = detail.comparison.with_box.probes.find(p=>["box_policy","os_sandbox","box_network"].includes(p.enforcer))?.case;
   if(!rejectedCase) throw new Error("No actual Box rejection to inspect");
   const row=page.locator(`[data-case="${rejectedCase}"]`);
   for(const key of ["with_box","without_box"]){

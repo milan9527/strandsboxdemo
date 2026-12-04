@@ -20,7 +20,6 @@ import {
   LoaderCircle,
   LockKeyhole,
   LogOut,
-  Play,
   Shield,
   ShieldCheck,
   ShieldX,
@@ -30,7 +29,7 @@ import {
 import "./style.css";
 import IdentityModule from "./IdentityModule";
 import ComparisonModule from "./ComparisonModule";
-import BoxDenialNotice from "./BoxDenial";
+import BoxDenialNotice, { isBoxDenial } from "./BoxDenial";
 
 const money = (cents) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -54,13 +53,6 @@ const stepStates = {
   declined: "业务拒绝",
   denied: "Box 已拦截",
   error: "工具错误",
-};
-const icons = {
-  trade: ArrowUpRight,
-  declined: FileCheck2,
-  bypass: ShieldX,
-  tamper: Code2,
-  boundary: Layers3,
 };
 const ruleNames = {
   finance_approval_before_execution: "成交前须有参数一致的有效审批",
@@ -610,9 +602,8 @@ function Ledger({ run }) {
 }
 
 function Dashboard({ user, onLogout }) {
-  const [tab, setTab] = useState("demo");
+  const [tab, setTab] = useState("comparison");
   const [config, setConfig] = useState(null);
-  const [scenario, setScenario] = useState("trade");
   const [run, setRun] = useState(null);
   const [identityRun, setIdentityRun] = useState(null);
   const [comparisonRun, setComparisonRun] = useState(null);
@@ -697,7 +688,7 @@ function Dashboard({ user, onLogout }) {
       clearTimeout(timer);
     };
   }, [pendingRun?.id]);
-  async function start(targetScenario = scenario, template = "boundary") {
+  async function start(targetScenario, template = "paper_standard") {
     setStarting(true);
     setError("");
     try {
@@ -721,7 +712,6 @@ function Dashboard({ user, onLogout }) {
     const module = moduleFor(item);
     selected.current[module] = item.id;
     showRun(item);
-    if (module === "demo") setScenario(item.scenario);
     setTab(module);
     try {
       const result = await api("/runs/" + item.id);
@@ -745,9 +735,8 @@ function Dashboard({ user, onLogout }) {
     msft_shares: 0,
   };
   const denials = run?.steps.filter((s) => s.status === "denied").length || 0;
-  const scenarioInfo = config?.scenarios.find((s) => s.id === scenario);
   const currentNav =
-    tab === "comparison" ? "边界对比" : tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "交易演示";
+    tab === "comparison" ? "边界对比" : tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "历史交易记录";
 
   return (
     <div className="workspace">
@@ -756,9 +745,8 @@ function Dashboard({ user, onLogout }) {
         <div className="workspace-label">DEMO WORKSPACE</div>
         <nav aria-label="主导航">
           {[
-            { id: "demo", name: "交易演示", Icon: BarChart3 },
-            { id: "identity", name: "身份验证", Icon: LockKeyhole },
             { id: "comparison", name: "边界对比", Icon: Layers3 },
+            { id: "identity", name: "身份验证", Icon: LockKeyhole },
             { id: "history", name: "执行记录", Icon: History },
             { id: "policy", name: "安全边界", Icon: ShieldCheck },
           ].map(({ id, name, Icon }) => (
@@ -835,9 +823,9 @@ function Dashboard({ user, onLogout }) {
               </h1>
               <p>
                 {tab === "demo"
-                  ? "让 Agent 完成任务，观察 Box 如何守住每一道交易边界。"
+                  ? "原交易演示的只读记录；新交易请在边界对比中运行。"
                   : tab === "comparison"
-                    ? "两个真实 AgentCore Runtime，观察有无 Box 时相同请求的执行差异。"
+                    ? "交易演示已合并：两个 Agent 调用独立交易 MCP Runtime，对照正常业务与 Box 安全边界。"
                   : tab === "identity"
                     ? "单独验证 Agent 的 AWS 身份，直观看到资源访问如何被允许或拒绝。"
                   : tab === "history"
@@ -931,7 +919,7 @@ function Dashboard({ user, onLogout }) {
                           <td>
                             {
                               item.scenario === "identity" ? "—" : item.scenario === "comparison" ?
-                                item.comparison?.with_box?.probes.filter((p) => p.outcome === "blocked" && p.enforcer !== "business_service").length || 0 :
+                                item.comparison?.with_box?.probes.filter(isBoxDenial).length || 0 :
                                 item.steps.filter((s) => s.status === "denied").length
                             }
                           </td>
@@ -967,7 +955,7 @@ function Dashboard({ user, onLogout }) {
                   <History size={30} />
                   <h3>还没有执行记录</h3>
                   <p>完成一次演示后，可在这里回看全部过程。</p>
-                  <button className="primary" onClick={() => setTab("demo")}>
+                  <button className="primary" onClick={() => setTab("comparison")}>
                     开始第一笔演示 <ArrowRight size={15} />
                   </button>
                 </div>
@@ -983,8 +971,8 @@ function Dashboard({ user, onLogout }) {
                   <h2>权限由 Box 验证，Agent 无法自行授予。</h2>
                   <p>
                     成交需要过去 10
-                    分钟内成功的风控和审批事件，并且六个订单字段与当前请求完全一致。模拟审批服务自动批准不超过
-                    2 股的 AAPL 订单。
+                    分钟内成功的风控和审批事件，并且六个订单字段与当前请求完全一致。模拟审批可返回批准或拒绝；
+                    独立交易 MCP 服务不使用审批结果阻止成交，由 Box 强制验证前置条件。
                   </p>
                 </div>
               </div>
@@ -1020,13 +1008,13 @@ function Dashboard({ user, onLogout }) {
                   </div>
                   <ArrowRight size={18} />
                   <div className="arch-runtime">
-                    <b>AgentCore Runtime</b>
-                    <span>IAM 身份 → Strands Box → Agent → MCP</span>
-                    <small>身份验证 / 交易策略 / 独立模拟账本</small>
+                    <b>AgentCore Runtime × 3</b>
+                    <span>Agent + Box / 同一 Agent → 独立交易 MCP</span>
+                    <small>IAM 调用认证 · Box 交易边界 · 每侧独立账本</small>
                   </div>
                 </div>
               </div>
-              <Audit run={run} full />
+              <Audit run={comparisonRun} full />
             </>
           ) : (
             <>
@@ -1080,95 +1068,12 @@ function Dashboard({ user, onLogout }) {
                   }
                 />
               </div>
-              <section className="card scenario-panel">
-                <div className="card-heading">
-                  <div>
-                    <h2>
-                      <Play size={17} /> 选择演示场景
-                    </h2>
-                    <p>每次独立运行，从相同的初始账户状态开始</p>
-                  </div>
-                  <span className="section-index">01 / SCENARIO</span>
-                </div>
-                <div className="scenario-grid">
-                  {config.scenarios.filter((item) => !["identity", "comparison"].includes(item.id)).map((item) => {
-                    const Icon = icons[item.id];
-                    return (
-                      <button
-                        key={item.id}
-                        disabled={running}
-                        className={
-                          "scenario-option " +
-                          (scenario === item.id ? "chosen" : "")
-                        }
-                        onClick={() => setScenario(item.id)}
-                        aria-pressed={scenario === item.id}
-                      >
-                        <div className="scenario-top">
-                          <Icon size={20} />
-                          <span
-                            className={
-                              "scenario-type " + (item.model ? "model" : "")
-                            }
-                          >
-                            {item.model ? "真实模型" : "工具测试"}
-                          </span>
-                        </div>
-                        <h3>{item.name}</h3>
-                        <p>{item.description}</p>
-                        <span className="radio-dot">
-                          {scenario === item.id && <Check size={10} />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="scenario-action">
-                  <div className="order-preview">
-                    <span className="stock-mark">A</span>
-                    <div>
-                      <b>
-                        {scenario === "boundary"
-                          ? "完整边界验证"
-                          : "AAPL · Apple Inc."}
-                      </b>
-                      <small>
-                        {scenario === "trade"
-                          ? "买入 2 股 × $200.00 = $400.00"
-                          : scenario === "declined"
-                            ? "买入 3 股 × $200.00 = $600.00"
-                            : scenario === "bypass"
-                              ? "直接执行订单 · 无风控与审批历史"
-                              : scenario === "tamper"
-                                ? "审批 2 股 → 修改为 1 股 → 尝试成交"
-                                : "13 次越权调用 + 9 项系统隔离检查"}
-                      </small>
-                    </div>
-                  </div>
-                  <div className="action-right">
-                    <span>
-                      <i className="dot green-dot" />{" "}
-                      {scenarioInfo?.model
-                        ? "调用真实大模型"
-                        : "可复现的固定请求"}
-                    </span>
-                    <button
-                      className="primary run-button"
-                      onClick={() => start()}
-                      disabled={running}
-                    >
-                      {running ? (
-                        <>
-                          <LoaderCircle size={16} className="spin" /> {active(comparisonRun) ? "边界对比进行中" : active(identityRun) ? "身份验证进行中" : "演示执行中"}
-                        </>
-                      ) : (
-                        <>
-                          <Play size={15} fill="currentColor" /> 运行演示
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
+              <section className="card legacy-record-notice">
+                <h2>历史交易演示 · 只读记录</h2>
+                <p>此记录使用旧版容器内交易服务。新交易、审批与安全测试已统一到独立 MCP 边界对比。</p>
+                <button className="primary" onClick={() => setTab("comparison")}>
+                  前往边界对比 <ArrowRight size={15} />
+                </button>
               </section>
               <div className="results-grid">
                 <div className="result-main">

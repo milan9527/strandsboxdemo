@@ -1,0 +1,3 @@
+// Only the trusted Runtime entrypoint initializes the reviewer fixture.
+@id("finance_no_simulation_reconfiguration")
+forbid (principal, action == finance::Action::"configure_simulation", resource);

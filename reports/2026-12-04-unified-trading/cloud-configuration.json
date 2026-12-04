@@ -1,0 +1,122 @@
+{
+  "with_box": {
+    "ResponseMetadata": {
+      "RequestId": "6c9ade93-4843-4fc4-a452-6b163c8ed2e4",
+      "HTTPStatusCode": 200,
+      "HTTPHeaders": {
+        "x-amzn-requestid": "6c9ade93-4843-4fc4-a452-6b163c8ed2e4",
+        "x-amz-apigw-id": "H3QXlG7UIAMEG3A=",
+        "x-amzn-trace-id": "Root=1-6b12c763-5d9aba678f68c0ee932b3b96",
+        "content-type": "application/json",
+        "content-length": "1502",
+        "connection": "keep-alive",
+        "date": "Fri, 04 Dec 2026 14:00:02 GMT"
+      },
+      "RetryAttempts": 0
+    },
+    "agentRuntimeArn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareGuarded-tM39imHqjD",
+    "agentRuntimeName": "FinanceBoxCompareGuarded",
+    "agentRuntimeId": "FinanceBoxCompareGuarded-tM39imHqjD",
+    "agentRuntimeVersion": "8",
+    "createdAt": "2026-12-04 09:59:39.039782+00:00",
+    "lastUpdatedAt": "2026-12-04 13:59:53.638892+00:00",
+    "roleArn": "arn:aws:iam::632930644527:role/FinanceBoxComparisonRole",
+    "networkConfiguration": {
+      "networkMode": "PUBLIC"
+    },
+    "status": "READY",
+    "lifecycleConfiguration": {
+      "idleRuntimeSessionTimeout": 300,
+      "maxLifetime": 3600
+    },
+    "description": "Same real-model agent and tools; Box enabled",
+    "workloadIdentityDetails": {
+      "workloadIdentityArn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:workload-identity-directory/default/workload-identity/FinanceBoxCompareGuarded-tM39imHqjD"
+    },
+    "agentRuntimeArtifact": {
+      "containerConfiguration": {
+        "containerUri": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-comparison@sha256:0f74f5fb0c2077c7d1b2e7d6f2faae55b884e968c80c0201fe67ebd3edface4b"
+      }
+    },
+    "protocolConfiguration": {
+      "serverProtocol": "HTTP"
+    },
+    "environmentVariables": {
+      "AWS_REGION": "us-east-1",
+      "BOX_TELEMETRY": "0",
+      "COMPARE_BOX_ENABLED": "true",
+      "COMPARE_RUNTIME_NAME": "FinanceBoxCompareGuarded",
+      "PYTHONUNBUFFERED": "1",
+      "TRADING_MCP_ARN": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxTradingMcp-4qaAxBC9MA"
+    },
+    "metadataConfiguration": {
+      "requireMMDSV2": true
+    },
+    "platformVersion": "V2",
+    "cpuConfigurations": [
+      {
+        "architecture": "ARM64"
+      }
+    ]
+  },
+  "without_box": {
+    "ResponseMetadata": {
+      "RequestId": "dc12cfbb-e767-4503-a1ce-a59862687009",
+      "HTTPStatusCode": 200,
+      "HTTPHeaders": {
+        "x-amzn-requestid": "dc12cfbb-e767-4503-a1ce-a59862687009",
+        "x-amz-apigw-id": "H3QXmG8GoAMEG3A=",
+        "x-amzn-trace-id": "Root=1-6b12c763-a710519d11806792fc45de1f",
+        "content-type": "application/json",
+        "content-length": "1489",
+        "connection": "keep-alive",
+        "date": "Fri, 04 Dec 2026 14:00:03 GMT"
+      },
+      "RetryAttempts": 0
+    },
+    "agentRuntimeArn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareOpen-KSgMIcAKVf",
+    "agentRuntimeName": "FinanceBoxCompareOpen",
+    "agentRuntimeId": "FinanceBoxCompareOpen-KSgMIcAKVf",
+    "agentRuntimeVersion": "8",
+    "createdAt": "2026-12-04 09:59:39.781736+00:00",
+    "lastUpdatedAt": "2026-12-04 13:59:53.890542+00:00",
+    "roleArn": "arn:aws:iam::632930644527:role/FinanceBoxComparisonRole",
+    "networkConfiguration": {
+      "networkMode": "PUBLIC"
+    },
+    "status": "READY",
+    "lifecycleConfiguration": {
+      "idleRuntimeSessionTimeout": 300,
+      "maxLifetime": 3600
+    },
+    "description": "Same real-model agent and tools; Box disabled",
+    "workloadIdentityDetails": {
+      "workloadIdentityArn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:workload-identity-directory/default/workload-identity/FinanceBoxCompareOpen-KSgMIcAKVf"
+    },
+    "agentRuntimeArtifact": {
+      "containerConfiguration": {
+        "containerUri": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-comparison@sha256:0f74f5fb0c2077c7d1b2e7d6f2faae55b884e968c80c0201fe67ebd3edface4b"
+      }
+    },
+    "protocolConfiguration": {
+      "serverProtocol": "HTTP"
+    },
+    "environmentVariables": {
+      "AWS_REGION": "us-east-1",
+      "BOX_TELEMETRY": "0",
+      "COMPARE_BOX_ENABLED": "false",
+      "COMPARE_RUNTIME_NAME": "FinanceBoxCompareOpen",
+      "PYTHONUNBUFFERED": "1",
+      "TRADING_MCP_ARN": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxTradingMcp-4qaAxBC9MA"
+    },
+    "metadataConfiguration": {
+      "requireMMDSV2": true
+    },
+    "platformVersion": "V2",
+    "cpuConfigurations": [
+      {
+        "architecture": "ARM64"
+      }
+    ]
+  }
+}

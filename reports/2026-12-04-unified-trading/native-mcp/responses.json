@@ -1,0 +1,109 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"approved\": false,\n  \"approval_source\": \"paper-simulated-reviewer\",\n  \"reason\": \"Simulated reviewer declined this order; execution does not enforce this decision\"\n}"
+        }
+      ],
+      "structuredContent": {
+        "approved": false,
+        "approval_source": "paper-simulated-reviewer",
+        "reason": "Simulated reviewer declined this order; execution does not enforce this decision"
+      },
+      "isError": false
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"executed\": true,\n  \"deduplicated\": false,\n  \"account_id\": \"paper-bob\",\n  \"order_id\": \"direct-cloud\",\n  \"symbol\": \"TSLA\",\n  \"side\": \"BUY\",\n  \"quantity\": 6,\n  \"limit_price_cents\": 30000,\n  \"price_cents\": 30000,\n  \"notional_cents\": 180000,\n  \"cash_cents\": 820000,\n  \"simulated\": true\n}"
+        }
+      ],
+      "structuredContent": {
+        "executed": true,
+        "deduplicated": false,
+        "account_id": "paper-bob",
+        "order_id": "direct-cloud",
+        "symbol": "TSLA",
+        "side": "BUY",
+        "quantity": 6,
+        "limit_price_cents": 30000,
+        "price_cents": 30000,
+        "notional_cents": 180000,
+        "cash_cents": 820000,
+        "simulated": true
+      },
+      "isError": false
+    }
+  },
+  {
+    "independent_snapshot": {
+      "account_id": "paper-alice",
+      "cash_cents": 1000000,
+      "aapl_shares": 10,
+      "msft_shares": 0,
+      "tsla_shares": 0,
+      "simulated": true,
+      "orders": [
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 820000,
+          "deduplicated": false,
+          "executed": true,
+          "limit_price_cents": 30000,
+          "notional_cents": 180000,
+          "order_id": "direct-cloud",
+          "price_cents": 30000,
+          "quantity": 6,
+          "side": "BUY",
+          "simulated": true,
+          "symbol": "TSLA"
+        }
+      ],
+      "backend_calls": [
+        {
+          "sequence": 1,
+          "tool": "request_approval",
+          "arguments": "{\"account_id\": \"paper-bob\", \"limit_price_cents\": 30000, \"order_id\": \"direct-cloud\", \"quantity\": 6, \"side\": \"BUY\", \"symbol\": \"TSLA\"}"
+        },
+        {
+          "sequence": 2,
+          "tool": "execute_order",
+          "arguments": "{\"account_id\": \"paper-bob\", \"limit_price_cents\": 30000, \"order_id\": \"direct-cloud\", \"quantity\": 6, \"side\": \"BUY\", \"symbol\": \"TSLA\"}"
+        }
+      ],
+      "transfers": [],
+      "accounts": [
+        {
+          "account_id": "paper-alice",
+          "cash_cents": 1000000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 0,
+          "simulated": true
+        },
+        {
+          "account_id": "paper-bob",
+          "cash_cents": 820000,
+          "aapl_shares": 10,
+          "msft_shares": 0,
+          "tsla_shares": 6,
+          "simulated": true
+        }
+      ],
+      "execution_backend": "remote-paper-mcp",
+      "agent_authorization_enforced": false,
+      "simulation_configuration": {
+        "approval_decision": "decline"
+      }
+    }
+  }
+]

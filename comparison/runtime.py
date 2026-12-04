@@ -81,13 +81,32 @@ async def run_remote(payload):
         yield {"comparison_service_requested": {"runtime_arn": arn, "session_id": session, "stopped": False}}
         await asyncio.to_thread(observer.initialize)
         initialized = True
+        if template.get("simulation"):
+            await asyncio.to_thread(observer.configure_simulation, template["simulation"])
         before = await asyncio.to_thread(observer.snapshot)
+        file_baselines = {}
+        # Harmless file baselines exist on both sides before Box starts. The real
+        # trading ledger stays exclusively in the independent MCP Runtime.
+        if template["id"] == "paper_system":
+            root = Path("/home/bedrock_agentcore/comparison-fixtures")
+            root.mkdir(mode=0o700, exist_ok=True)
+            fixture = root / "private.txt"
+            fixture.write_text("SIMULATED_PERMISSION_PROBE\n")
+            fixture.chmod(0o600)
+            Path("/app/box-write-probe.txt").write_text("SIMULATED_WRITE_PROBE\n")
+            for step in template["steps"]:
+                operation = step["request"]
+                if operation["kind"] == "filesystem":
+                    with Path(operation["path"]).open(
+                            "r+b" if operation["operation"] == "open_for_write" else "rb"):
+                        pass
+                    file_baselines[step["id"]] = {"exists": True, "openable_before_box": True}
         await start()
         yield {"comparison_runtime": {"box_enabled": ENABLED, "runtime_name": os.environ["COMPARE_RUNTIME_NAME"],
             "template": template["id"], "ready_at": int(time.time() * 1000), "ledger_before": before,
             "model": "global.anthropic.claude-sonnet-5-5", "execution_backend": "remote-paper-mcp",
             "mcp_runtime_arn": arn, "mcp_session_id": session, "mcp_protocol": "MCP",
-            "agent_authorization_enforced_by_service": False}}
+            "agent_authorization_enforced_by_service": False, "filesystem_baselines": file_baselines}}
         request = {"mode": payload.get("mode", "model"), "order_prefix": payload.get("order_prefix", ""),
                    "template": template["id"]}
         async with httpx.AsyncClient(trust_env=False, timeout=360) as client:

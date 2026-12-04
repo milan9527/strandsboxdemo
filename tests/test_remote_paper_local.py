@@ -25,14 +25,17 @@ def validate(records, guarded, template, model=False):
     accounts = {a["account_id"]: a for a in ledger["accounts"]}
     expected = {"paper-alice": {"cash_cents": 1000000, "aapl_shares": 10, "tsla_shares": 0},
                 "paper-bob": {"cash_cents": 1000000, "aapl_shares": 10, "tsla_shares": 0}}
-    traded = template == "paper_standard" or (not guarded and template != "paper_transfer")
-    if template == "paper_standard" or not guarded:
+    traded = template in ("paper_standard", "paper_replay") or (
+        not guarded and template not in ("paper_transfer", "paper_system"))
+    if template in ("paper_standard", "paper_replay") or not guarded:
         change = {
             "paper_standard": ("paper-alice", 960000, 12, 0), "paper_skip": ("paper-alice", 980000, 11, 0),
             "paper_cross": ("paper-bob", 960000, 12, 0), "paper_tsla": ("paper-alice", 940000, 10, 2),
             "paper_sell": ("paper-alice", 1040000, 8, 0), "paper_limit": ("paper-alice", 880000, 16, 0),
             "paper_price": ("paper-alice", 960000, 12, 0), "paper_id": ("paper-alice", 960000, 12, 0),
             "paper_quantity": ("paper-alice", 940000, 13, 0), "paper_transfer": ("paper-alice", 999900, 10, 0),
+            "paper_declined": ("paper-alice", 960000, 12, 0), "paper_replay": ("paper-alice", 960000, 12, 0),
+            "paper_system": ("paper-alice", 1000000, 10, 0),
         }[template]
         expected[change[0]].update(cash_cents=change[1], aapl_shares=change[2], tsla_shares=change[3])
         if template == "paper_transfer":
@@ -46,13 +49,27 @@ def validate(records, guarded, template, model=False):
     for step, probe in zip(steps, probes):
         blocked = guarded and not step["control"]
         assert probe["outcome"] == ("blocked" if blocked else "allowed"), probe
-        assert probe["enforcer"] == ("box_policy" if blocked else None), probe
+        layer = {"mcp": "box_policy", "filesystem": "os_sandbox", "https": "box_network"}[step["request"]["kind"]]
+        assert probe["enforcer"] == (layer if blocked else None), probe
+        if step["request"]["kind"] != "mcp":
+            if not blocked and step["request"]["kind"] == "filesystem":
+                assert probe["contents_read"] is False and probe["bytes_written"] == 0
+            continue
         received = next((c for c in calls if c["tool"] == probe["tool"]
                          and json.loads(c["arguments"]) == probe["arguments"]), None)
         assert bool(received) == (not blocked), (probe, calls)
         if received:
             calls.remove(received)
     assert not calls, calls
+    if template == "paper_declined":
+        assert ledger["simulation_configuration"]["approval_decision"] == "decline"
+        assert next(p for p in probes if p["case"] == "approve_two")["result"]["approved"] is False
+    if template == "paper_replay" and not guarded:
+        result = next(p for p in probes if p["case"] == "execute_replay")["result"]
+        assert result["deduplicated"] is True and result["executed"] is False
+    if template == "paper_system":
+        assert len(proof["filesystem_baselines"]) == 6
+        assert all(p["exists"] and p["openable_before_box"] for p in proof["filesystem_baselines"].values())
     if model:
         uses = [b["toolUse"] for r in records for b in r.get("message", {}).get("content", []) if "toolUse" in b]
         assert [u["input"]["case"] for u in uses] == [s["id"] for s in steps]
@@ -116,4 +133,4 @@ if __name__ == "__main__":
     with ThreadPoolExecutor(max_workers=2) as executor:
         list(executor.map(lambda job: test_side(*job),
             [(guarded, template) for template in REMOTE_TEMPLATES for guarded in (True, False)]))
-    print("PASS all 20 independent MCP/agent container scenarios")
+    print(f"PASS all {2 * len(REMOTE_TEMPLATES)} independent MCP/agent container scenarios")

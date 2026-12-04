@@ -65,3 +65,17 @@ class RemoteMCP:
         response = self.request({"jsonrpc": "2.0", "id": "observer-snapshot", "method": "resources/read",
                                  "params": {"uri": "finance://snapshot"}})
         return json.loads(response["result"]["contents"][0]["text"])
+
+    def configure_simulation(self, configuration):
+        response = self.request({"jsonrpc": "2.0", "id": "observer-setup", "method": "tools/call",
+                                 "params": {"name": "configure_simulation", "arguments": configuration}})
+        if "error" in response or response.get("result", {}).get("isError"):
+            raise RuntimeError("Paper simulation setup failed")
+        returned = response["result"]
+        result = returned.get("structuredContent")
+        if result is None:
+            result = json.loads("\n".join(block["text"] for block in returned.get("content", [])
+                                         if block.get("type") == "text"))
+        if result != configuration:
+            raise RuntimeError("Paper simulation setup mismatch")
+        return result

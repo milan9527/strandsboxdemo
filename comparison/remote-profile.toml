@@ -1,5 +1,5 @@
 packs = ["@box/base", "@box/bedrock"]
-policies = ["metadata.dw", "finance.dw"]
+policies = ["metadata.dw", "finance.dw", "simulation.dw"]
 
 [profile]
 name = "finance-box-remote-trading"

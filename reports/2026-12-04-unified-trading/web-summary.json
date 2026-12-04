@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "runs": [
+    {
+      "template": "paper_declined",
+      "id": "1796393099937-6ccf5cc9ca214a88",
+      "status": "PASS",
+      "duration_seconds": 28.3,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_replay",
+      "id": "1796393129419-f73a13006102488e",
+      "status": "PASS",
+      "duration_seconds": 24.7,
+      "model_calls": {
+        "with_box": 8,
+        "without_box": 8
+      }
+    },
+    {
+      "template": "paper_system",
+      "id": "1796393155750-dd465291fc0347bf",
+      "status": "PASS",
+      "duration_seconds": 29.3,
+      "model_calls": {
+        "with_box": 11,
+        "without_box": 11
+      }
+    }
+  ],
+  "browser_errors": [],
+  "checks": [
+    "selected templates with actual execution or explicit model-service filtering",
+    "actual request/response separated by side",
+    "full chronological events",
+    "model toolUse + Box denial + independent service receipt",
+    "independent MCP Runtime and both account ledgers",
+    "audit correlation",
+    "session cleanup",
+    "template history",
+    "320/390/768px layout",
+    "logout"
+  ]
+}

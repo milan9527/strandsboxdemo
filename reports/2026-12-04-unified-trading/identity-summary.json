@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "run_id": "1796393192649-796ed6fadd2c48b6",
+  "checks": [
+    "unified default entry",
+    "old launch API rejected",
+    "independent IAM verification",
+    "shared concurrency lock",
+    "history and reload",
+    "390px layout",
+    "logout"
+  ],
+  "browser_errors": []
+}

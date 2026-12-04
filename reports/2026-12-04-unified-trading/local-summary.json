@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "fixed_container_runs": 26,
+  "broker_unit_tests": 10,
+  "backend_unit_tests": 31,
+  "notes": "Original ten scenarios regressed; three new scenarios rechecked after MCP response parsing fix; system file baselines rechecked."
+}
