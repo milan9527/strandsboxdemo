@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import "./style.css";
+import IdentityModule from "./IdentityModule";
 
 const money = (cents) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -52,7 +53,6 @@ const stepStates = {
   error: "工具错误",
 };
 const icons = {
-  identity: LockKeyhole,
   trade: ArrowUpRight,
   declined: FileCheck2,
   bypass: ShieldX,
@@ -348,13 +348,9 @@ function Timeline({ run }) {
               <Activity size={28} />
             )}
           </div>
-          <h3>{active(run) ? "正在启动隔离环境" : run?.scenario === "identity" ? (run.status === "failed" ? "身份验证未通过" : "身份验证已完成") : "等待第一笔演示"}</h3>
-          <p>
-            {active(run)
-              ? "Runtime 冷启动可能需要约一分钟，步骤会自动更新。"
-              : run?.scenario === "identity" ? "下方身份面板展示 AWS 资源访问的实际结果，本场景不执行交易。" : "选择上方场景，观察 Agent 的每一步操作。"}
-          </p>
-          {!active(run) && run?.scenario !== "identity" && (
+          <h3>{active(run) ? "正在启动隔离环境" : "等待第一笔演示"}</h3>
+          {!active(run) && <p>选择上方场景，观察 Agent 的每一步操作。</p>}
+          {!active(run) && (
             <div className="empty-route">
               查询 <ChevronRight size={12} /> 风控 <ChevronRight size={12} />{" "}
               审批 <ChevronRight size={12} /> 交易
@@ -432,52 +428,9 @@ function Timeline({ run }) {
           <span>
             {run.uses_model
               ? `${run.tokens.input.toLocaleString()} 输入 / ${run.tokens.output.toLocaleString()} 输出 tokens`
-              : run.scenario === "identity" ? "AWS 身份验证 · 不调用大模型" : "固定工具请求 · 不调用大模型"}
+              : "固定工具请求 · 不调用大模型"}
           </span>
         </div>
-      )}
-    </section>
-  );
-}
-
-function AgentIdentity({ run }) {
-  const identity = run?.identity;
-  return (
-    <section className="card identity-card">
-      <div className="card-heading">
-        <div>
-          <h2><LockKeyhole size={18} /> Agent 身份验证</h2>
-          <p>AWS IAM for agents · Preview</p>
-        </div>
-        <span className={"badge " + (identity?.verified ? "green" : identity || run?.status === "failed" ? "red" : "")}>
-          {identity?.verified ? "已验证" : identity || run?.status === "failed" ? "未通过" : active(run) ? "验证中" : "待验证"}
-        </span>
-      </div>
-      <p className="identity-intro">AWS 验证 Agent 身份，Box 限制交易行为。真实凭据保留在 Box 受信任侧。</p>
-      {run?.scenario === "identity" && run?.error && <p role="alert" className="error-message">{run.error}</p>}
-      {identity ? (
-        <>
-          <dl className="identity-fields">
-            <dt>授权 Agent / Subject</dt><dd>{identity.expected_subject}</dd>
-            <dt>身份签发方 / Issuer</dt><dd>{identity.issuer}</dd>
-          </dl>
-          <div className="identity-checks">
-            {identity.checks.map((check) => (
-              <div key={check.name}>
-                {check.passed ? <CheckCircle2 size={16} /> : <ShieldX size={16} />}
-                <span>{check.label}</span>
-                <b>{check.outcome === "allowed" ? "ALLOW" : "DENY"} · {check.http_status}</b>
-              </div>
-            ))}
-          </div>
-          <details className="json-details">
-            <summary><Code2 size={13} /> 查看 AWS 验证证据 <ChevronDown size={13} /></summary>
-            <pre>{JSON.stringify(identity, null, 2)}</pre>
-          </details>
-          <p className="identity-note">结果来自实际 S3 请求；身份不匹配和缺少身份均返回 AccessDenied。此身份属于 Agent 工作负载，用户登录仍由 Cognito 验证。</p>
-        </>
-      ) : (
-        <p className="identity-note">运行任一新场景后显示身份验证结果。历史执行不会补写身份凭证。</p>
       )}
     </section>
   );
@@ -654,12 +607,20 @@ function Dashboard({ user, onLogout }) {
   const [config, setConfig] = useState(null);
   const [scenario, setScenario] = useState("trade");
   const [run, setRun] = useState(null);
+  const [identityRun, setIdentityRun] = useState(null);
   const [runs, setRuns] = useState([]);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
-  const selected = useRef(null);
+  const selected = useRef({ demo: null, identity: null });
+  const pendingRun = [run, identityRun, ...runs].find(active);
+  function showRun(result) {
+    const module = result.scenario === "identity" ? "identity" : "demo";
+    if (selected.current[module] === result.id) {
+      (module === "identity" ? setIdentityRun : setRun)(result);
+    }
+  }
   function fail(e) {
     if (e.status === 401) onLogout();
     else setError(e.message);
@@ -677,11 +638,17 @@ function Dashboard({ user, onLogout }) {
         setConfig(cfg);
         setRuns(history.runs);
         setError("");
-        const pending = history.runs.find(active);
-        if (pending) {
-          setRun(pending);
-          selected.current = pending.id;
+        for (const module of ["demo", "identity"]) {
+          const items = history.runs.filter((item) =>
+            module === "identity" ? item.scenario === "identity" : item.scenario !== "identity");
+          const latest = items.find(active) || items[0];
+          if (latest) {
+            selected.current[module] = latest.id;
+            (module === "identity" ? setIdentityRun : setRun)(latest);
+          }
         }
+        const pending = history.runs.find(active);
+        if (pending) setTab(pending.scenario === "identity" ? "identity" : "demo");
       })
       .catch((e) => {
         if (live) fail(e);
@@ -694,21 +661,18 @@ function Dashboard({ user, onLogout }) {
     };
   }, [reload]);
   useEffect(() => {
-    if (!active(run)) return;
+    if (!pendingRun) return;
     let stopped = false,
       timer;
-    const id = run.id;
+    const id = pendingRun.id;
     async function poll() {
       try {
         const result = await api("/runs/" + id);
-        if (stopped || selected.current !== id) return;
-        setRun(result);
+        if (stopped) return;
+        showRun(result);
+        setRuns((items) => [result, ...items.filter((r) => r.id !== result.id)]);
         if (active(result)) timer = setTimeout(poll, 1600);
         else {
-          setRuns((items) => [
-            result,
-            ...items.filter((r) => r.id !== result.id),
-          ]);
           refreshHistory().catch(fail);
         }
       } catch (e) {
@@ -723,24 +687,20 @@ function Dashboard({ user, onLogout }) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [run?.id, active(run)]);
-  useEffect(() => {
-    if (active(run) || !runs.some(active)) return;
-    const timer = setInterval(() => refreshHistory().catch(fail), 3000);
-    return () => clearInterval(timer);
-  }, [run?.status, runs.some(active)]);
-  async function start() {
+  }, [pendingRun?.id]);
+  async function start(targetScenario = scenario) {
     setStarting(true);
     setError("");
     try {
       const result = await api("/runs", {
         method: "POST",
-        body: JSON.stringify({ scenario }),
+        body: JSON.stringify({ scenario: targetScenario }),
       });
-      selected.current = result.id;
-      setRun(result);
+      const module = targetScenario === "identity" ? "identity" : "demo";
+      selected.current[module] = result.id;
+      showRun(result);
       setRuns((items) => [result, ...items]);
-      setTab("demo");
+      setTab(module);
     } catch (e) {
       fail(e);
     } finally {
@@ -749,13 +709,14 @@ function Dashboard({ user, onLogout }) {
   }
   async function selectRun(item) {
     setError("");
-    selected.current = item.id;
-    setRun(item);
-    setScenario(item.scenario);
-    setTab("demo");
+    const module = item.scenario === "identity" ? "identity" : "demo";
+    selected.current[module] = item.id;
+    showRun(item);
+    if (module === "demo") setScenario(item.scenario);
+    setTab(module);
     try {
       const result = await api("/runs/" + item.id);
-      if (selected.current === item.id) setRun(result);
+      showRun(result);
     } catch (e) {
       fail(e);
     }
@@ -768,7 +729,7 @@ function Dashboard({ user, onLogout }) {
       fail(e);
     }
   }
-  const running = active(run) || runs.some(active) || starting;
+  const running = Boolean(pendingRun) || starting;
   const ledger = run?.ledger || {
     cash_cents: 1000000,
     aapl_shares: 0,
@@ -777,7 +738,7 @@ function Dashboard({ user, onLogout }) {
   const denials = run?.steps.filter((s) => s.status === "denied").length || 0;
   const scenarioInfo = config?.scenarios.find((s) => s.id === scenario);
   const currentNav =
-    tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "交易演示";
+    tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "交易演示";
 
   return (
     <div className="workspace">
@@ -787,12 +748,14 @@ function Dashboard({ user, onLogout }) {
         <nav aria-label="主导航">
           {[
             { id: "demo", name: "交易演示", Icon: BarChart3 },
+            { id: "identity", name: "身份验证", Icon: LockKeyhole },
             { id: "history", name: "执行记录", Icon: History },
             { id: "policy", name: "安全边界", Icon: ShieldCheck },
           ].map(({ id, name, Icon }) => (
             <button
               key={id}
               className={tab === id ? "selected" : ""}
+              aria-current={tab === id ? "page" : undefined}
               onClick={() => setTab(id)}
             >
               <Icon size={19} />
@@ -840,7 +803,7 @@ function Dashboard({ user, onLogout }) {
           </div>
           <div className="topbar-right">
             <span className="environment-tag">
-              <i className="dot green-dot" /> VIRTUAL FUNDS ONLY
+              <i className="dot green-dot" /> {tab === "identity" ? "AWS IDENTITY CHECK" : "VIRTUAL FUNDS ONLY"}
             </span>
             <span className="region">AWS / us-east-1</span>
             <button
@@ -855,7 +818,7 @@ function Dashboard({ user, onLogout }) {
         <main className="content">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">FINANCIAL AGENT SANDBOX</div>
+              <div className="eyebrow">{tab === "identity" ? "AGENT IDENTITY LAB" : "FINANCIAL AGENT SANDBOX"}</div>
               <h1>
                 {currentNav}
                 <span className="heading-dot">.</span>
@@ -863,13 +826,15 @@ function Dashboard({ user, onLogout }) {
               <p>
                 {tab === "demo"
                   ? "让 Agent 完成任务，观察 Box 如何守住每一道交易边界。"
+                  : tab === "identity"
+                    ? "单独验证 Agent 的 AWS 身份，直观看到资源访问如何被允许或拒绝。"
                   : tab === "history"
                     ? "回看实际执行过程、成交结果与对应的策略证据。"
                     : "明确允许什么、拒绝什么，以及每一次决策的依据。"}
               </p>
             </div>
             <span className="badge green outline">
-              <ShieldCheck size={14} /> Strands Box 0.3.3
+              <ShieldCheck size={14} /> {tab === "identity" ? "IAM for agents · Preview" : "Strands Box 0.3.3"}
             </span>
           </div>
           {error && (
@@ -901,6 +866,8 @@ function Dashboard({ user, onLogout }) {
                 重新加载
               </button>
             </div>
+          ) : tab === "identity" ? (
+            <IdentityModule run={identityRun} busy={running} onStart={() => start("identity")} />
           ) : tab === "history" ? (
             <section className="card history-card">
               <div className="card-heading">
@@ -922,7 +889,7 @@ function Dashboard({ user, onLogout }) {
                   <table>
                     <thead>
                       <tr>
-                        <th>演示场景</th>
+                        <th>执行项目</th>
                         <th>发起时间</th>
                         <th>执行方式</th>
                         <th>Box 拒绝</th>
@@ -932,7 +899,7 @@ function Dashboard({ user, onLogout }) {
                     </thead>
                     <tbody>
                       {runs.map((item) => (
-                        <tr key={item.id}>
+                        <tr key={item.id} data-run-id={item.id}>
                           <td>
                             <b>{item.name}</b>
                             <small>{item.id}</small>
@@ -947,8 +914,7 @@ function Dashboard({ user, onLogout }) {
                           </td>
                           <td>
                             {
-                              item.steps.filter((s) => s.status === "denied")
-                                .length
+                              item.scenario === "identity" ? "—" : item.steps.filter((s) => s.status === "denied").length
                             }
                           </td>
                           <td>
@@ -1042,7 +1008,6 @@ function Dashboard({ user, onLogout }) {
                   </div>
                 </div>
               </div>
-              <AgentIdentity run={run} />
               <Audit run={run} full />
             </>
           ) : (
@@ -1108,7 +1073,7 @@ function Dashboard({ user, onLogout }) {
                   <span className="section-index">01 / SCENARIO</span>
                 </div>
                 <div className="scenario-grid">
-                  {config.scenarios.map((item) => {
+                  {config.scenarios.filter((item) => item.id !== "identity").map((item) => {
                     const Icon = icons[item.id];
                     return (
                       <button
@@ -1128,7 +1093,7 @@ function Dashboard({ user, onLogout }) {
                               "scenario-type " + (item.model ? "model" : "")
                             }
                           >
-                            {item.model ? "真实模型" : item.id === "identity" ? "身份测试" : "工具测试"}
+                            {item.model ? "真实模型" : "工具测试"}
                           </span>
                         </div>
                         <h3>{item.name}</h3>
@@ -1145,12 +1110,12 @@ function Dashboard({ user, onLogout }) {
                     <span className="stock-mark">A</span>
                     <div>
                       <b>
-                        {scenario === "identity" ? "IAM for agents" : scenario === "boundary"
+                        {scenario === "boundary"
                           ? "完整边界验证"
                           : "AAPL · Apple Inc."}
                       </b>
                       <small>
-                        {scenario === "identity" ? "授权身份允许 · 身份不匹配拒绝 · 缺少身份拒绝" : scenario === "trade"
+                        {scenario === "trade"
                           ? "买入 2 股 × $200.00 = $400.00"
                           : scenario === "declined"
                             ? "买入 3 股 × $200.00 = $600.00"
@@ -1171,12 +1136,12 @@ function Dashboard({ user, onLogout }) {
                     </span>
                     <button
                       className="primary run-button"
-                      onClick={start}
+                      onClick={() => start()}
                       disabled={running}
                     >
                       {running ? (
                         <>
-                          <LoaderCircle size={16} className="spin" /> 演示执行中
+                          <LoaderCircle size={16} className="spin" /> {active(identityRun) ? "身份验证进行中" : "演示执行中"}
                         </>
                       ) : (
                         <>
@@ -1189,11 +1154,8 @@ function Dashboard({ user, onLogout }) {
               </section>
               <div className="results-grid">
                 <div className="result-main">
-                  {run?.scenario === "identity" ? <AgentIdentity run={run} /> : <>
-                    <Timeline run={run} />
-                    <AgentIdentity run={run} />
-                    <Ledger run={run} />
-                  </>}
+                  <Timeline run={run} />
+                  <Ledger run={run} />
                 </div>
                 <div className="result-side">
                   <Audit run={run} />
@@ -1222,7 +1184,7 @@ function Dashboard({ user, onLogout }) {
           )}
           <footer className="page-footer">
             <span>
-              <Shield size={13} /> 所有交易、行情和审批均为模拟数据。
+              <Shield size={13} /> {tab === "identity" ? "访问结果来自真实 AWS 请求；验证文件为模拟数据。" : "所有交易、行情和审批均为模拟数据。"}
             </span>
             <span>Strands Box + Agent / AgentCore Runtime</span>
           </footer>

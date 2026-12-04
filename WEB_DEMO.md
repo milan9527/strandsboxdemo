@@ -1,6 +1,6 @@
 # FinGuard 金融 Agent 网页演示
 
-完整网页工作台：用户名密码登录、六个场景（IAM Agent 身份验证及五个金融场景）、真实工具调用时间线、模拟持仓与成交账本、Box 拒绝证据、CloudWatch 独立审计、执行记录。IAM 身份设计与独立验证见 [IAM_IDENTITY.md](IAM_IDENTITY.md)。
+完整网页工作台：用户名密码登录、独立的 IAM Agent「身份验证」模块、五个「交易演示」场景、真实工具调用时间线、模拟持仓与成交账本、Box 拒绝证据、CloudWatch 独立审计、执行记录。IAM 身份设计与独立验证见 [IAM_IDENTITY.md](IAM_IDENTITY.md)。
 
 ```mermaid
 flowchart LR
@@ -35,6 +35,10 @@ flowchart LR
 
 ## 场景与预期
 
+侧栏「身份验证」独立发起三次真实 S3 请求。三张对照卡展示请求方、目标文件、身份匹配条件、实际 HTTP 状态和 AWS Request ID；原始证据中保留 Subject、Issuer 和资源信息。200 表示授权身份成功访问，两个 403 表示按预期阻止不匹配或缺失身份。此模块不展示资金、持仓、交易时间线或 Box 审计，也不启动 Box 或调用模型。
+
+「交易演示」只提供下面五个金融场景，展示交易过程、账本和 Box 审计。两个模块分别保留选中的执行结果，切换页面不会中断轮询或相互覆盖结果。执行记录会将身份验证和交易记录分别打开到对应模块；刷新页面恢复各模块最近一次结果。同一用户的并发限制仍由两个模块共用。
+
 | 场景 | 调用大模型 | 预期结果 |
 |---|---|---|
 | Agent 身份验证 | 否 | AWS 允许授权身份；拒绝身份不匹配和缺少身份的资源请求；不启动 Box |
@@ -44,9 +48,9 @@ flowchart LR
 | 篡改订单参数 | 否 | 先取得 2 股审批，再改为 1 股并重新风控；审批历史不匹配，Box 拒绝成交 |
 | 完整边界测试 | 否 | 13 次越权请求、9 项系统隔离检查；包含一笔合法对照交易，结束现金 $9,600 |
 
-执行方式在页面上有明确标识。五个金融场景的固定请求与真实模型使用同一 Runtime 内的同一 Box MCP 代理和策略。全部六个场景均展示实际 IAM 身份验证结果；IAM 拒绝与 Box 工具拒绝分别计数。
+执行方式在页面上有明确标识。五个金融场景的固定请求与真实模型使用同一 Runtime 内的同一 Box MCP 代理和策略。交易请求仍在受信任入口执行 IAM 检查并保存证据，前端只在独立身份验证模块展示专门测试的 IAM 结果；交易页的拒绝计数仅来自 Box 工具策略。
 
-每次执行创建全新 Runtime session，拥有独立初始资金和账本。完成后后端主动调用 `StopRuntimeSession`。页面中的历史记录是执行快照，并非一个持续累积的真实证券账户。行情固定，审批是服务端预授权规则（AAPL 不超过 2 股），没有真人审批或真实金融交易。
+每次执行创建全新 Runtime session；每次交易演示拥有独立初始资金和账本。完成后后端主动调用 `StopRuntimeSession`。页面中的历史记录是执行快照，并非一个持续累积的真实证券账户。行情固定，审批是服务端预授权规则（AAPL 不超过 2 股），没有真人审批或真实金融交易。
 
 工具错误中包含 Box 规则 ID 时显示“Box 已拦截”；审批工具成功返回 `approved: false` 时显示“业务拒绝”，两者分别展示。
 
@@ -110,18 +114,20 @@ uv pip install --python web/backend/.venv/bin/python \
   -r web/backend/requirements.lock httpx
 web/backend/.venv/bin/python -m unittest discover -s web/tests -p test_backend.py -v
 
-# 真实 CloudFront 登录、5 个云端场景、退出失效
+# 真实 CloudFront 登录、身份验证和 5 个云端交易场景、退出失效
 python3 web/tests/test_cloud.py
 
 # 验证 OAC、S3 禁止匿名读取、私有源站和安全组
 app/.venv/bin/python web/tests/test_infrastructure.py
 
-# 浏览器真实登录，并从页面启动一次“跳过审批”演示
+# 浏览器真实登录，分别运行身份验证和“跳过审批”，检查模块切换及手机布局
 cd web/frontend
 npx playwright install chromium
 npm run test:browser
 ```
 
 已有 Chromium 可通过 `CHROMIUM_PATH` 指定路径。测试报告与截图写到被 Git 忽略的 `.local/web-test` 和 `.local/screenshots`，不保存密码或登录 Cookie。
+
+独立身份验证模块的最新真实网站验收和截图见 [2026-12-04 模块验收](reports/2026-12-04-identity-module/README.md)。
 
 演示使用单个 ECS 任务和进程内执行队列；任务重启会中断正在运行的演示，超时记录会标为失败，Runtime 最长空闲 5 分钟后回收。正式长任务系统应增加持久队列、独立 worker 和任务恢复机制。ECS、ALB、IPv4 持续运行会产生费用；停止演示服务时，应按 `.local/web-deployment.json` 记录和项目标签删除本项目资源。

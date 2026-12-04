@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "source": "local UI fixtures, not live AWS",
+  "checks": [
+    "empty",
+    "running",
+    "complete",
+    "unexpected AWS result",
+    "no stale success",
+    "shared busy state",
+    "background polling",
+    "independent selections",
+    "history routing",
+    "reload",
+    "320/390/768/1024/1440px layouts"
+  ],
+  "browser_errors": []
+}

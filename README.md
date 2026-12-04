@@ -2,7 +2,7 @@
 
 独立的模拟股票交易项目。真实 Bedrock 模型负责查询账户、获取行情、风控、申请审批、下单和对账；Strands Box 在模型外执行权限规则。整个容器运行在 AgentCore Runtime V2，使用直接 AWS API 部署，不使用 CloudFormation。
 
-网页演示 **FinGuard** 提供用户名密码登录、六个场景、执行时间线与策略审计。新增 **IAM for agents** 验证 Agent 身份，Box 使用携带该身份的凭据代理 Bedrock 请求。身份流程、部署及验证见 [IAM_IDENTITY.md](IAM_IDENTITY.md)。前端部署到 **S3 + CloudFront OAC**，后端部署到 **ECS Fargate**，经 CloudFront VPC Origin 与内部 ALB 调用。网页说明见 [WEB_DEMO.md](WEB_DEMO.md)，原始网页验收见 [WEB_RESULTS.md](WEB_RESULTS.md)。
+网页演示 **FinGuard** 提供用户名密码登录、独立的「身份验证」模块，以及五个「交易演示」场景、执行时间线与策略审计。**IAM for agents** 验证 Agent 身份，Box 使用携带该身份的凭据代理 Bedrock 请求；身份模块用三组实际 AWS 请求展示允许与拒绝结果。身份流程、部署及验证见 [IAM_IDENTITY.md](IAM_IDENTITY.md)。前端部署到 **S3 + CloudFront OAC**，后端部署到 **ECS Fargate**，经 CloudFront VPC Origin 与内部 ALB 调用。网页说明见 [WEB_DEMO.md](WEB_DEMO.md)，原始网页验收见 [WEB_RESULTS.md](WEB_RESULTS.md)。
 
 2026-12-04 已完成 IAM for agents 改造：真实身份允许／拒绝、同角色不同 Agent、CloudTrail 身份关联，以及网页六个场景均通过。详见 [IAM 改造验收](IAM_RESULTS.md)。原有真实模型 6 步交易流程、13 次越权请求、9 项隔离检查继续通过。
 
