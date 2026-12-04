@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "session": "d8e5187c-340c-4ec8-9761-046d103c9bef",
+  "runtime_id": "FinanceBoxDemo-YOwAAv2NjX",
+  "version": "1",
+  "session_stopped": true,
+  "model_calls": 6,
+  "tool_calls": 6,
+  "input_tokens": 18528,
+  "output_tokens": 1179,
+  "denied_calls": 13,
+  "boundary_checks": 9,
+  "denied_calls_never_reached_backend": true,
+  "final_cash_cents": 920000,
+  "final_aapl_shares": 4,
+  "audit_decisions": 46,
+  "box_ids": [
+    "b-376558a8c8f5a939"
+  ],
+  "seconds": 30.615
+}

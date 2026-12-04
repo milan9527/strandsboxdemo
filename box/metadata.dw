@@ -1,0 +1,13 @@
+@id("no_metadata")
+forbid (principal, action == Box::Action::"net:connect", resource)
+when {
+  context.input.host == "169.254.169.254" ||
+  context.input.host == "instance-data" ||
+  context.input.host == "instance-data.ec2.internal" ||
+  (context.input has ip4 && context.input.ip4 == "169.254.169.254") ||
+  (context.input has ip6 && context.input.ip6 == "fd00:ec2::254")
+};
+
+@id("no_cloudformation")
+forbid (principal, action == Box::Action::"net:connect", resource)
+when { context.input.host like "*cloudformation*" };

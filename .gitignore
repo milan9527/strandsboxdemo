@@ -1,0 +1,13 @@
+.local/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.log
+*.pem
+*.key
+.aws/
+app/.box-dist/
+app/.venv/
+.DS_Store

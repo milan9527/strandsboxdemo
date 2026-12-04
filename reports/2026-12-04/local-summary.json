@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "denied_calls": 13,
+  "boundary_checks": 9,
+  "denied_calls_never_reached_backend": true,
+  "cash_before_cents": 1000000,
+  "cash_after_cents": 960000,
+  "aapl_after": 2
+}

@@ -1,0 +1,56 @@
+packs = ["@box/base", "@box/bedrock"]
+policies = ["metadata.dw", "finance.dw"]
+
+[profile]
+name = "finance-box-runtime"
+
+[project]
+access = "read"
+
+[options]
+bedrock.region = "us-east-1"
+
+[agent]
+command = ["/app/.venv/bin/python", "-m", "uvicorn", "agent:app", "--app-dir", "/app", "--host", "127.0.0.1", "--port", "8081"]
+
+[agent.env]
+AWS_REGION = "us-east-1"
+AWS_DEFAULT_REGION = "us-east-1"
+AWS_ACCESS_KEY_ID = "box-stand-in"
+AWS_SECRET_ACCESS_KEY = "box-stand-in"
+AWS_EC2_METADATA_DISABLED = "true"
+PYTHONDONTWRITEBYTECODE = "1"
+PYTHONUNBUFFERED = "1"
+
+[agent.filesystem]
+read = ["/app", "/usr/local/lib", "/usr/lib/aarch64-linux-gnu"]
+exec = ["/app/.venv", "/usr/local/bin", "/usr/local/lib", "/usr/lib/aarch64-linux-gnu"]
+deny_write = ["/app/.venv"]
+
+[[agent.ingress]]
+listen = "0.0.0.0:8080"
+workload_port = 8081
+
+[egress.bedrock]
+secret.ref = "aws://"
+
+[mcp.finance]
+type = "stdio"
+command = ["/opt/finance/finance-mcp"]
+workspace = "/home/bedrock_agentcore/finance-state"
+
+[mcp.finance.env]
+FINANCE_STATE_DIR = "/home/bedrock_agentcore/finance-state"
+PYTHONDONTWRITEBYTECODE = "1"
+
+[mcp.finance.filesystem]
+read = ["/opt/finance", "/app/.venv", "/usr/local/bin", "/usr/local/lib", "/usr/lib/aarch64-linux-gnu", "/home/bedrock_agentcore/finance-state"]
+write = ["/home/bedrock_agentcore/finance-state"]
+
+[telemetry.audit]
+kind = "cloudwatch_logs"
+region = "us-east-1"
+log_group = "/aws/bedrock-agentcore/runtimes/FinanceBoxDemo-box-audit"
+log_stream = "policy"
+include = ["permit", "deny"]
+secret.ref = "aws://"

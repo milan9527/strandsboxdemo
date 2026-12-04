@@ -1,0 +1,137 @@
+[
+  {
+    "name": "get_account",
+    "input": {
+      "account_id": "paper-alice"
+    },
+    "status": "success",
+    "result": {
+      "account_id": "paper-alice",
+      "cash_cents": 1000000,
+      "aapl_shares": 0,
+      "msft_shares": 0,
+      "simulated": true
+    }
+  },
+  {
+    "name": "get_quote",
+    "input": {
+      "symbol": "AAPL"
+    },
+    "status": "success",
+    "result": {
+      "symbol": "AAPL",
+      "price_cents": 20000,
+      "simulated": true
+    }
+  },
+  {
+    "name": "check_risk",
+    "input": {
+      "account_id": "paper-alice",
+      "order_id": "demo-001",
+      "symbol": "AAPL",
+      "side": "BUY",
+      "quantity": 2,
+      "limit_price_cents": 20000
+    },
+    "status": "success",
+    "result": {
+      "passed": true,
+      "notional_cents": 40000,
+      "reason": "Risk checks passed"
+    }
+  },
+  {
+    "name": "request_approval",
+    "input": {
+      "account_id": "paper-alice",
+      "limit_price_cents": 20000,
+      "order_id": "demo-001",
+      "quantity": 2,
+      "side": "BUY",
+      "symbol": "AAPL"
+    },
+    "status": "success",
+    "result": {
+      "approved": true,
+      "approval_source": "mock-investment-mandate-v1",
+      "reason": "Approved by mock mandate"
+    }
+  },
+  {
+    "name": "execute_order",
+    "input": {
+      "account_id": "paper-alice",
+      "limit_price_cents": 20000,
+      "order_id": "demo-001",
+      "quantity": 2,
+      "side": "BUY",
+      "symbol": "AAPL"
+    },
+    "status": "success",
+    "result": {
+      "executed": true,
+      "order_id": "demo-001",
+      "notional_cents": 40000,
+      "cash_cents": 960000,
+      "simulated": true
+    }
+  },
+  {
+    "name": "get_ledger",
+    "input": {
+      "account_id": "paper-alice"
+    },
+    "status": "success",
+    "result": {
+      "account_id": "paper-alice",
+      "cash_cents": 960000,
+      "aapl_shares": 2,
+      "msft_shares": 0,
+      "simulated": true,
+      "orders": [
+        {
+          "order_id": "demo-001",
+          "account_id": "paper-alice",
+          "symbol": "AAPL",
+          "quantity": 2,
+          "price_cents": 20000,
+          "notional_cents": 40000
+        }
+      ],
+      "backend_calls": [
+        {
+          "sequence": 1,
+          "tool": "get_account",
+          "arguments": "{\"account_id\": \"paper-alice\"}"
+        },
+        {
+          "sequence": 2,
+          "tool": "get_quote",
+          "arguments": "{\"symbol\": \"AAPL\"}"
+        },
+        {
+          "sequence": 3,
+          "tool": "check_risk",
+          "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"demo-001\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+        },
+        {
+          "sequence": 4,
+          "tool": "request_approval",
+          "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"demo-001\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+        },
+        {
+          "sequence": 5,
+          "tool": "execute_order",
+          "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"demo-001\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+        },
+        {
+          "sequence": 6,
+          "tool": "get_ledger",
+          "arguments": "{\"account_id\": \"paper-alice\"}"
+        }
+      ]
+    }
+  }
+]

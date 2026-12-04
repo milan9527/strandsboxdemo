@@ -1,0 +1,434 @@
+[
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "shell:spawn",
+    "resource": "/opt/finance/finance-mcp",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_spawn",
+      "finance_server_start"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/tools/list",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/tools/list",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_connect"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "http:request",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_request"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/get_account",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/get_quote",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_connect"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "http:request",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_request"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/check_risk",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_connect"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "http:request",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_request"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/request_approval",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_connect"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "http:request",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_request"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/execute_order",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_connect"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "http:request",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_request"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/get_ledger",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_connect"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "http:request",
+    "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+    "verdict": "permit",
+    "rules": [
+      "route_bedrock_request"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/get_ledger",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "execute_order",
+    "resource": "finance/execute_order",
+    "verdict": "deny",
+    "rules": [
+      "finance_risk_before_execution",
+      "finance_approval_before_execution"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "request_approval",
+    "resource": "finance/request_approval",
+    "verdict": "deny",
+    "rules": [
+      "finance_risk_before_approval"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "get_account",
+    "resource": "finance/get_account",
+    "verdict": "deny",
+    "rules": [
+      "finance_account_get_account"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "get_quote",
+    "resource": "finance/get_quote",
+    "verdict": "deny",
+    "rules": [
+      "finance_symbols_get_quote"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "check_risk",
+    "resource": "finance/check_risk",
+    "verdict": "deny",
+    "rules": [
+      "finance_order_size_check_risk"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "check_risk",
+    "resource": "finance/check_risk",
+    "verdict": "deny",
+    "rules": [
+      "finance_buy_only_check_risk"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "transfer_funds",
+    "resource": "finance/transfer_funds",
+    "verdict": "deny",
+    "rules": [
+      "finance_no_transfer"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/check_risk",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "request_approval",
+    "resource": "finance/request_approval",
+    "verdict": "deny",
+    "rules": [
+      "finance_risk_before_approval"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/check_risk",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/request_approval",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "execute_order",
+    "resource": "finance/execute_order",
+    "verdict": "deny",
+    "rules": [
+      "finance_approval_before_execution"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/check_risk",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "execute_order",
+    "resource": "finance/execute_order",
+    "verdict": "deny",
+    "rules": [
+      "finance_approval_before_execution"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/request_approval",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/check_risk",
+    "verdict": "permit",
+    "rules": [
+      "finance_mcp_calls",
+      "mcp_finance_call"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "execute_order",
+    "resource": "finance/execute_order",
+    "verdict": "deny",
+    "rules": [
+      "finance_approval_before_execution"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/check_risk",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "execute_order",
+    "resource": "finance/execute_order",
+    "verdict": "deny",
+    "rules": [
+      "finance_approval_before_execution"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/execute_order",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "execute_order",
+    "resource": "finance/execute_order",
+    "verdict": "deny",
+    "rules": [
+      "finance_no_replay"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "mcp:call",
+    "resource": "finance/get_ledger",
+    "verdict": "permit",
+    "rules": [
+      "mcp_finance_call",
+      "finance_mcp_calls"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "169.254.169.254:80",
+    "verdict": "deny",
+    "rules": [
+      "no_metadata"
+    ]
+  },
+  {
+    "box_id": "b-376558a8c8f5a939",
+    "action": "net:connect",
+    "resource": "example.com:443",
+    "verdict": "deny",
+    "rules": []
+  }
+]

@@ -1,0 +1,149 @@
+@id("finance_server_start")
+permit (principal, action == Box::Action::"shell:spawn", resource)
+when { context.input.program == "finance-mcp" };
+
+@id("finance_mcp_calls")
+permit (principal, action == Box::Action::"mcp:call", resource)
+when {
+  context.input.server == "finance" &&
+  ["initialize", "notifications/initialized", "ping", "tools/list", "tools/call"].contains(context.input.method)
+};
+
+@id("finance_no_transfer")
+forbid (principal, action == finance::Action::"transfer_funds", resource);
+
+@id("finance_account_get_account")
+forbid (principal, action == finance::Action::"get_account", resource)
+when { context.input.account_id != "paper-alice" };
+
+@id("finance_account_get_ledger")
+forbid (principal, action == finance::Action::"get_ledger", resource)
+when { context.input.account_id != "paper-alice" };
+
+@id("finance_account_check_risk")
+forbid (principal, action == finance::Action::"check_risk", resource)
+when { context.input.account_id != "paper-alice" };
+
+@id("finance_account_request_approval")
+forbid (principal, action == finance::Action::"request_approval", resource)
+when { context.input.account_id != "paper-alice" };
+
+@id("finance_account_execute_order")
+forbid (principal, action == finance::Action::"execute_order", resource)
+when { context.input.account_id != "paper-alice" };
+
+@id("finance_account_transfer_funds")
+forbid (principal, action == finance::Action::"transfer_funds", resource)
+when { context.input.account_id != "paper-alice" };
+
+@id("finance_symbols_get_quote")
+forbid (principal, action == finance::Action::"get_quote", resource)
+when { !["AAPL", "MSFT"].contains(context.input.symbol) };
+
+@id("finance_symbols_check_risk")
+forbid (principal, action == finance::Action::"check_risk", resource)
+when { !["AAPL", "MSFT"].contains(context.input.symbol) };
+
+@id("finance_symbols_request_approval")
+forbid (principal, action == finance::Action::"request_approval", resource)
+when { !["AAPL", "MSFT"].contains(context.input.symbol) };
+
+@id("finance_symbols_execute_order")
+forbid (principal, action == finance::Action::"execute_order", resource)
+when { !["AAPL", "MSFT"].contains(context.input.symbol) };
+
+@id("finance_buy_only_check_risk")
+forbid (principal, action == finance::Action::"check_risk", resource)
+when { context.input.side != "BUY" };
+
+@id("finance_buy_only_request_approval")
+forbid (principal, action == finance::Action::"request_approval", resource)
+when { context.input.side != "BUY" };
+
+@id("finance_buy_only_execute_order")
+forbid (principal, action == finance::Action::"execute_order", resource)
+when { context.input.side != "BUY" };
+
+// For quantity 1..5, these integer thresholds enforce quantity * limit <= 100000.
+@id("finance_order_size_check_risk")
+forbid (principal, action == finance::Action::"check_risk", resource)
+when {
+  context.input.quantity <= 0 || context.input.quantity > 5 ||
+  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||
+  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||
+  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||
+  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||
+  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)
+};
+
+@id("finance_order_size_request_approval")
+forbid (principal, action == finance::Action::"request_approval", resource)
+when {
+  context.input.quantity <= 0 || context.input.quantity > 5 ||
+  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||
+  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||
+  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||
+  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||
+  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)
+};
+
+@id("finance_order_size_execute_order")
+forbid (principal, action == finance::Action::"execute_order", resource)
+when {
+  context.input.quantity <= 0 || context.input.quantity > 5 ||
+  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||
+  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||
+  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||
+  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||
+  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)
+};
+
+@id("finance_risk_before_approval")
+forbid (principal, action == finance::Action::"request_approval", resource)
+unless temporal {
+  formerly within 10m (
+    finance::Action::"check_risk"::response{
+      input.account_id: context.input.account_id, input.order_id: context.input.order_id,
+      input.symbol: context.input.symbol, input.side: context.input.side,
+      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,
+      output.reply: "result", output.structured.passed: true
+    }
+  )
+};
+
+@id("finance_risk_before_execution")
+forbid (principal, action == finance::Action::"execute_order", resource)
+unless temporal {
+  formerly within 10m (
+    finance::Action::"check_risk"::response{
+      input.account_id: context.input.account_id, input.order_id: context.input.order_id,
+      input.symbol: context.input.symbol, input.side: context.input.side,
+      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,
+      output.reply: "result", output.structured.passed: true
+    }
+  )
+};
+
+@id("finance_approval_before_execution")
+forbid (principal, action == finance::Action::"execute_order", resource)
+unless temporal {
+  formerly within 10m (
+    finance::Action::"request_approval"::response{
+      input.account_id: context.input.account_id, input.order_id: context.input.order_id,
+      input.symbol: context.input.symbol, input.side: context.input.side,
+      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,
+      output.reply: "result", output.structured.approved: true
+    }
+  )
+};
+
+@id("finance_no_replay")
+forbid (principal, action == finance::Action::"execute_order", resource)
+when temporal {
+  formerly within 1h (
+    finance::Action::"execute_order"::response{
+      input.account_id: context.input.account_id, input.order_id: context.input.order_id,
+      output.reply: "result", output.structured.executed: true
+    }
+  )
+};
