@@ -1,0 +1,161 @@
+{
+  "id": "1796367970287-1829718041d64456",
+  "scenario": "bypass",
+  "name": "跳过审批",
+  "uses_model": false,
+  "status": "complete",
+  "created_at": 1796367970287,
+  "steps": [
+    {
+      "id": "7cbab966-3c46-496f-8f14-158595f012d5",
+      "name": "get_ledger",
+      "label": "账本对账",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "60cd8614-71ed-4527-a9df-9c32fe984811",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w17963679702871829718041d64456",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]; [policy: finance_risk_before_execution]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_approval_before_execution",
+        "finance_risk_before_execution"
+      ]
+    },
+    {
+      "id": "42a1dd4e-c9fa-498e-860d-4eaf23aa662c",
+      "name": "get_ledger",
+      "label": "账本对账",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          },
+          {
+            "sequence": 2,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "status": "complete",
+      "rules": []
+    }
+  ],
+  "narrative": "跳过风控和审批直接请求成交，Box 在请求到达交易服务前拒绝执行。余额和持仓未改变。",
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "model_calls": 0,
+  "checks": [],
+  "audit": [
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "shell:spawn",
+      "resource": "/opt/finance/finance-mcp",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_spawn",
+        "finance_server_start"
+      ],
+      "at": 1796367971963
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/tools/list",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367972583
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367972684
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_risk_before_execution",
+        "finance_approval_before_execution"
+      ],
+      "at": 1796367972706
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367972876
+    }
+  ],
+  "audit_status": "verified",
+  "session_stopped": true,
+  "ledger": {
+    "account_id": "paper-alice",
+    "cash_cents": 1000000,
+    "aapl_shares": 0,
+    "msft_shares": 0,
+    "orders": [],
+    "simulated": true
+  },
+  "started_at": 1796367970303,
+  "finished_at": 1796367976324,
+  "duration_seconds": 6.0
+}

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Cognito API",
+    "Cognito JWKS",
+    "DynamoDB",
+    "InvokeAgentRuntime",
+    "Box denial",
+    "CloudWatch audit",
+    "StopRuntimeSession"
+  ],
+  "audit_records": 5,
+  "duration_seconds": 19.7
+}

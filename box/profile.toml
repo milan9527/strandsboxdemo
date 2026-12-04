@@ -52,5 +52,5 @@ kind = "cloudwatch_logs"
 region = "us-east-1"
 log_group = "/aws/bedrock-agentcore/runtimes/FinanceBoxDemo-box-audit"
 log_stream = "policy"
-include = ["permit", "deny"]
+include = ["permit", "deny", "mcp_tool_calls"]
 secret.ref = "aws://"

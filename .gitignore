@@ -11,3 +11,7 @@ __pycache__/
 app/.box-dist/
 app/.venv/
 .DS_Store
+node_modules/
+web/frontend/dist/
+web/backend/.venv/
+test-results/

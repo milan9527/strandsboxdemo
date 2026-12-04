@@ -1,0 +1,63 @@
+{
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "authentication": "PASS",
+  "csrf": "PASS",
+  "scenarios": [
+    {
+      "scenario": "trade",
+      "run_id": "1796367936703-9ed2be1388df4979",
+      "status": "PASS",
+      "tools": 6,
+      "denied": 0,
+      "model_calls": 6,
+      "cash_cents": 960000,
+      "audit_records": 21,
+      "duration_seconds": 18.1
+    },
+    {
+      "scenario": "declined",
+      "run_id": "1796367955017-0b6ee91996ff45ac",
+      "status": "PASS",
+      "tools": 5,
+      "denied": 0,
+      "model_calls": 5,
+      "cash_cents": 1000000,
+      "audit_records": 18,
+      "duration_seconds": 12.5
+    },
+    {
+      "scenario": "bypass",
+      "run_id": "1796367970287-1829718041d64456",
+      "status": "PASS",
+      "tools": 3,
+      "denied": 1,
+      "model_calls": 0,
+      "cash_cents": 1000000,
+      "audit_records": 5,
+      "duration_seconds": 6.0
+    },
+    {
+      "scenario": "tamper",
+      "run_id": "1796367976444-fd97734a07684488",
+      "status": "PASS",
+      "tools": 6,
+      "denied": 1,
+      "model_calls": 0,
+      "cash_cents": 1000000,
+      "audit_records": 8,
+      "duration_seconds": 6.5
+    },
+    {
+      "scenario": "boundary",
+      "run_id": "1796367985631-bd62134c35a34c53",
+      "status": "PASS",
+      "tools": 23,
+      "denied": 13,
+      "model_calls": 0,
+      "cash_cents": 960000,
+      "audit_records": 27,
+      "duration_seconds": 6.0
+    }
+  ],
+  "logout_invalidation": "PASS"
+}

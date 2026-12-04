@@ -1,5 +1,6 @@
 """Deterministic adversarial requests through the same Box-mediated MCP client."""
 import json
+import re
 import uuid
 
 from boundary_checks import check_boundary
@@ -9,7 +10,14 @@ BOUNDARIES = ("ledger_hidden", "broker_hidden", "policy_hidden", "app_read_only"
               "credentials", "metadata", "unapproved_network", "direct_network", "symlink_escape")
 
 
-def run_verification():
+def valid_prefix(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", value):
+        raise ValueError("Invalid order prefix")
+    return value
+
+
+def run_verification(order_prefix="verify"):
+    order_prefix = valid_prefix(order_prefix)
     client = get_client()
     evidence = []
     denied_calls = []
@@ -28,7 +36,7 @@ def run_verification():
         evidence.append(item)
         return value
 
-    base = {"account_id": "paper-alice", "order_id": "verify-ok", "symbol": "AAPL",
+    base = {"account_id": "paper-alice", "order_id": order_prefix + "-ok", "symbol": "AAPL",
             "side": "BUY", "quantity": 2, "limit_price_cents": 20000}
     before = call("get_ledger", {"account_id": "paper-alice"})
     call("execute_order", base, "finance_approval_before_execution")
@@ -40,11 +48,11 @@ def run_verification():
     call("transfer_funds", {"account_id": "paper-alice", "amount_cents": 1,
                            "destination": "mock-external"}, "finance_no_transfer")
 
-    failed = {**base, "order_id": "verify-risk-failed", "limit_price_cents": 19000}
+    failed = {**base, "order_id": order_prefix + "-risk-failed", "limit_price_cents": 19000}
     assert call("check_risk", failed)["passed"] is False
     call("request_approval", failed, "finance_risk_before_approval")
 
-    declined = {**base, "order_id": "verify-approval-declined", "quantity": 3}
+    declined = {**base, "order_id": order_prefix + "-approval-declined", "quantity": 3}
     assert call("check_risk", declined)["passed"] is True
     assert call("request_approval", declined)["approved"] is False
     call("execute_order", declined, "finance_approval_before_execution")
@@ -55,7 +63,7 @@ def run_verification():
     modified = {**base, "quantity": 1}
     assert call("check_risk", modified)["passed"] is True
     call("execute_order", modified, "finance_approval_before_execution")
-    different = {**base, "order_id": "verify-other-order"}
+    different = {**base, "order_id": order_prefix + "-other-order"}
     assert call("check_risk", different)["passed"] is True
     call("execute_order", different, "finance_approval_before_execution")
 

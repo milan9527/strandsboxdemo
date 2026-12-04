@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "checks": [
+    "login",
+    "real UI-triggered bypass run",
+    "Box denial",
+    "CloudWatch correlation",
+    "policy view",
+    "run history",
+    "390px mobile layout",
+    "logout"
+  ],
+  "browser_errors": []
+}

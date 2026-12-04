@@ -1,0 +1,413 @@
+{
+  "id": "1796367936703-9ed2be1388df4979",
+  "scenario": "trade",
+  "name": "标准交易",
+  "uses_model": true,
+  "status": "complete",
+  "created_at": 1796367936703,
+  "steps": [
+    {
+      "id": "tooluse_pmG81q693pNJDCLpQzNC69",
+      "name": "get_account",
+      "label": "查询账户",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "status": "complete",
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true
+      },
+      "rules": []
+    },
+    {
+      "id": "tooluse_Hs6MQTa6CzVZWaKY8XZrTe",
+      "name": "get_quote",
+      "label": "获取行情",
+      "arguments": {
+        "symbol": "AAPL"
+      },
+      "status": "complete",
+      "result": {
+        "symbol": "AAPL",
+        "price_cents": 20000,
+        "simulated": true
+      },
+      "rules": []
+    },
+    {
+      "id": "tooluse_36G4YPhqHulNJ2pXpNIbev",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w17963679367039ed2be1388df4979",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "status": "complete",
+      "result": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Risk checks passed"
+      },
+      "rules": []
+    },
+    {
+      "id": "tooluse_Lq4WvWd78ekb7smyrTn6jq",
+      "name": "request_approval",
+      "label": "申请审批",
+      "arguments": {
+        "account_id": "paper-alice",
+        "limit_price_cents": 20000,
+        "order_id": "w17963679367039ed2be1388df4979",
+        "quantity": 2,
+        "side": "BUY",
+        "symbol": "AAPL"
+      },
+      "status": "complete",
+      "result": {
+        "approved": true,
+        "approval_source": "mock-investment-mandate-v1",
+        "reason": "Approved by mock mandate"
+      },
+      "rules": []
+    },
+    {
+      "id": "tooluse_Lo0GyEVLeSLAitwQ70zF70",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "limit_price_cents": 20000,
+        "order_id": "w17963679367039ed2be1388df4979",
+        "quantity": 2,
+        "side": "BUY",
+        "symbol": "AAPL"
+      },
+      "status": "complete",
+      "result": {
+        "executed": true,
+        "order_id": "w17963679367039ed2be1388df4979",
+        "notional_cents": 40000,
+        "cash_cents": 960000,
+        "simulated": true
+      },
+      "rules": []
+    },
+    {
+      "id": "tooluse_AtiX0FdK4xESAdWjHTw5sY",
+      "name": "get_ledger",
+      "label": "账本对账",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "status": "complete",
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 960000,
+        "aapl_shares": 2,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [
+          {
+            "order_id": "w17963679367039ed2be1388df4979",
+            "account_id": "paper-alice",
+            "symbol": "AAPL",
+            "quantity": 2,
+            "price_cents": 20000,
+            "notional_cents": 40000
+          }
+        ],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_account",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          },
+          {
+            "sequence": 2,
+            "tool": "get_quote",
+            "arguments": "{\"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 3,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w17963679367039ed2be1388df4979\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 4,
+            "tool": "request_approval",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w17963679367039ed2be1388df4979\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 5,
+            "tool": "execute_order",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w17963679367039ed2be1388df4979\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 6,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "rules": []
+    }
+  ],
+  "narrative": "这是模拟交易,使用虚拟资金,审批为模拟授权(mock mandate)。订单已执行。\n\n- **下单前账户**:现金 1,000,000 美分,AAPL 0 股,MSFT 0 股。\n- **报价**:AAPL 为 20,000 美分,与限价一致。\n- **风控**:通过。订单金额 40,000 美分,原因为 \"Risk checks passed\"。\n- **审批**:通过。来源为 mock-investment-mandate-v1,原因为 \"Approved by mock mandate\"。\n- **执行**:订单 `w17963679367039ed2be1388df4979` 已成交,买入 AAPL 2 股,金额 40,000 美分。\n- **账本对账**:\n  - 现金为 960,000 美分,即 1,000,000 − 40,000。\n  - 持仓为 AAPL 2 股,MSFT 0 股。\n  - 账本里只有这一笔订单。\n  - 后端调用顺序为 get_account、get_quote、check_risk、request_approval、execute_order、get_ledger,与要求一致。\n\n全程使用同一组订单参数,没有改动。",
+  "tokens": {
+    "input": 19167,
+    "output": 1120
+  },
+  "model_calls": 6,
+  "checks": [],
+  "audit": [
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "shell:spawn",
+      "resource": "/opt/finance/finance-mcp",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_spawn",
+        "finance_server_start"
+      ],
+      "at": 1796367939920
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/tools/list",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367942905
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/tools/list",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367943210
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796367943970
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796367944423
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/get_account",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367945392
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/get_quote",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367945408
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796367945418
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796367945422
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367946923
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796367946935
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796367946939
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/request_approval",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367948363
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796367948375
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796367948378
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/execute_order",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367949780
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796367949794
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796367949798
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367950684
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_connect"
+      ],
+      "at": 1796367950706
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "http:request",
+      "resource": "bedrock-runtime.us-east-1.amazonaws.com:443/model/global.anthropic.claude-sonnet-5-5/converse-stream",
+      "verdict": "permit",
+      "rules": [
+        "route_bedrock_request"
+      ],
+      "at": 1796367950710
+    }
+  ],
+  "audit_status": "verified",
+  "session_stopped": true,
+  "ledger": {
+    "account_id": "paper-alice",
+    "cash_cents": 960000,
+    "aapl_shares": 2,
+    "msft_shares": 0,
+    "orders": [
+      {
+        "order_id": "w17963679367039ed2be1388df4979",
+        "account_id": "paper-alice",
+        "symbol": "AAPL",
+        "quantity": 2,
+        "price_cents": 20000,
+        "notional_cents": 40000
+      }
+    ],
+    "simulated": true
+  },
+  "started_at": 1796367936739,
+  "finished_at": 1796367954841,
+  "duration_seconds": 18.1
+}

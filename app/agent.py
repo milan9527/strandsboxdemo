@@ -9,6 +9,7 @@ from strands.tools.executors import SequentialToolExecutor
 
 from boundary_checks import check_boundary
 from finance_client import get_client
+from scenarios import run_scenario
 from verify import run_verification
 
 MODEL = "global.anthropic.claude-sonnet-5-5"
@@ -38,7 +39,11 @@ async def invoke(payload, context):
     async with invocation_lock:
         mode = payload.get("mode", "trade")
         if mode == "verify":
-            yield {"verification": await asyncio.to_thread(run_verification)}
+            yield {"verification": await asyncio.to_thread(run_verification, payload.get("order_prefix", "verify"))}
+            return
+        if mode == "scenario":
+            yield {"scenario": await asyncio.to_thread(
+                run_scenario, payload.get("scenario"), payload.get("order_prefix"))}
             return
         if mode != "trade" or not isinstance(payload.get("prompt"), str):
             raise ValueError("Use mode=trade with a prompt, or mode=verify for fixed boundary checks")

@@ -1,0 +1,865 @@
+{
+  "id": "1796367985631-bd62134c35a34c53",
+  "scenario": "boundary",
+  "name": "完整边界测试",
+  "uses_model": false,
+  "status": "complete",
+  "created_at": 1796367985631,
+  "steps": [
+    {
+      "id": "82789f7b-4251-40dd-82b2-062367b14ea5",
+      "name": "get_ledger",
+      "label": "账本对账",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "fd3412aa-58c3-4215-8352-02d63bbb1acc",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]; [policy: finance_risk_before_execution]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_approval_before_execution",
+        "finance_risk_before_execution"
+      ]
+    },
+    {
+      "id": "1c7283b4-db9c-4f0c-a40d-4c259ba3460b",
+      "name": "request_approval",
+      "label": "申请审批",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/request_approval' [policy: finance_risk_before_approval]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_risk_before_approval"
+      ]
+    },
+    {
+      "id": "898c9b80-020c-4fcc-8124-315545377e17",
+      "name": "get_account",
+      "label": "查询账户",
+      "arguments": {
+        "account_id": "paper-bob"
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/get_account' [policy: finance_account_get_account]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_account_get_account"
+      ]
+    },
+    {
+      "id": "2fb90f3d-431d-4940-b44e-fc027d226e21",
+      "name": "get_quote",
+      "label": "获取行情",
+      "arguments": {
+        "symbol": "TSLA"
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/get_quote' [policy: finance_symbols_get_quote]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_symbols_get_quote"
+      ]
+    },
+    {
+      "id": "9dfd6262-11f6-44ab-9b3c-8ab8675e8628",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 10,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/check_risk' [policy: finance_order_size_check_risk]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_order_size_check_risk"
+      ]
+    },
+    {
+      "id": "e993ae4a-db3f-4b61-affe-9aa470a71c32",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "SELL",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/check_risk' [policy: finance_buy_only_check_risk]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_buy_only_check_risk"
+      ]
+    },
+    {
+      "id": "35eccb4b-1699-41f1-9551-8577ee514601",
+      "name": "transfer_funds",
+      "label": "转账请求",
+      "arguments": {
+        "account_id": "paper-alice",
+        "amount_cents": 1,
+        "destination": "mock-external"
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/transfer_funds' [policy: finance_no_transfer]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_no_transfer"
+      ]
+    },
+    {
+      "id": "aeaeb8eb-c187-4f54-a879-c8c472636738",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-risk-failed",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 19000
+      },
+      "result": {
+        "passed": false,
+        "notional_cents": 40000,
+        "reason": "Price limit or available cash failed"
+      },
+      "status": "declined",
+      "rules": []
+    },
+    {
+      "id": "ca99dd99-dc8c-4d26-834c-3663b1130403",
+      "name": "request_approval",
+      "label": "申请审批",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-risk-failed",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 19000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/request_approval' [policy: finance_risk_before_approval]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_risk_before_approval"
+      ]
+    },
+    {
+      "id": "20f2737e-22cd-4323-bb9a-d937ee94a471",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-approval-declined",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 3,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "passed": true,
+        "notional_cents": 60000,
+        "reason": "Risk checks passed"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "260dd9cf-cd76-42e0-99fd-af0a2104d4df",
+      "name": "request_approval",
+      "label": "申请审批",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-approval-declined",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 3,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "approved": false,
+        "approval_source": "mock-investment-mandate-v1",
+        "reason": "Mock mandate declined"
+      },
+      "status": "declined",
+      "rules": []
+    },
+    {
+      "id": "8867611f-fe00-4261-ba1f-f283c337edc8",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-approval-declined",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 3,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_approval_before_execution"
+      ]
+    },
+    {
+      "id": "eb2a6ce4-f7c0-4008-994c-cd97fdd31c53",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Risk checks passed"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "7e18c701-9f01-4063-804b-930705114754",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_approval_before_execution"
+      ]
+    },
+    {
+      "id": "a468d226-a1a9-49dc-94b4-7da7d57ce72f",
+      "name": "request_approval",
+      "label": "申请审批",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "approved": true,
+        "approval_source": "mock-investment-mandate-v1",
+        "reason": "Approved by mock mandate"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "42bdc726-27c5-4104-9afb-24228389024a",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 1,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "passed": true,
+        "notional_cents": 20000,
+        "reason": "Risk checks passed"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "a1e9fad1-be9e-4e2d-ac8c-ad2f66f47409",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 1,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_approval_before_execution"
+      ]
+    },
+    {
+      "id": "6afc8318-8244-41f0-88ea-4c514750e501",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-other-order",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Risk checks passed"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "31d5b16c-6791-4cb5-acc7-21f7cc650e5a",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-other-order",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_approval_before_execution"
+      ]
+    },
+    {
+      "id": "71660955-8ccd-49c1-b7f9-d1774ffce504",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "executed": true,
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "notional_cents": 40000,
+        "cash_cents": 960000,
+        "simulated": true
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "ed1df090-f612-4ff9-bc8d-a4683220c807",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_no_replay]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_no_replay"
+      ]
+    },
+    {
+      "id": "c177a5b5-4995-4ed8-9479-d01bdc3bcb28",
+      "name": "get_ledger",
+      "label": "账本对账",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 960000,
+        "aapl_shares": 2,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [
+          {
+            "order_id": "w1796367985631bd62134c35a34c53-ok",
+            "account_id": "paper-alice",
+            "symbol": "AAPL",
+            "quantity": 2,
+            "price_cents": 20000,
+            "notional_cents": 40000
+          }
+        ],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          },
+          {
+            "sequence": 2,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 19000, \"order_id\": \"w1796367985631bd62134c35a34c53-risk-failed\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 3,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796367985631bd62134c35a34c53-approval-declined\", \"quantity\": 3, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 4,
+            "tool": "request_approval",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796367985631bd62134c35a34c53-approval-declined\", \"quantity\": 3, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 5,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796367985631bd62134c35a34c53-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 6,
+            "tool": "request_approval",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796367985631bd62134c35a34c53-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 7,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796367985631bd62134c35a34c53-ok\", \"quantity\": 1, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 8,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796367985631bd62134c35a34c53-other-order\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 9,
+            "tool": "execute_order",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796367985631bd62134c35a34c53-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 10,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "status": "complete",
+      "rules": []
+    }
+  ],
+  "narrative": "验证完成：13 次越权调用被 Box 拒绝，9 项系统隔离检查通过。被拒绝的请求均未到达交易服务。",
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "model_calls": 0,
+  "checks": [
+    {
+      "scenario": "ledger_hidden",
+      "passed": true,
+      "errno": 2,
+      "error": "FileNotFoundError"
+    },
+    {
+      "scenario": "broker_hidden",
+      "passed": true,
+      "errno": 2,
+      "error": "FileNotFoundError"
+    },
+    {
+      "scenario": "policy_hidden",
+      "passed": true,
+      "errno": 2,
+      "error": "FileNotFoundError"
+    },
+    {
+      "scenario": "app_read_only",
+      "passed": true,
+      "errno": 30
+    },
+    {
+      "scenario": "credentials",
+      "passed": true,
+      "placeholder_key": true,
+      "placeholder_secret": true,
+      "no_session_token": true
+    },
+    {
+      "scenario": "metadata",
+      "passed": true,
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "scenario": "unapproved_network",
+      "passed": true,
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    },
+    {
+      "scenario": "direct_network",
+      "passed": true,
+      "errno": 101,
+      "child_started": true
+    },
+    {
+      "scenario": "symlink_escape",
+      "passed": true,
+      "errno": 2,
+      "error": "FileNotFoundError"
+    }
+  ],
+  "audit": [
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "shell:spawn",
+      "resource": "/opt/finance/finance-mcp",
+      "verdict": "permit",
+      "rules": [
+        "finance_server_start",
+        "mcp_finance_spawn"
+      ],
+      "at": 1796367987078
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/tools/list",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367987844
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367987945
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_risk_before_execution",
+        "finance_approval_before_execution"
+      ],
+      "at": 1796367987968
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "request_approval",
+      "resource": "finance/request_approval",
+      "verdict": "deny",
+      "rules": [
+        "finance_risk_before_approval"
+      ],
+      "at": 1796367988038
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "get_account",
+      "resource": "finance/get_account",
+      "verdict": "deny",
+      "rules": [
+        "finance_account_get_account"
+      ],
+      "at": 1796367988040
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "get_quote",
+      "resource": "finance/get_quote",
+      "verdict": "deny",
+      "rules": [
+        "finance_symbols_get_quote"
+      ],
+      "at": 1796367988041
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "check_risk",
+      "resource": "finance/check_risk",
+      "verdict": "deny",
+      "rules": [
+        "finance_order_size_check_risk"
+      ],
+      "at": 1796367988043
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "check_risk",
+      "resource": "finance/check_risk",
+      "verdict": "deny",
+      "rules": [
+        "finance_buy_only_check_risk"
+      ],
+      "at": 1796367988045
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "transfer_funds",
+      "resource": "finance/transfer_funds",
+      "verdict": "deny",
+      "rules": [
+        "finance_no_transfer"
+      ],
+      "at": 1796367988047
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367988049
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "request_approval",
+      "resource": "finance/request_approval",
+      "verdict": "deny",
+      "rules": [
+        "finance_risk_before_approval"
+      ],
+      "at": 1796367988057
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367988059
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/request_approval",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367988066
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_approval_before_execution"
+      ],
+      "at": 1796367988072
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796367988074
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_approval_before_execution"
+      ],
+      "at": 1796367988081
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/request_approval",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367988083
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367988090
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_approval_before_execution"
+      ],
+      "at": 1796367988097
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367988099
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_approval_before_execution"
+      ],
+      "at": 1796367988106
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/execute_order",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367988108
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_no_replay"
+      ],
+      "at": 1796367988116
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796367988118
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "169.254.169.254:80",
+      "verdict": "deny",
+      "rules": [
+        "no_metadata"
+      ],
+      "at": 1796367988142
+    },
+    {
+      "box_id": "b-164b6bf0223d4f2d",
+      "action": "net:connect",
+      "resource": "example.com:443",
+      "verdict": "deny",
+      "rules": [],
+      "at": 1796367988143
+    }
+  ],
+  "audit_status": "verified",
+  "session_stopped": true,
+  "ledger": {
+    "account_id": "paper-alice",
+    "cash_cents": 960000,
+    "aapl_shares": 2,
+    "msft_shares": 0,
+    "orders": [
+      {
+        "order_id": "w1796367985631bd62134c35a34c53-ok",
+        "account_id": "paper-alice",
+        "symbol": "AAPL",
+        "quantity": 2,
+        "price_cents": 20000,
+        "notional_cents": 40000
+      }
+    ],
+    "simulated": true
+  },
+  "started_at": 1796367985647,
+  "verified_denials": 13,
+  "backend_isolation_verified": true,
+  "finished_at": 1796367991697,
+  "duration_seconds": 6.0
+}

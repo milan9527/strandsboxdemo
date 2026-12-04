@@ -2,6 +2,8 @@
 
 独立的模拟股票交易项目。真实 Bedrock 模型负责查询账户、获取行情、风控、申请审批、下单和对账；Strands Box 在模型外执行权限规则。整个容器运行在 AgentCore Runtime V2，使用直接 AWS API 部署，不使用 CloudFormation。
 
+网页演示 **FinGuard** 提供用户名密码登录、五个场景、执行时间线与策略审计。前端部署到 **S3 + CloudFront OAC**，后端部署到 **ECS Fargate**，经 CloudFront VPC Origin 与内部 ALB 调用。使用与部署方法见 [WEB_DEMO.md](WEB_DEMO.md)，云端验收见 [WEB_RESULTS.md](WEB_RESULTS.md)。
+
 2026-12-04 已完成本地和云端验证：真实模型的 6 步交易流程、13 次越权请求、9 项隔离检查全部通过。详见 [测试报告](RESULTS.md)。
 
 所有金额、行情、账户和审批都是模拟数据。初始账户 `paper-alice` 有 1,000,000 美分（10,000 美元），AAPL 固定价格为 20,000 美分，MSFT 为 40,000 美分。审批由独立模拟服务中的固定授权条件决定，不代表人工批准。
@@ -61,6 +63,10 @@ flowchart TB
 | `scripts/deploy.py` | 直接创建 ECR、IAM、CloudWatch 和 Runtime |
 | `scripts/test_local.py` | 本地真实 Box 容器测试，无模型调用 |
 | `scripts/test_runtime.py` | 云端真实模型任务、越权测试、独立 CloudWatch 审计 |
+| `web/frontend/` | React 网页工作台、登录、实时步骤与审计展示 |
+| `web/backend/` | FastAPI、Cognito 登录、用户会话、Runtime 任务与审计关联 |
+| `scripts/deploy_web.py` | 直接 API 部署 S3/OAC、CloudFront VPC Origin、ECS、Cognito 和 DynamoDB |
+| `web/tests/` | 登录安全单测、完整云端验证与浏览器测试 |
 | `.local/` | 本机部署状态和测试证据，不提交 Git |
 
 镜像中，MCP 服务安装在 `/opt/finance`，账本位于 `/home/bedrock_agentcore/finance-state`。两者均未授权给 Agent。只有 MCP 服务拥有账本读写权限。

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "checks": [
+    "S3 OAC signs every request",
+    "S3 anonymous access returns 403",
+    "S3 policy binds exact distribution",
+    "API caching disabled",
+    "CloudFront VPC origin",
+    "internal ALB",
+    "ALB only accepts CloudFront service SG",
+    "ECS only accepts ALB SG",
+    "ECS target healthy",
+    "Cognito public registration disabled",
+    "ARM64 non-root read-only ECS container"
+  ]
+}
