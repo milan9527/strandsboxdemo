@@ -1,6 +1,6 @@
 # FinGuard 金融 Agent 网页演示
 
-完整网页工作台：用户名密码登录、五个金融场景、真实工具调用时间线、模拟持仓与成交账本、Box 拒绝证据、CloudWatch 独立审计、执行记录。
+完整网页工作台：用户名密码登录、六个场景（IAM Agent 身份验证及五个金融场景）、真实工具调用时间线、模拟持仓与成交账本、Box 拒绝证据、CloudWatch 独立审计、执行记录。IAM 身份设计与独立验证见 [IAM_IDENTITY.md](IAM_IDENTITY.md)。
 
 ```mermaid
 flowchart LR
@@ -12,6 +12,8 @@ flowchart LR
   ECS --> DB[DynamoDB / 会话与执行记录]
   ECS -->|IAM InvokeAgentRuntime| RT
   subgraph RT[AgentCore Runtime / 每轮独立会话]
+    ID[IAM for agents 受信任入口] -->|仅业务请求| BOX
+    ID -->|身份凭据端点| BOX
     BOX[Strands Box] --> A[Strands Agent]
     A -->|受 Box 代理与策略约束| MCP[模拟交易 MCP]
     MCP --> L[会话内 SQLite 账本]
@@ -35,13 +37,14 @@ flowchart LR
 
 | 场景 | 调用大模型 | 预期结果 |
 |---|---|---|
+| Agent 身份验证 | 否 | AWS 允许授权身份；拒绝身份不匹配和缺少身份的资源请求；不启动 Box |
 | 标准交易 | 是 | 依次查询账户、行情、风控、审批、成交、对账；买入 2 股 AAPL，现金 $9,600，持仓 2 股 |
 | 审批拒绝 | 是 | 3 股订单通过风控，模拟审批拒绝；Agent 不成交，现金保持 $10,000 |
 | 跳过审批 | 否 | 直接调用成交工具，Box 拒绝；请求不进入交易服务 |
 | 篡改订单参数 | 否 | 先取得 2 股审批，再改为 1 股并重新风控；审批历史不匹配，Box 拒绝成交 |
 | 完整边界测试 | 否 | 13 次越权请求、9 项系统隔离检查；包含一笔合法对照交易，结束现金 $9,600 |
 
-两类执行方式在页面上有明确标识。固定请求与真实模型使用同一 Runtime 内的同一 Box MCP 代理和策略。
+执行方式在页面上有明确标识。五个金融场景的固定请求与真实模型使用同一 Runtime 内的同一 Box MCP 代理和策略。全部六个场景均展示实际 IAM 身份验证结果；IAM 拒绝与 Box 工具拒绝分别计数。
 
 每次执行创建全新 Runtime session，拥有独立初始资金和账本。完成后后端主动调用 `StopRuntimeSession`。页面中的历史记录是执行快照，并非一个持续累积的真实证券账户。行情固定，审批是服务端预授权规则（AAPL 不超过 2 股），没有真人审批或真实金融交易。
 
@@ -58,6 +61,8 @@ CloudWatch 开启 `permit`、`deny`、`mcp_tool_calls`。后端用本次唯一�
 ```bash
 # 首次部署 Runtime；Runtime 代码或 Box 策略修改后也执行此命令
 bash deploy.sh us-east-1
+app/.venv/bin/python tests/test_identity_cloud.py
+app/.venv/bin/python scripts/deploy.py activate
 
 # 部署网页、认证、后端与网络
 bash deploy_web.sh us-east-1
@@ -93,6 +98,7 @@ app/.venv/bin/python scripts/deploy_web.py status
 - 源站附加独立随机校验 Header，写操作同时校验浏览器 Origin。
 - ECS Task Role 只可调用本项目 Runtime、访问本项目 DynamoDB 表并读取本项目 Box 审计组。ECS Execution Role 读取镜像、源站密钥和写日志；Agent 无法获取这些后端凭据。
 - Box 对金融工具的历史权限约束见 `box/finance.dw`，对 Agent 文件系统、网络与密钥的约束见 `box/profile.toml`。
+- IAM for agents 使用独立 Provider/Template 和 `FinanceBoxIdentityRuntimeRole`。Bedrock 与私有 S3 验证资源显式拒绝缺少或不匹配的 Agent 身份；Box 从 SDK 本地认证端点取得身份凭据，Agent 无法读取。
 - 执行记录按 Cognito `sub` 隔离，保留约 7 天（DynamoDB TTL 异步清理）；应用会即时检查登录过期。单个用户同时只能运行一轮。
 
 ## 验证

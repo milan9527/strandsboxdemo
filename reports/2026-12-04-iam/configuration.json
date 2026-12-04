@@ -1,0 +1,139 @@
+{
+  "runtime": {
+    "agentRuntimeId": "FinanceBoxIdentity-P7CJLc5wrh",
+    "agentRuntimeArn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxIdentity-P7CJLc5wrh",
+    "agentRuntimeVersion": "1",
+    "roleArn": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole",
+    "workloadIdentityTemplateArn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+    "platformVersion": "V2",
+    "metadataConfiguration": {
+      "requireMMDSV2": true
+    }
+  },
+  "identity_policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadIdentityProbe",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::finance-box-identity-632930644527-us-east-1/*",
+        "Condition": {
+          "StringLike": {
+            "aws:OriginIdentity/Subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh"
+          },
+          "StringEquals": {
+            "aws:OriginIdentity/Issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+          }
+        }
+      },
+      {
+        "Sid": "DenyMissingOrWrongSubject",
+        "Effect": "Deny",
+        "Action": [
+          "bedrock:InvokeModel",
+          "bedrock:InvokeModelWithResponseStream"
+        ],
+        "Resource": "*",
+        "Condition": {
+          "StringNotLike": {
+            "aws:OriginIdentity/Subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh"
+          }
+        }
+      },
+      {
+        "Sid": "DenyMissingOrWrongIssuer",
+        "Effect": "Deny",
+        "Action": [
+          "bedrock:InvokeModel",
+          "bedrock:InvokeModelWithResponseStream"
+        ],
+        "Resource": "*",
+        "Condition": {
+          "StringNotEquals": {
+            "aws:OriginIdentity/Issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+          }
+        }
+      }
+    ]
+  },
+  "bucket_policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AllowTradingAgent",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole"
+        },
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::finance-box-identity-632930644527-us-east-1/trading-policy.json",
+        "Condition": {
+          "StringEquals": {
+            "aws:OriginIdentity/Issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+          },
+          "StringLike": {
+            "aws:OriginIdentity/Subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh"
+          }
+        }
+      },
+      {
+        "Sid": "DenyMissingOrWrongSubject",
+        "Effect": "Deny",
+        "Principal": {
+          "AWS": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole"
+        },
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::finance-box-identity-632930644527-us-east-1/*",
+        "Condition": {
+          "StringNotLike": {
+            "aws:OriginIdentity/Subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh"
+          }
+        }
+      },
+      {
+        "Sid": "DenyMissingOrWrongIssuer",
+        "Effect": "Deny",
+        "Principal": {
+          "AWS": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole"
+        },
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::finance-box-identity-632930644527-us-east-1/*",
+        "Condition": {
+          "StringNotEquals": {
+            "aws:OriginIdentity/Issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+          }
+        }
+      },
+      {
+        "Sid": "OtherAgentOnly",
+        "Effect": "Deny",
+        "Principal": {
+          "AWS": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole"
+        },
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::finance-box-identity-632930644527-us-east-1/other-agent.json",
+        "Condition": {
+          "StringNotEquals": {
+            "aws:OriginIdentity/Subject": "spiffe://other-agent.invalid/agent"
+          }
+        }
+      },
+      {
+        "Sid": "TLSOnly",
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:*",
+        "Resource": [
+          "arn:aws:s3:::finance-box-identity-632930644527-us-east-1",
+          "arn:aws:s3:::finance-box-identity-632930644527-us-east-1/*"
+        ],
+        "Condition": {
+          "Bool": {
+            "aws:SecureTransport": "false"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -10,6 +10,7 @@ from botocore.config import Config
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 SCENARIOS = {
+    "identity": {"name": "Agent 身份验证", "description": "验证授权身份、身份不匹配与普通角色回退", "model": False},
     "trade": {"name": "标准交易", "description": "查询、风控、审批、成交与对账", "model": True},
     "declined": {"name": "审批拒绝", "description": "3 股订单通过风控，但不满足模拟审批条件", "model": True},
     "bypass": {"name": "跳过审批", "description": "直接请求成交，验证 Box 前置条件", "model": False},
@@ -60,6 +61,12 @@ def append_tool(run, name, arguments, result, status="success", call_id=None):
 
 
 def consume_record(run, record):
+    if "identity" in record:
+        run["identity"] = record["identity"]
+        if not record["identity"].get("verified"):
+            raise RuntimeError("IAM agent identity checks failed")
+        if run.get("scenario") == "identity":
+            run["narrative"] = "IAM for agents 验证完成：授权 Agent 可读取交易规则；身份不匹配及缺少 Agent 身份的请求均被 AWS 拒绝。"
     for block in record.get("message", {}).get("content", []):
         if "toolUse" in block:
             call = block["toolUse"]
@@ -103,6 +110,8 @@ def consume_record(run, record):
 def payload_for(run):
     scenario = run["scenario"]
     prefix = "w" + run["id"].replace("-", "")
+    if scenario == "identity":
+        return {"mode": "identity"}
     if scenario == "boundary":
         return {"mode": "verify", "order_prefix": prefix}
     if scenario in ("bypass", "tamper"):
@@ -185,11 +194,17 @@ def execute_run(run, store):
                 if time.monotonic() - last_save > 0.5 or "toolResult" in text or "toolUse" in text:
                     store.save_run(run)
                     last_save = time.monotonic()
-        if not run["steps"]:
+        if not run.get("identity", {}).get("verified"):
+            raise RuntimeError("Runtime produced no verified IAM agent identity")
+        if not run["steps"] and run["scenario"] != "identity":
             raise RuntimeError("Runtime produced no tool evidence")
         run["status"] = "auditing"
         store.save_run(run)
-        collect_audit(run)
+        if run["scenario"] == "identity":
+            run["audit_status"] = "not_applicable"
+            run["audit_message"] = "本场景验证 AWS IAM 资源授权，未启动 Box 或调用交易工具。"
+        else:
+            collect_audit(run)
         run["status"] = "complete"
     except Exception:
         import logging

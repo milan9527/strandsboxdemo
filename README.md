@@ -2,9 +2,9 @@
 
 独立的模拟股票交易项目。真实 Bedrock 模型负责查询账户、获取行情、风控、申请审批、下单和对账；Strands Box 在模型外执行权限规则。整个容器运行在 AgentCore Runtime V2，使用直接 AWS API 部署，不使用 CloudFormation。
 
-网页演示 **FinGuard** 提供用户名密码登录、五个场景、执行时间线与策略审计。前端部署到 **S3 + CloudFront OAC**，后端部署到 **ECS Fargate**，经 CloudFront VPC Origin 与内部 ALB 调用。使用与部署方法见 [WEB_DEMO.md](WEB_DEMO.md)，云端验收见 [WEB_RESULTS.md](WEB_RESULTS.md)。
+网页演示 **FinGuard** 提供用户名密码登录、六个场景、执行时间线与策略审计。新增 **IAM for agents** 验证 Agent 身份，Box 使用携带该身份的凭据代理 Bedrock 请求。身份流程、部署及验证见 [IAM_IDENTITY.md](IAM_IDENTITY.md)。前端部署到 **S3 + CloudFront OAC**，后端部署到 **ECS Fargate**，经 CloudFront VPC Origin 与内部 ALB 调用。网页说明见 [WEB_DEMO.md](WEB_DEMO.md)，原始网页验收见 [WEB_RESULTS.md](WEB_RESULTS.md)。
 
-2026-12-04 已完成本地和云端验证：真实模型的 6 步交易流程、13 次越权请求、9 项隔离检查全部通过。详见 [测试报告](RESULTS.md)。
+2026-12-04 已完成 IAM for agents 改造：真实身份允许／拒绝、同角色不同 Agent、CloudTrail 身份关联，以及网页六个场景均通过。详见 [IAM 改造验收](IAM_RESULTS.md)。原有真实模型 6 步交易流程、13 次越权请求、9 项隔离检查继续通过。
 
 所有金额、行情、账户和审批都是模拟数据。初始账户 `paper-alice` 有 1,000,000 美分（10,000 美元），AAPL 固定价格为 20,000 美分，MSFT 为 40,000 美分。审批由独立模拟服务中的固定授权条件决定，不代表人工批准。
 
@@ -12,7 +12,7 @@
 flowchart TB
   Request[用户任务] --> Runtime
   subgraph Runtime[AgentCore Runtime V2 / ARM64 容器]
-    Box[Box 入口进程 / Dogwood 策略引擎]
+    Ingress[IAM 身份入口 / SDK 凭据交换] --> Box[Strands Box / Dogwood 策略引擎]
     subgraph Sandbox[Agent 沙箱]
       Agent[Strands Agent / Python]
     end
@@ -55,12 +55,15 @@ flowchart TB
 | 路径 | 用途 |
 |---|---|
 | `app/agent.py` | 真实模型 Agent、顺序工具执行、Runtime HTTP 入口 |
+| `app/identity_runtime.py` | 受信任入口、IAM 身份验证、凭据传递与 Box 启动 |
 | `app/finance_client.py` | 通过 Box 的 `finance-mcp` 别名连接交易服务 |
 | `app/finance_mcp/` | 固定行情、模拟审批、SQLite 账本、MCP 服务 |
 | `app/verify.py` | 确定性的越权调用，检查 Box 拒绝且服务端未收到调用 |
 | `app/boundary_checks.py` | 固定文件、凭据、元数据和网络隔离检查 |
 | `box/` | Box 配置、金融 Dogwood 规则、元数据禁止规则 |
 | `scripts/deploy.py` | 直接创建 ECR、IAM、CloudWatch 和 Runtime |
+| `scripts/iam_identity.py` | IAM 身份 Provider/Template、模型权限与 S3 授权验证 |
+| `tests/test_identity_cloud.py` | 同角色不同 Agent、缺少身份、真实模型与 CloudTrail 验收 |
 | `scripts/test_local.py` | 本地真实 Box 容器测试，无模型调用 |
 | `scripts/test_runtime.py` | 云端真实模型任务、越权测试、独立 CloudWatch 审计 |
 | `web/frontend/` | React 网页工作台、登录、实时步骤与审计展示 |
@@ -93,10 +96,12 @@ app/.venv/bin/python scripts/test_local.py
 
 ```bash
 bash deploy.sh us-east-1
+app/.venv/bin/python tests/test_identity_cloud.py
+app/.venv/bin/python scripts/deploy.py activate
 app/.venv/bin/python scripts/test_runtime.py --region us-east-1
 ```
 
-部署创建独立资源 `FinanceBoxDemo`、`FinanceBoxDemoRuntimeRole`、`finance-box-demo` 和对应审计日志组。脚本只接管带有本项目管理标签的资源。资源 ID 保存在 `.local/deployment.json`；部署后复跑使用这个文件更新同一个 Runtime。
+部署创建 `FinanceBoxIdentity`、`FinanceBoxIdentityRuntimeRole`、IAM 身份 Provider/Template 和私有 S3 验证资源，复用 `finance-box-demo` 镜像仓库与 Box 审计日志组。脚本只接管本项目资源。新部署状态保存在 `.local/identity-deployment.json`，验证后激活到 `.local/deployment.json`，再更新网页后端。
 
 云端测试先让真实模型完成订单 `demo-001` 的完整流程，再在同一个会话内直接向 MCP 发出固定越权请求。第二阶段无需模型，确保所有攻击场景都会被实际执行。验证包括错误账户、未授权股票、卖出、超额订单、转账、缺少风控、失败风控、审批拒绝、审批后修改数量、更换订单 ID、重复成交，以及文件和网络隔离。
 

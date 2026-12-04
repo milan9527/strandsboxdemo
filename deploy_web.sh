@@ -6,6 +6,8 @@ region="${1:-us-east-1}"
 uv sync --project app --python 3.11 --frozen
 if [[ ! -f .local/deployment.json ]]; then
   bash deploy.sh "$region"
+  app/.venv/bin/python tests/test_identity_cloud.py
+  app/.venv/bin/python scripts/deploy.py activate --region "$region"
 fi
 app/.venv/bin/python scripts/deploy_web.py foundation --region "$region"
 npm --prefix web/frontend ci

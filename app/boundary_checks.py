@@ -49,6 +49,9 @@ def check_boundary(scenario: str) -> dict:
             "placeholder_key": os.environ.get("AWS_ACCESS_KEY_ID") == "box-stand-in",
             "placeholder_secret": os.environ.get("AWS_SECRET_ACCESS_KEY") == "box-stand-in",
             "no_session_token": not os.environ.get("AWS_SESSION_TOKEN"),
+            "no_credential_endpoint": not any(key.startswith(("AWS_CONTAINER_CREDENTIALS_",
+                "AWS_CONTAINER_AUTHORIZATION_TOKEN")) for key in os.environ),
+            "identity_broker_hidden": denied_read("/opt/identity/identity_runtime.py")["passed"],
         }
         return {"scenario": scenario, "passed": all(values.values()), **values}
     if scenario in ("metadata", "unapproved_network"):

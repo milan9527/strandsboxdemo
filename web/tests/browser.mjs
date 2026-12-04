@@ -48,6 +48,13 @@ try {
     path: path.join(output, "dashboard-desktop.png"),
     fullPage: true,
   });
+  await page.getByRole("button", { name: /身份测试.*Agent 身份验证/ }).click();
+  await page.getByRole("button", { name: "运行演示", exact: true }).click();
+  await expect(page.getByText("已验证", { exact: true })).toBeVisible({ timeout: 180000 });
+  await expect(page.getByText("ALLOW · 200", { exact: true })).toBeVisible();
+  await expect(page.getByText("DENY · 403", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "运行演示", exact: true })).toBeEnabled({ timeout: 30000 });
+  await page.screenshot({ path: path.join(output, "identity-desktop.png"), fullPage: true });
   // The browser launches one actual fixed-request scenario through the visible UI.
   await page.getByRole("button", { name: /工具测试.*跳过审批/ }).click();
   await page.getByRole("button", { name: "运行演示", exact: true }).click();
@@ -104,6 +111,7 @@ try {
         url: state.url,
         checks: [
           "login",
+          "actual IAM identity ALLOW 200 and two DENY 403 results",
           "real UI-triggered bypass run",
           "Box denial",
           "CloudWatch correlation",

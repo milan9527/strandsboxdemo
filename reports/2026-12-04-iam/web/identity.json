@@ -1,0 +1,76 @@
+{
+  "id": "1796370079666-c445b6a561e14efd",
+  "scenario": "identity",
+  "name": "Agent 身份验证",
+  "uses_model": false,
+  "status": "complete",
+  "created_at": 1796370079666,
+  "steps": [],
+  "narrative": "IAM for agents 验证完成：授权 Agent 可读取交易规则；身份不匹配及缺少 Agent 身份的请求均被 AWS 拒绝。",
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "model_calls": 0,
+  "checks": [],
+  "audit": [],
+  "audit_status": "not_applicable",
+  "session_stopped": true,
+  "ledger": {
+    "account_id": "paper-alice",
+    "cash_cents": 1000000,
+    "aapl_shares": 0,
+    "msft_shares": 0,
+    "orders": []
+  },
+  "started_at": 1796370079682,
+  "identity": {
+    "mechanism": "AWS IAM for agents",
+    "preview": true,
+    "verified": true,
+    "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box",
+    "template_arn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+    "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+    "resource": "s3://finance-box-identity-632930644527-us-east-1/trading-policy.json",
+    "credential_transport": "SDK authenticated loopback endpoint → Box SigV4 proxy",
+    "checked_at": 1796370081875,
+    "checks": [
+      {
+        "name": "authorized_agent",
+        "label": "授权 Agent 读取交易规则",
+        "passed": true,
+        "outcome": "allowed",
+        "http_status": 200,
+        "request_id": "ASMGYAJVMQK8CJY9",
+        "document": {
+          "simulated": true,
+          "policy": "paper-trading-only",
+          "version": 1,
+          "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+          "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+        }
+      },
+      {
+        "name": "other_identity_resource",
+        "label": "访问其他身份专属资源被拒绝",
+        "passed": true,
+        "outcome": "denied",
+        "http_status": 403,
+        "code": "AccessDenied",
+        "request_id": "ASMTW1B8XEK6J1HZ"
+      },
+      {
+        "name": "role_without_identity",
+        "label": "同角色缺少 Agent 身份被拒绝",
+        "passed": true,
+        "outcome": "denied",
+        "http_status": 403,
+        "code": "AccessDenied",
+        "request_id": "ASMGYDGXQ5Y86WYJ"
+      }
+    ]
+  },
+  "audit_message": "本场景验证 AWS IAM 资源授权，未启动 Box 或调用交易工具。",
+  "finished_at": 1796370082059,
+  "duration_seconds": 2.4
+}

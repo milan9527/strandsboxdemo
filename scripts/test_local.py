@@ -21,7 +21,7 @@ def main():
 from pathlib import Path
 import os
 p=Path('/home/bedrock_agentcore/box-profile/profile.toml')
-p.write_text(p.read_text().split('[telemetry.audit]')[0])
+p.write_text(p.read_text().split('[telemetry.audit]')[0].replace('127.0.0.1:8082', '0.0.0.0:8080'))
 os.execv('/opt/box/box',['box','run',str(p),'--no-banner'])
 """
     command = ["docker", "run", "-d", "--name", name, "--cap-add", "SYS_ADMIN",

@@ -23,7 +23,8 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY --chown=bedrock_agentcore:bedrock_agentcore . .
 RUN uv sync --frozen --no-dev \
-    && mkdir -p /opt/finance /home/bedrock_agentcore/finance-state \
+    && mkdir -p /opt/finance /opt/identity /home/bedrock_agentcore/finance-state \
+    && mv /app/identity_runtime.py /opt/identity/ \
     && cp -a /app/finance_mcp/. /opt/finance/ \
     && chmod 0755 /opt/finance/finance-mcp \
     && chown -R bedrock_agentcore:bedrock_agentcore /home/bedrock_agentcore/finance-state \
@@ -40,4 +41,4 @@ RUN chmod 0700 /home/bedrock_agentcore/box-profile \
 
 USER bedrock_agentcore
 EXPOSE 8080
-ENTRYPOINT ["/opt/box/box", "run", "/home/bedrock_agentcore/box-profile/profile.toml", "--no-banner"]
+ENTRYPOINT ["/app/.venv/bin/python", "-m", "uvicorn", "identity_runtime:app", "--app-dir", "/opt/identity", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]

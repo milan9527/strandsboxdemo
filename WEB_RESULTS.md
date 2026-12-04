@@ -1,5 +1,7 @@
 # FinGuard 网页演示验收
 
+此文档保留 IAM for agents 改造前的验收结果。当前身份架构见 [IAM_IDENTITY.md](IAM_IDENTITY.md)，升级后的验收见 [IAM_RESULTS.md](IAM_RESULTS.md)，验证证据保存在 [reports/2026-12-04-iam](reports/2026-12-04-iam)。
+
 2026-12-04，通过正式 CloudFront HTTPS 地址完成登录与五个云端场景测试。
 
 访问地址：https://dgx10rs7ozo1j.cloudfront.net

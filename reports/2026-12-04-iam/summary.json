@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "runtime_id": "FinanceBoxIdentity-P7CJLc5wrh",
+  "runtime_version": "1",
+  "subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+  "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box",
+  "identity_checks": 3,
+  "same_role_other_agent": "DENIED",
+  "model": {
+    "model_calls": 6,
+    "tool_calls": 6,
+    "input_tokens": 18528,
+    "output_tokens": 1130
+  },
+  "box_denials": 13,
+  "isolation_checks": 9,
+  "cloudtrail_identity_events": 4,
+  "sessions_stopped": true,
+  "negative_runtime_deleted": true
+}

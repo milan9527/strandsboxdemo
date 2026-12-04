@@ -1,0 +1,50 @@
+[
+  {
+    "event_id": "918cb843-451f-3ba2-b575-c45d338a9836",
+    "at": "2026-12-04T07:37:01Z",
+    "on_behalf_of": {
+      "workloadIdentityTemplateArn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+      "subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+      "subjectType": "workload",
+      "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+    },
+    "role_arn": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole",
+    "role_session_name": "AgentCore-MicroVM-bc63f9d7-DEFAULT"
+  },
+  {
+    "event_id": "6f002f85-323c-3679-9616-d8c425d4348a",
+    "at": "2026-12-04T07:36:25Z",
+    "on_behalf_of": {
+      "workloadIdentityTemplateArn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+      "subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+      "subjectType": "workload",
+      "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+    },
+    "role_arn": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole",
+    "role_session_name": "AgentCore-MicroVM-748037d3-DEFAULT"
+  },
+  {
+    "event_id": "cdf6c4f5-8c4d-3caa-8f4e-9a123cf13ef1",
+    "at": "2026-12-04T07:36:20Z",
+    "on_behalf_of": {
+      "workloadIdentityTemplateArn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+      "subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+      "subjectType": "workload",
+      "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+    },
+    "role_arn": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole",
+    "role_session_name": "AgentCore-MicroVM-8067178c-DEFAULT"
+  },
+  {
+    "event_id": "9e81fa73-b0c6-3421-80cd-7a3e8e40348b",
+    "at": "2026-12-04T07:35:43Z",
+    "on_behalf_of": {
+      "workloadIdentityTemplateArn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+      "subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+      "subjectType": "workload",
+      "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+    },
+    "role_arn": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole",
+    "role_session_name": "AgentCore-MicroVM-59353d0a-DEFAULT"
+  }
+]

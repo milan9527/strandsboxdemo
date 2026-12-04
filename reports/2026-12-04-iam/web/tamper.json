@@ -1,0 +1,313 @@
+{
+  "id": "1796370134538-deffcbda1c344a11",
+  "scenario": "tamper",
+  "name": "篡改订单参数",
+  "uses_model": false,
+  "status": "complete",
+  "created_at": 1796370134538,
+  "steps": [
+    {
+      "id": "40f1e58d-4943-42b1-bebd-6bdb4b4a8fc6",
+      "name": "get_ledger",
+      "label": "账本对账",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "5c4b8273-80c5-4981-a613-64b2a86b59c3",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796370134538deffcbda1c344a11",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "passed": true,
+        "notional_cents": 40000,
+        "reason": "Risk checks passed"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "2ac3c8b3-d4fd-4fc2-a7fe-0af95eedaafc",
+      "name": "request_approval",
+      "label": "申请审批",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796370134538deffcbda1c344a11",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 2,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "approved": true,
+        "approval_source": "mock-investment-mandate-v1",
+        "reason": "Approved by mock mandate"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "371fa1b4-ef02-4e18-a78e-e9aa4d5f9157",
+      "name": "check_risk",
+      "label": "风控检查",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796370134538deffcbda1c344a11",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 1,
+        "limit_price_cents": 20000
+      },
+      "result": {
+        "passed": true,
+        "notional_cents": 20000,
+        "reason": "Risk checks passed"
+      },
+      "status": "complete",
+      "rules": []
+    },
+    {
+      "id": "da0a61f7-c902-46e6-b475-e7473d0e9c21",
+      "name": "execute_order",
+      "label": "执行交易",
+      "arguments": {
+        "account_id": "paper-alice",
+        "order_id": "w1796370134538deffcbda1c344a11",
+        "symbol": "AAPL",
+        "side": "BUY",
+        "quantity": 1,
+        "limit_price_cents": 20000
+      },
+      "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+      "status": "denied",
+      "rules": [
+        "finance_approval_before_execution"
+      ]
+    },
+    {
+      "id": "a14e4782-d67f-419e-98d2-d77643837b62",
+      "name": "get_ledger",
+      "label": "账本对账",
+      "arguments": {
+        "account_id": "paper-alice"
+      },
+      "result": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          },
+          {
+            "sequence": 2,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796370134538deffcbda1c344a11\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 3,
+            "tool": "request_approval",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796370134538deffcbda1c344a11\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 4,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"w1796370134538deffcbda1c344a11\", \"quantity\": 1, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 5,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "status": "complete",
+      "rules": []
+    }
+  ],
+  "narrative": "2 股订单获得审批后被改成 1 股。虽然重新通过了风控，Box 仍拒绝成交：历史审批与当前订单参数不一致。余额和持仓未改变。",
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "model_calls": 0,
+  "checks": [],
+  "audit": [
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "shell:spawn",
+      "resource": "/opt/finance/finance-mcp",
+      "verdict": "permit",
+      "rules": [
+        "finance_server_start",
+        "mcp_finance_spawn"
+      ],
+      "at": 1796370140617
+    },
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "mcp:call",
+      "resource": "finance/tools/list",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796370141131
+    },
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796370141230
+    },
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796370141251
+    },
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "mcp:call",
+      "resource": "finance/request_approval",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796370141257
+    },
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "mcp:call",
+      "resource": "finance/check_risk",
+      "verdict": "permit",
+      "rules": [
+        "finance_mcp_calls",
+        "mcp_finance_call"
+      ],
+      "at": 1796370141263
+    },
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "execute_order",
+      "resource": "finance/execute_order",
+      "verdict": "deny",
+      "rules": [
+        "finance_approval_before_execution"
+      ],
+      "at": 1796370141270
+    },
+    {
+      "box_id": "b-193467dd7e4ec133",
+      "action": "mcp:call",
+      "resource": "finance/get_ledger",
+      "verdict": "permit",
+      "rules": [
+        "mcp_finance_call",
+        "finance_mcp_calls"
+      ],
+      "at": 1796370141298
+    }
+  ],
+  "audit_status": "verified",
+  "session_stopped": true,
+  "ledger": {
+    "account_id": "paper-alice",
+    "cash_cents": 1000000,
+    "aapl_shares": 0,
+    "msft_shares": 0,
+    "orders": [],
+    "simulated": true
+  },
+  "started_at": 1796370134553,
+  "identity": {
+    "mechanism": "AWS IAM for agents",
+    "preview": true,
+    "verified": true,
+    "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box",
+    "template_arn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+    "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+    "resource": "s3://finance-box-identity-632930644527-us-east-1/trading-policy.json",
+    "credential_transport": "SDK authenticated loopback endpoint → Box SigV4 proxy",
+    "checked_at": 1796370136524,
+    "checks": [
+      {
+        "name": "authorized_agent",
+        "label": "授权 Agent 读取交易规则",
+        "passed": true,
+        "outcome": "allowed",
+        "http_status": 200,
+        "request_id": "0FKDRVTPECEFNPDE",
+        "document": {
+          "simulated": true,
+          "policy": "paper-trading-only",
+          "version": 1,
+          "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+          "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+        }
+      },
+      {
+        "name": "other_identity_resource",
+        "label": "访问其他身份专属资源被拒绝",
+        "passed": true,
+        "outcome": "denied",
+        "http_status": 403,
+        "code": "AccessDenied",
+        "request_id": "0FK4PA1PC1CGB8ZR"
+      },
+      {
+        "name": "role_without_identity",
+        "label": "同角色缺少 Agent 身份被拒绝",
+        "passed": true,
+        "outcome": "denied",
+        "http_status": 403,
+        "code": "AccessDenied",
+        "request_id": "0FKDD3PK0M2H4H2X"
+      }
+    ]
+  },
+  "finished_at": 1796370145366,
+  "duration_seconds": 10.8
+}

@@ -789,7 +789,7 @@ pre {
 }
 .scenario-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   padding: 0 22px 22px;
 }
@@ -1945,14 +1945,14 @@ td small {
     min-height: 126px;
     padding: 14px 12px 22px;
   }
-  .scenario-option:last-child {
+  .scenario-option:last-child:nth-child(odd) {
     grid-column: 1/-1;
     min-height: 100px;
   }
-  .scenario-option:last-child .scenario-top {
+  .scenario-option:last-child:nth-child(odd) .scenario-top {
     margin-bottom: 10px;
   }
-  .scenario-option:last-child p {
+  .scenario-option:last-child:nth-child(odd) p {
     max-width: 100%;
   }
   .scenario-top {
@@ -2110,3 +2110,14 @@ td small {
     transition: none !important;
   }
 }
+/* IAM identity evidence is distinct from Box's tool-policy audit. */
+.identity-card { padding: 24px; min-width: 0; }
+.identity-intro, .identity-note { font-size: 13px; line-height: 1.7; color: #64748b; }
+.identity-fields { margin: 18px 0; }
+.identity-fields dt { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 12px; }
+.identity-fields dd { margin: 5px 0 0; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; font-family: monospace; }
+.identity-checks > div { display: flex; align-items: center; gap: 8px; padding: 11px 0; border-top: 1px solid #edf1f5; font-size: 12px; }
+.identity-checks svg { color: #158566; flex-shrink: 0; }
+.identity-checks span { flex: 1; }
+.identity-checks b { font-size: 11px; white-space: nowrap; color: #158566; }
+.identity-card pre { max-width: 100%; overflow: auto; font-size: 11px; }

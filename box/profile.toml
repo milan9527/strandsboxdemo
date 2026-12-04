@@ -28,7 +28,7 @@ exec = ["/app/.venv", "/usr/local/bin", "/usr/local/lib", "/usr/lib/aarch64-linu
 deny_write = ["/app/.venv"]
 
 [[agent.ingress]]
-listen = "0.0.0.0:8080"
+listen = "127.0.0.1:8082"
 workload_port = 8081
 
 [egress.bedrock]

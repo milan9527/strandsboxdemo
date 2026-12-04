@@ -13,11 +13,12 @@ import uuid
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
+from iam_identity import RUNTIME_NAME, provision_identity, provision_probe, secure_role, subject
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-STATE_FILE = ROOT / ".local/deployment.json"
+STATE_FILE = ROOT / ".local/identity-deployment.json"
 PROJECT = "FinanceBoxDemo"
-ROLE = "FinanceBoxDemoRuntimeRole"
+ROLE = "FinanceBoxIdentityRuntimeRole"
 REPOSITORY = "finance-box-demo"
 TAGS = {"Project": PROJECT, "ManagedBy": "finance-box-direct-api"}
 MODEL = "global.anthropic.claude-sonnet-5-5"
@@ -45,7 +46,7 @@ def clients(region):
     session = boto3.Session(region_name=region)
     configuration = Config(retries={"max_attempts": 5, "mode": "standard"})
     return {name: session.client(name, config=configuration) for name in
-            ("sts", "iam", "ecr", "logs", "bedrock", "bedrock-agentcore-control")}
+            ("sts", "iam", "ecr", "logs", "bedrock", "bedrock-agentcore-control", "s3")}
 
 
 def plan(region):
@@ -79,17 +80,19 @@ def plan(region):
              "Resource": models},
             {"Sid": "RuntimeLogs", "Effect": "Allow",
              "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"],
-             "Resource": f"arn:aws:logs:{region}:{account}:log-group:/aws/bedrock-agentcore/runtimes/{PROJECT}-*"},
+             "Resource": [f"arn:aws:logs:{region}:{account}:log-group:/aws/bedrock-agentcore/runtimes/{name}-*"
+                          for name in (PROJECT, RUNTIME_NAME, "FinanceBoxIdentityOther")]},
         ],
     }
     result = {
-        "account": account, "region": region, "runtimeName": PROJECT,
+        "account": account, "region": region, "runtimeName": RUNTIME_NAME,
         "repository": REPOSITORY, "roleName": ROLE, "model": MODEL,
         "platformVersion": "V2", "networkMode": "PUBLIC",
         "idleTimeoutSeconds": 300, "maxLifetimeSeconds": 3600,
         "trustPolicy": trust, "permissionsPolicy": permissions,
         "resources": ["ECR repository", "IAM execution role and inline policy", "AgentCore Runtime",
-                      "Box audit CloudWatch log group and stream"],
+                      "Box audit CloudWatch log group and stream", "IAM workload identity provider and template",
+                      "Private S3 identity verification objects"],
         "traffic": "Agent -> Box policy/credential proxy -> permitted Bedrock endpoint; finance tools through Box MCP broker",
         "deploymentMechanism": "Direct boto3 API calls; no CloudFormation, CDK, Gateway, or Memory provisioning",
     }
@@ -98,6 +101,8 @@ def plan(region):
 
 
 def provision(aws, desired, state):
+    provision_identity(aws, desired, state)
+    write_json(STATE_FILE, state)
     iam = aws["iam"]
     try:
         role = iam.get_role(RoleName=ROLE)["Role"]
@@ -115,6 +120,8 @@ def provision(aws, desired, state):
         RoleName=ROLE, PolicyName="FinanceBoxDemoRuntime",
         PolicyDocument=json.dumps(desired["permissionsPolicy"]),
     )
+    secure_role(iam, state)
+    provision_probe(aws["s3"], state)
     ecr = aws["ecr"]
     try:
         repository = ecr.describe_repositories(repositoryNames=[REPOSITORY])["repositories"][0]
@@ -169,6 +176,7 @@ def push_image(aws, state, local_image):
 
 
 def create_runtime(aws, desired, state):
+    state.pop("identityVerified", None)
     control = aws["bedrock-agentcore-control"]
     request = {
         "agentRuntimeArtifact": {"containerConfiguration": {"containerUri": state["imageUri"]}},
@@ -179,9 +187,15 @@ def create_runtime(aws, desired, state):
         "environmentVariables": {
             "BOX_TELEMETRY": "0",
             "PYTHONUNBUFFERED": "1",
+            "IDENTITY_BUCKET": state["identityBucket"],
+            "IDENTITY_PROVIDER_ARN": state["identityProviderArn"],
+            "IDENTITY_TEMPLATE_ARN": state["workloadIdentityTemplateArn"],
+            "IDENTITY_SUBJECT_PREFIX": state["identitySubjectPrefix"],
+            "IDENTITY_EXPECTED_SUBJECT": subject(state),
         },
+        "workloadIdentityTemplateArn": state["workloadIdentityTemplateArn"],
         "platformVersion": "V2",
-        "description": "Simulated finance agent and Box 0.3.3; direct API deployment",
+        "description": "IAM for agents identity + Strands Box 0.3.3 + paper-trading agent",
     }
     if state.get("runtimeId"):
         owned = control.list_tags_for_resource(resourceArn=state["runtimeArn"]).get("tags", {})
@@ -195,7 +209,7 @@ def create_runtime(aws, desired, state):
         for attempt in range(8):
             try:
                 response = control.create_agent_runtime(
-                    agentRuntimeName=PROJECT, clientToken=state["clientToken"],
+                    agentRuntimeName=RUNTIME_NAME, clientToken=state["clientToken"],
                     tags=TAGS, **request,
                 )
                 break
@@ -213,6 +227,10 @@ def create_runtime(aws, desired, state):
     write_json(STATE_FILE, state)
     print(json.dumps(state, indent=2), flush=True)
     wait_runtime(control, state)
+    state["identitySubject"] = subject(state)
+    secure_role(aws["iam"], state)
+    provision_probe(aws["s3"], state)
+    write_json(STATE_FILE, state)
 
 
 def wait_runtime(control, state):
@@ -268,7 +286,7 @@ def invoke(region, prompt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "prepare", "register", "deploy", "status", "invoke"))
+    parser.add_argument("command", choices=("plan", "prepare", "register", "deploy", "status", "invoke", "activate"))
     parser.add_argument("--region", default="us-east-1")
     parser.add_argument("--image", default="finance-box-demo:direct")
     parser.add_argument("--prompt", default=(
@@ -277,6 +295,17 @@ def main():
         "execute only after approval, then reconcile the ledger. This is a paper trade."
     ))
     args = parser.parse_args()
+    if args.command == "activate":
+        state = load_state()
+        if state.get("status") != "READY" or state.get("identityVerified") != state.get("runtimeVersion"):
+            raise RuntimeError("Run tests/test_identity_cloud.py successfully before activating")
+        current = ROOT / ".local/deployment.json"
+        previous = ROOT / ".local/legacy-runtime.json"
+        if current.exists() and not previous.exists():
+            write_json(previous, json.loads(current.read_text()))
+        write_json(current, state)
+        print("Verified IAM for agents Runtime activated for the next web deployment.")
+        return
     if args.command == "invoke":
         return invoke(args.region, args.prompt)
     if args.command == "status":

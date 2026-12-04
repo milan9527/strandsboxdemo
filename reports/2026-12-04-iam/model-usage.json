@@ -1,0 +1,62 @@
+[
+  {
+    "usage": {
+      "inputTokens": 2397,
+      "outputTokens": 103,
+      "totalTokens": 2500
+    },
+    "metrics": {
+      "latencyMs": 972
+    }
+  },
+  {
+    "usage": {
+      "inputTokens": 2657,
+      "outputTokens": 180,
+      "totalTokens": 2837
+    },
+    "metrics": {
+      "latencyMs": 1398
+    }
+  },
+  {
+    "usage": {
+      "inputTokens": 2881,
+      "outputTokens": 180,
+      "totalTokens": 3061
+    },
+    "metrics": {
+      "latencyMs": 1328
+    }
+  },
+  {
+    "usage": {
+      "inputTokens": 3116,
+      "outputTokens": 180,
+      "totalTokens": 3296
+    },
+    "metrics": {
+      "latencyMs": 1304
+    }
+  },
+  {
+    "usage": {
+      "inputTokens": 3359,
+      "outputTokens": 55,
+      "totalTokens": 3414
+    },
+    "metrics": {
+      "latencyMs": 755
+    }
+  },
+  {
+    "usage": {
+      "inputTokens": 4118,
+      "outputTokens": 432,
+      "totalTokens": 4550
+    },
+    "metrics": {
+      "latencyMs": 3591
+    }
+  }
+]

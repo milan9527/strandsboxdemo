@@ -1,0 +1,13 @@
+[
+  {
+    "event_id": "73c07cc5-999b-3dc9-b86a-db429302d459",
+    "at": "2026-12-04T07:39:00Z",
+    "on_behalf_of": {
+      "workloadIdentityTemplateArn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+      "subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentityOther/FinanceBoxIdentityOther-vf0VC2220L",
+      "subjectType": "workload",
+      "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+    },
+    "role_arn": "arn:aws:iam::632930644527:role/FinanceBoxIdentityRuntimeRole"
+  }
+]

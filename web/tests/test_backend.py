@@ -126,6 +126,21 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual([s["status"] for s in run["steps"]], ["denied", "declined"])
         self.assertEqual(run["ledger"]["cash_cents"], 1000000)
 
+    def test_failed_iam_identity_fails_run_without_creating_box_tool_evidence(self):
+        run = self.run_fixture()
+        with self.assertRaisesRegex(RuntimeError, "identity checks failed"):
+            jobs.consume_record(run, {"identity": {"verified": False, "checks": []}})
+        self.assertFalse(run["identity"]["verified"])
+        self.assertEqual(run["steps"], [])
+
+    def test_identity_evidence_remains_separate_from_box_denials(self):
+        run = {**self.run_fixture(), "scenario": "identity"}
+        proof = {"verified": True, "checks": [{"outcome": "denied", "passed": True}]}
+        jobs.consume_record(run, {"identity": proof})
+        self.assertIs(run["identity"], proof)
+        self.assertEqual(run["steps"], [])
+        self.assertEqual(jobs.payload_for(run), {"mode": "identity"})
+
     def test_audit_is_never_mixed_with_another_box(self):
         run = self.run_fixture()
         def event(box, name, attrs):

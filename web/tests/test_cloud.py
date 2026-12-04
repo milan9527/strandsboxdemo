@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--scenarios", nargs="+", default=["trade", "declined", "bypass", "tamper", "boundary"])
+    parser.add_argument("--scenarios", nargs="+", default=["identity", "trade", "declined", "bypass", "tamper", "boundary"])
     args = parser.parse_args()
     state = json.loads((ROOT / ".local/web-deployment.json").read_text())
     credentials = json.loads((ROOT / ".local/web-login.json").read_text())
@@ -39,7 +39,7 @@ def main():
     request("/api/login", credentials, origin=False, expected=403)
     request("/api/login", credentials)
     assert request("/api/me")["username"] == "demo"
-    assert len(request("/api/config")["scenarios"]) == 5
+    assert len(request("/api/config")["scenarios"]) == 6
     request("/api/runs", {"scenario": "not-allowed"}, expected=422)
     reports = ROOT / ".local/web-test"
     reports.mkdir(exist_ok=True)
@@ -62,7 +62,8 @@ def main():
         (reports / f"{scenario}.json").write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n")
         assert run["status"] == "complete", run.get("error", run["status"])
         assert run["session_stopped"], "Runtime session was not stopped"
-        assert run["audit_status"] == "verified", run.get("audit_message")
+        assert run["identity"]["verified"] and all(c["passed"] for c in run["identity"]["checks"])
+        assert run["audit_status"] == ("not_applicable" if scenario == "identity" else "verified"), run.get("audit_message")
         denied = sum(s["status"] == "denied" for s in run["steps"])
         if scenario in ("trade", "boundary"):
             assert run["ledger"]["cash_cents"] == 960000

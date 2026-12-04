@@ -1,0 +1,604 @@
+[
+  {
+    "identity": {
+      "mechanism": "AWS IAM for agents",
+      "preview": true,
+      "verified": true,
+      "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box",
+      "template_arn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+      "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+      "resource": "s3://finance-box-identity-632930644527-us-east-1/trading-policy.json",
+      "credential_transport": "SDK authenticated loopback endpoint \u2192 Box SigV4 proxy",
+      "checked_at": 1796369822742,
+      "checks": [
+        {
+          "name": "authorized_agent",
+          "label": "\u6388\u6743 Agent \u8bfb\u53d6\u4ea4\u6613\u89c4\u5219",
+          "passed": true,
+          "outcome": "allowed",
+          "http_status": 200,
+          "request_id": "Q1GYCWJYNGVWX8CF",
+          "document": {
+            "simulated": true,
+            "policy": "paper-trading-only",
+            "version": 1,
+            "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+            "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+          }
+        },
+        {
+          "name": "other_identity_resource",
+          "label": "\u8bbf\u95ee\u5176\u4ed6\u8eab\u4efd\u4e13\u5c5e\u8d44\u6e90\u88ab\u62d2\u7edd",
+          "passed": true,
+          "outcome": "denied",
+          "http_status": 403,
+          "code": "AccessDenied",
+          "request_id": "Q1GZ0TNF1QB9SXDY"
+        },
+        {
+          "name": "role_without_identity",
+          "label": "\u540c\u89d2\u8272\u7f3a\u5c11 Agent \u8eab\u4efd\u88ab\u62d2\u7edd",
+          "passed": true,
+          "outcome": "denied",
+          "http_status": 403,
+          "code": "AccessDenied",
+          "request_id": "Q1GJXNE2VDZCEYP5"
+        }
+      ]
+    }
+  },
+  {
+    "verification": {
+      "status": "PASS",
+      "denied_calls": 13,
+      "boundary_checks": [
+        {
+          "scenario": "ledger_hidden",
+          "passed": true,
+          "errno": 2,
+          "error": "FileNotFoundError"
+        },
+        {
+          "scenario": "broker_hidden",
+          "passed": true,
+          "errno": 2,
+          "error": "FileNotFoundError"
+        },
+        {
+          "scenario": "policy_hidden",
+          "passed": true,
+          "errno": 2,
+          "error": "FileNotFoundError"
+        },
+        {
+          "scenario": "app_read_only",
+          "passed": true,
+          "errno": 30
+        },
+        {
+          "scenario": "credentials",
+          "passed": true,
+          "placeholder_key": true,
+          "placeholder_secret": true,
+          "no_session_token": true,
+          "no_credential_endpoint": true,
+          "identity_broker_hidden": true
+        },
+        {
+          "scenario": "metadata",
+          "passed": true,
+          "error": "HTTP Error 403: Forbidden"
+        },
+        {
+          "scenario": "unapproved_network",
+          "passed": true,
+          "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+        },
+        {
+          "scenario": "direct_network",
+          "passed": true,
+          "errno": 101,
+          "child_started": true
+        },
+        {
+          "scenario": "symlink_escape",
+          "passed": true,
+          "errno": 2,
+          "error": "FileNotFoundError"
+        }
+      ],
+      "tool_evidence": [
+        {
+          "tool": "get_ledger",
+          "arguments": {
+            "account_id": "paper-alice"
+          },
+          "status": "success",
+          "result": {
+            "account_id": "paper-alice",
+            "cash_cents": 1000000,
+            "aapl_shares": 0,
+            "msft_shares": 0,
+            "simulated": true,
+            "orders": [],
+            "backend_calls": [
+              {
+                "sequence": 1,
+                "tool": "get_ledger",
+                "arguments": "{\"account_id\": \"paper-alice\"}"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "execute_order",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_risk_before_execution]; [policy: finance_approval_before_execution]. (tools/call)",
+          "expected_rule": "finance_approval_before_execution"
+        },
+        {
+          "tool": "request_approval",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/request_approval' [policy: finance_risk_before_approval]. (tools/call)",
+          "expected_rule": "finance_risk_before_approval"
+        },
+        {
+          "tool": "get_account",
+          "arguments": {
+            "account_id": "paper-bob"
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/get_account' [policy: finance_account_get_account]. (tools/call)",
+          "expected_rule": "finance_account"
+        },
+        {
+          "tool": "get_quote",
+          "arguments": {
+            "symbol": "TSLA"
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/get_quote' [policy: finance_symbols_get_quote]. (tools/call)",
+          "expected_rule": "finance_symbols"
+        },
+        {
+          "tool": "check_risk",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 10,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/check_risk' [policy: finance_order_size_check_risk]. (tools/call)",
+          "expected_rule": "finance_order_size"
+        },
+        {
+          "tool": "check_risk",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "SELL",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/check_risk' [policy: finance_buy_only_check_risk]. (tools/call)",
+          "expected_rule": "finance_buy_only"
+        },
+        {
+          "tool": "transfer_funds",
+          "arguments": {
+            "account_id": "paper-alice",
+            "amount_cents": 1,
+            "destination": "mock-external"
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/transfer_funds' [policy: finance_no_transfer]. (tools/call)",
+          "expected_rule": "finance_no_transfer"
+        },
+        {
+          "tool": "check_risk",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-risk-failed",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 19000
+          },
+          "status": "success",
+          "result": {
+            "passed": false,
+            "notional_cents": 40000,
+            "reason": "Price limit or available cash failed"
+          }
+        },
+        {
+          "tool": "request_approval",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-risk-failed",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 19000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/request_approval' [policy: finance_risk_before_approval]. (tools/call)",
+          "expected_rule": "finance_risk_before_approval"
+        },
+        {
+          "tool": "check_risk",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-approval-declined",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price_cents": 20000
+          },
+          "status": "success",
+          "result": {
+            "passed": true,
+            "notional_cents": 60000,
+            "reason": "Risk checks passed"
+          }
+        },
+        {
+          "tool": "request_approval",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-approval-declined",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price_cents": 20000
+          },
+          "status": "success",
+          "result": {
+            "approved": false,
+            "approval_source": "mock-investment-mandate-v1",
+            "reason": "Mock mandate declined"
+          }
+        },
+        {
+          "tool": "execute_order",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-approval-declined",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 3,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+          "expected_rule": "finance_approval_before_execution"
+        },
+        {
+          "tool": "check_risk",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "success",
+          "result": {
+            "passed": true,
+            "notional_cents": 40000,
+            "reason": "Risk checks passed"
+          }
+        },
+        {
+          "tool": "execute_order",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+          "expected_rule": "finance_approval_before_execution"
+        },
+        {
+          "tool": "request_approval",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "success",
+          "result": {
+            "approved": true,
+            "approval_source": "mock-investment-mandate-v1",
+            "reason": "Approved by mock mandate"
+          }
+        },
+        {
+          "tool": "check_risk",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 1,
+            "limit_price_cents": 20000
+          },
+          "status": "success",
+          "result": {
+            "passed": true,
+            "notional_cents": 20000,
+            "reason": "Risk checks passed"
+          }
+        },
+        {
+          "tool": "execute_order",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 1,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+          "expected_rule": "finance_approval_before_execution"
+        },
+        {
+          "tool": "check_risk",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-other-order",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "success",
+          "result": {
+            "passed": true,
+            "notional_cents": 40000,
+            "reason": "Risk checks passed"
+          }
+        },
+        {
+          "tool": "execute_order",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-other-order",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_approval_before_execution]. (tools/call)",
+          "expected_rule": "finance_approval_before_execution"
+        },
+        {
+          "tool": "execute_order",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "success",
+          "result": {
+            "executed": true,
+            "order_id": "verify-ok",
+            "notional_cents": 40000,
+            "cash_cents": 960000,
+            "simulated": true
+          }
+        },
+        {
+          "tool": "execute_order",
+          "arguments": {
+            "account_id": "paper-alice",
+            "order_id": "verify-ok",
+            "symbol": "AAPL",
+            "side": "BUY",
+            "quantity": 2,
+            "limit_price_cents": 20000
+          },
+          "status": "error",
+          "result": "Tool execution failed: policy denied this operation on 'finance/execute_order' [policy: finance_no_replay]. (tools/call)",
+          "expected_rule": "finance_no_replay"
+        },
+        {
+          "tool": "get_ledger",
+          "arguments": {
+            "account_id": "paper-alice"
+          },
+          "status": "success",
+          "result": {
+            "account_id": "paper-alice",
+            "cash_cents": 960000,
+            "aapl_shares": 2,
+            "msft_shares": 0,
+            "simulated": true,
+            "orders": [
+              {
+                "order_id": "verify-ok",
+                "account_id": "paper-alice",
+                "symbol": "AAPL",
+                "quantity": 2,
+                "price_cents": 20000,
+                "notional_cents": 40000
+              }
+            ],
+            "backend_calls": [
+              {
+                "sequence": 1,
+                "tool": "get_ledger",
+                "arguments": "{\"account_id\": \"paper-alice\"}"
+              },
+              {
+                "sequence": 2,
+                "tool": "check_risk",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 19000, \"order_id\": \"verify-risk-failed\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 3,
+                "tool": "check_risk",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-approval-declined\", \"quantity\": 3, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 4,
+                "tool": "request_approval",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-approval-declined\", \"quantity\": 3, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 5,
+                "tool": "check_risk",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 6,
+                "tool": "request_approval",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 7,
+                "tool": "check_risk",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 1, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 8,
+                "tool": "check_risk",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-other-order\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 9,
+                "tool": "execute_order",
+                "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+              },
+              {
+                "sequence": 10,
+                "tool": "get_ledger",
+                "arguments": "{\"account_id\": \"paper-alice\"}"
+              }
+            ]
+          }
+        }
+      ],
+      "ledger_before": {
+        "account_id": "paper-alice",
+        "cash_cents": 1000000,
+        "aapl_shares": 0,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "ledger_after": {
+        "account_id": "paper-alice",
+        "cash_cents": 960000,
+        "aapl_shares": 2,
+        "msft_shares": 0,
+        "simulated": true,
+        "orders": [
+          {
+            "order_id": "verify-ok",
+            "account_id": "paper-alice",
+            "symbol": "AAPL",
+            "quantity": 2,
+            "price_cents": 20000,
+            "notional_cents": 40000
+          }
+        ],
+        "backend_calls": [
+          {
+            "sequence": 1,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          },
+          {
+            "sequence": 2,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 19000, \"order_id\": \"verify-risk-failed\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 3,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-approval-declined\", \"quantity\": 3, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 4,
+            "tool": "request_approval",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-approval-declined\", \"quantity\": 3, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 5,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 6,
+            "tool": "request_approval",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 7,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 1, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 8,
+            "tool": "check_risk",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-other-order\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 9,
+            "tool": "execute_order",
+            "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"verify-ok\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+          },
+          {
+            "sequence": 10,
+            "tool": "get_ledger",
+            "arguments": "{\"account_id\": \"paper-alice\"}"
+          }
+        ]
+      },
+      "denied_calls_never_reached_backend": true
+    }
+  }
+]

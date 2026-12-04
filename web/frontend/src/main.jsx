@@ -52,6 +52,7 @@ const stepStates = {
   error: "工具错误",
 };
 const icons = {
+  identity: LockKeyhole,
   trade: ArrowUpRight,
   declined: FileCheck2,
   bypass: ShieldX,
@@ -347,13 +348,13 @@ function Timeline({ run }) {
               <Activity size={28} />
             )}
           </div>
-          <h3>{active(run) ? "正在启动隔离环境" : "等待第一笔演示"}</h3>
+          <h3>{active(run) ? "正在启动隔离环境" : run?.scenario === "identity" ? (run.status === "failed" ? "身份验证未通过" : "身份验证已完成") : "等待第一笔演示"}</h3>
           <p>
             {active(run)
               ? "Runtime 冷启动可能需要约一分钟，步骤会自动更新。"
-              : "选择上方场景，观察 Agent 的每一步操作。"}
+              : run?.scenario === "identity" ? "下方身份面板展示 AWS 资源访问的实际结果，本场景不执行交易。" : "选择上方场景，观察 Agent 的每一步操作。"}
           </p>
-          {!active(run) && (
+          {!active(run) && run?.scenario !== "identity" && (
             <div className="empty-route">
               查询 <ChevronRight size={12} /> 风控 <ChevronRight size={12} />{" "}
               审批 <ChevronRight size={12} /> 交易
@@ -431,9 +432,52 @@ function Timeline({ run }) {
           <span>
             {run.uses_model
               ? `${run.tokens.input.toLocaleString()} 输入 / ${run.tokens.output.toLocaleString()} 输出 tokens`
-              : "固定工具请求 · 不调用大模型"}
+              : run.scenario === "identity" ? "AWS 身份验证 · 不调用大模型" : "固定工具请求 · 不调用大模型"}
           </span>
         </div>
+      )}
+    </section>
+  );
+}
+
+function AgentIdentity({ run }) {
+  const identity = run?.identity;
+  return (
+    <section className="card identity-card">
+      <div className="card-heading">
+        <div>
+          <h2><LockKeyhole size={18} /> Agent 身份验证</h2>
+          <p>AWS IAM for agents · Preview</p>
+        </div>
+        <span className={"badge " + (identity?.verified ? "green" : identity || run?.status === "failed" ? "red" : "")}>
+          {identity?.verified ? "已验证" : identity || run?.status === "failed" ? "未通过" : active(run) ? "验证中" : "待验证"}
+        </span>
+      </div>
+      <p className="identity-intro">AWS 验证 Agent 身份，Box 限制交易行为。真实凭据保留在 Box 受信任侧。</p>
+      {run?.scenario === "identity" && run?.error && <p role="alert" className="error-message">{run.error}</p>}
+      {identity ? (
+        <>
+          <dl className="identity-fields">
+            <dt>授权 Agent / Subject</dt><dd>{identity.expected_subject}</dd>
+            <dt>身份签发方 / Issuer</dt><dd>{identity.issuer}</dd>
+          </dl>
+          <div className="identity-checks">
+            {identity.checks.map((check) => (
+              <div key={check.name}>
+                {check.passed ? <CheckCircle2 size={16} /> : <ShieldX size={16} />}
+                <span>{check.label}</span>
+                <b>{check.outcome === "allowed" ? "ALLOW" : "DENY"} · {check.http_status}</b>
+              </div>
+            ))}
+          </div>
+          <details className="json-details">
+            <summary><Code2 size={13} /> 查看 AWS 验证证据 <ChevronDown size={13} /></summary>
+            <pre>{JSON.stringify(identity, null, 2)}</pre>
+          </details>
+          <p className="identity-note">结果来自实际 S3 请求；身份不匹配和缺少身份均返回 AccessDenied。此身份属于 Agent 工作负载，用户登录仍由 Cognito 验证。</p>
+        </>
+      ) : (
+        <p className="identity-note">运行任一新场景后显示身份验证结果。历史执行不会补写身份凭证。</p>
       )}
     </section>
   );
@@ -459,6 +503,7 @@ function Audit({ run, full = false }) {
         >
           {run?.audit_status === "verified"
             ? "已关联"
+            : run?.audit_status === "not_applicable" ? "不适用"
             : active(run)
               ? "等待汇总"
               : "待执行"}
@@ -504,7 +549,8 @@ function Audit({ run, full = false }) {
         </div>
       ) : (
         <div className="audit-empty">
-          {run?.audit_status === "verified"
+          {run?.audit_status === "not_applicable" ? run.audit_message :
+          run?.audit_status === "verified"
             ? "本次执行没有触发策略拒绝。"
             : "执行后显示与本次 Box 实例关联的审计证据。"}
         </div>
@@ -897,7 +943,7 @@ function Dashboard({ user, onLogout }) {
                             })}
                           </td>
                           <td>
-                            {item.uses_model ? "真实大模型" : "固定工具测试"}
+                            {item.uses_model ? "真实大模型" : item.scenario === "identity" ? "AWS 身份验证" : "固定工具测试"}
                           </td>
                           <td>
                             {
@@ -991,11 +1037,12 @@ function Dashboard({ user, onLogout }) {
                   <ArrowRight size={18} />
                   <div className="arch-runtime">
                     <b>AgentCore Runtime</b>
-                    <span>Strands Box → Agent → MCP</span>
-                    <small>策略验证 / 独立模拟账本</small>
+                    <span>IAM 身份 → Strands Box → Agent → MCP</span>
+                    <small>身份验证 / 交易策略 / 独立模拟账本</small>
                   </div>
                 </div>
               </div>
+              <AgentIdentity run={run} />
               <Audit run={run} full />
             </>
           ) : (
@@ -1081,7 +1128,7 @@ function Dashboard({ user, onLogout }) {
                               "scenario-type " + (item.model ? "model" : "")
                             }
                           >
-                            {item.model ? "真实模型" : "工具测试"}
+                            {item.model ? "真实模型" : item.id === "identity" ? "身份测试" : "工具测试"}
                           </span>
                         </div>
                         <h3>{item.name}</h3>
@@ -1098,12 +1145,12 @@ function Dashboard({ user, onLogout }) {
                     <span className="stock-mark">A</span>
                     <div>
                       <b>
-                        {scenario === "boundary"
+                        {scenario === "identity" ? "IAM for agents" : scenario === "boundary"
                           ? "完整边界验证"
                           : "AAPL · Apple Inc."}
                       </b>
                       <small>
-                        {scenario === "trade"
+                        {scenario === "identity" ? "授权身份允许 · 身份不匹配拒绝 · 缺少身份拒绝" : scenario === "trade"
                           ? "买入 2 股 × $200.00 = $400.00"
                           : scenario === "declined"
                             ? "买入 3 股 × $200.00 = $600.00"
@@ -1142,8 +1189,11 @@ function Dashboard({ user, onLogout }) {
               </section>
               <div className="results-grid">
                 <div className="result-main">
-                  <Timeline run={run} />
-                  <Ledger run={run} />
+                  {run?.scenario === "identity" ? <AgentIdentity run={run} /> : <>
+                    <Timeline run={run} />
+                    <AgentIdentity run={run} />
+                    <Ledger run={run} />
+                  </>}
                 </div>
                 <div className="result-side">
                   <Audit run={run} />

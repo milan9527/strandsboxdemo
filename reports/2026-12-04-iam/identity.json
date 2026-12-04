@@ -1,0 +1,46 @@
+{
+  "mechanism": "AWS IAM for agents",
+  "preview": true,
+  "verified": true,
+  "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box",
+  "template_arn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+  "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+  "resource": "s3://finance-box-identity-632930644527-us-east-1/trading-policy.json",
+  "credential_transport": "SDK authenticated loopback endpoint \u2192 Box SigV4 proxy",
+  "checked_at": 1796369781475,
+  "checks": [
+    {
+      "name": "authorized_agent",
+      "label": "\u6388\u6743 Agent \u8bfb\u53d6\u4ea4\u6613\u89c4\u5219",
+      "passed": true,
+      "outcome": "allowed",
+      "http_status": 200,
+      "request_id": "26VN3WYNQSRYASNV",
+      "document": {
+        "simulated": true,
+        "policy": "paper-trading-only",
+        "version": 1,
+        "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+        "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+      }
+    },
+    {
+      "name": "other_identity_resource",
+      "label": "\u8bbf\u95ee\u5176\u4ed6\u8eab\u4efd\u4e13\u5c5e\u8d44\u6e90\u88ab\u62d2\u7edd",
+      "passed": true,
+      "outcome": "denied",
+      "http_status": 403,
+      "code": "AccessDenied",
+      "request_id": "26VWXDXE8617NBF2"
+    },
+    {
+      "name": "role_without_identity",
+      "label": "\u540c\u89d2\u8272\u7f3a\u5c11 Agent \u8eab\u4efd\u88ab\u62d2\u7edd",
+      "passed": true,
+      "outcome": "denied",
+      "http_status": 403,
+      "code": "AccessDenied",
+      "request_id": "26VJRAXQ2T5EHYGD"
+    }
+  ]
+}

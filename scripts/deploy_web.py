@@ -306,6 +306,9 @@ class Deployment:
     def backend(self):
         s = self.state
         runtime = json.loads((ROOT / ".local/deployment.json").read_text())
+        if (not runtime.get("workloadIdentityTemplateArn")
+                or runtime.get("identityVerified") != runtime.get("runtimeVersion")):
+            raise RuntimeError("Verify the IAM Runtime with tests/test_identity_cloud.py, then run scripts/deploy.py activate")
         log_group = "/ecs/" + NAME
         logs = self.client("logs")
         try:

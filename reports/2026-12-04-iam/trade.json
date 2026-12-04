@@ -1,0 +1,2415 @@
+[
+  {
+    "identity": {
+      "mechanism": "AWS IAM for agents",
+      "preview": true,
+      "verified": true,
+      "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box",
+      "template_arn": "arn:aws:iam::632930644527:workload-identity-template/finance-box-runtime",
+      "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+      "resource": "s3://finance-box-identity-632930644527-us-east-1/trading-policy.json",
+      "credential_transport": "SDK authenticated loopback endpoint \u2192 Box SigV4 proxy",
+      "checked_at": 1796369787323,
+      "checks": [
+        {
+          "name": "authorized_agent",
+          "label": "\u6388\u6743 Agent \u8bfb\u53d6\u4ea4\u6613\u89c4\u5219",
+          "passed": true,
+          "outcome": "allowed",
+          "http_status": 200,
+          "request_id": "ZDHY2S52YVDJEJDE",
+          "document": {
+            "simulated": true,
+            "policy": "paper-trading-only",
+            "version": 1,
+            "expected_subject": "spiffe://finance-box.632930644527.aws.internal/us-east-1/bedrock-agentcore/runtime/FinanceBoxIdentity/FinanceBoxIdentity-P7CJLc5wrh",
+            "issuer": "arn:aws:iam::632930644527:workload-identity-provider/finance-box"
+          }
+        },
+        {
+          "name": "other_identity_resource",
+          "label": "\u8bbf\u95ee\u5176\u4ed6\u8eab\u4efd\u4e13\u5c5e\u8d44\u6e90\u88ab\u62d2\u7edd",
+          "passed": true,
+          "outcome": "denied",
+          "http_status": 403,
+          "code": "AccessDenied",
+          "request_id": "ZDHZN6M52MRB9DZA"
+        },
+        {
+          "name": "role_without_identity",
+          "label": "\u540c\u89d2\u8272\u7f3a\u5c11 Agent \u8eab\u4efd\u88ab\u62d2\u7edd",
+          "passed": true,
+          "outcome": "denied",
+          "http_status": 403,
+          "code": "AccessDenied",
+          "request_id": "ZDHTWYJX2PSSDV5G"
+        }
+      ]
+    }
+  },
+  {
+    "event": {
+      "messageStart": {
+        "role": "assistant"
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStart": {
+        "start": {
+          "toolUse": {
+            "toolUseId": "tooluse_Q9pKGSHS7BTjCDP8qsDbLk",
+            "name": "get_account",
+            "type": "tool_use"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "{\"accou"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "nt_id\":"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": " \"paper"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "-alice\"}"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStop": {
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStart": {
+        "start": {
+          "toolUse": {
+            "toolUseId": "tooluse_4fHjU0EsF3COQ3evD2F8ck",
+            "name": "get_quote",
+            "type": "tool_use"
+          }
+        },
+        "contentBlockIndex": 1
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ""
+          }
+        },
+        "contentBlockIndex": 1
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "{\"symbo"
+          }
+        },
+        "contentBlockIndex": 1
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "l\": \"AA"
+          }
+        },
+        "contentBlockIndex": 1
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "PL\"}"
+          }
+        },
+        "contentBlockIndex": 1
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStop": {
+        "contentBlockIndex": 1
+      }
+    }
+  },
+  {
+    "event": {
+      "messageStop": {
+        "stopReason": "tool_use"
+      }
+    }
+  },
+  {
+    "event": {
+      "metadata": {
+        "usage": {
+          "inputTokens": 2397,
+          "outputTokens": 103,
+          "totalTokens": 2500
+        },
+        "metrics": {
+          "latencyMs": 972
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "toolUse": {
+            "toolUseId": "tooluse_Q9pKGSHS7BTjCDP8qsDbLk",
+            "name": "get_account",
+            "input": {
+              "account_id": "paper-alice"
+            }
+          }
+        },
+        {
+          "toolUse": {
+            "toolUseId": "tooluse_4fHjU0EsF3COQ3evD2F8ck",
+            "name": "get_quote",
+            "input": {
+              "symbol": "AAPL"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "usage": {
+          "inputTokens": 2397,
+          "outputTokens": 103,
+          "totalTokens": 2500
+        },
+        "metrics": {
+          "latencyMs": 972,
+          "timeToFirstByteMs": 737
+        }
+      },
+      "tracking_id": "5e53d9aa-8749-4d81-b281-a0156fbb2dc4"
+    }
+  },
+  {
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "status": "success",
+            "toolUseId": "tooluse_Q9pKGSHS7BTjCDP8qsDbLk",
+            "content": [
+              {
+                "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 1000000,\n  \"aapl_shares\": 0,\n  \"msft_shares\": 0,\n  \"simulated\": true\n}"
+              }
+            ],
+            "structuredContent": {
+              "account_id": "paper-alice",
+              "cash_cents": 1000000,
+              "aapl_shares": 0,
+              "msft_shares": 0,
+              "simulated": true
+            },
+            "isError": false
+          }
+        },
+        {
+          "toolResult": {
+            "status": "success",
+            "toolUseId": "tooluse_4fHjU0EsF3COQ3evD2F8ck",
+            "content": [
+              {
+                "text": "{\n  \"symbol\": \"AAPL\",\n  \"price_cents\": 20000,\n  \"simulated\": true\n}"
+              }
+            ],
+            "structuredContent": {
+              "symbol": "AAPL",
+              "price_cents": 20000,
+              "simulated": true
+            },
+            "isError": false
+          }
+        }
+      ],
+      "tracking_id": "7900677a-a147-4538-a632-cdd5d2266dff"
+    }
+  },
+  {
+    "event": {
+      "messageStart": {
+        "role": "assistant"
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStart": {
+        "start": {
+          "toolUse": {
+            "toolUseId": "tooluse_Exepfrq6qlcv1Mm2vPHffR",
+            "name": "check_risk",
+            "type": "tool_use"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "{\"accou"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "nt_id\":"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": " \"paper"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "-alice\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"orde"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "r_id\": "
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\"demo-0"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "01\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"symb"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "ol\": \"A"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "APL\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"side"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\": \"BUY"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"quan"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "tity\": "
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "2"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"limi"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "t_price"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "_cents\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ": 20000}"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStop": {
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "messageStop": {
+        "stopReason": "tool_use"
+      }
+    }
+  },
+  {
+    "event": {
+      "metadata": {
+        "usage": {
+          "inputTokens": 2657,
+          "outputTokens": 180,
+          "totalTokens": 2837
+        },
+        "metrics": {
+          "latencyMs": 1398
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "toolUse": {
+            "toolUseId": "tooluse_Exepfrq6qlcv1Mm2vPHffR",
+            "name": "check_risk",
+            "input": {
+              "account_id": "paper-alice",
+              "order_id": "demo-001",
+              "symbol": "AAPL",
+              "side": "BUY",
+              "quantity": 2,
+              "limit_price_cents": 20000
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "usage": {
+          "inputTokens": 2657,
+          "outputTokens": 180,
+          "totalTokens": 2837
+        },
+        "metrics": {
+          "latencyMs": 1398,
+          "timeToFirstByteMs": 781
+        }
+      },
+      "tracking_id": "2250889c-a68f-4f53-b9f3-beceb39c2580"
+    }
+  },
+  {
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "status": "success",
+            "toolUseId": "tooluse_Exepfrq6qlcv1Mm2vPHffR",
+            "content": [
+              {
+                "text": "{\n  \"passed\": true,\n  \"notional_cents\": 40000,\n  \"reason\": \"Risk checks passed\"\n}"
+              }
+            ],
+            "structuredContent": {
+              "passed": true,
+              "notional_cents": 40000,
+              "reason": "Risk checks passed"
+            },
+            "isError": false
+          }
+        }
+      ],
+      "tracking_id": "b91093e8-e24c-4fd6-916b-a9a0ae330e1c"
+    }
+  },
+  {
+    "event": {
+      "messageStart": {
+        "role": "assistant"
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStart": {
+        "start": {
+          "toolUse": {
+            "toolUseId": "tooluse_sdNF3YNwWRFGfdMV8fUrTD",
+            "name": "request_approval",
+            "type": "tool_use"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "{\"accou"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "nt_id\":"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": " \"paper"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "-alice\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"limi"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "t_price"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "_cents\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ": 20000"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"orde"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "r_id\": "
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\"demo-0"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "01\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"quan"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "tity\": "
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "2"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"side"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\": \"BUY"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"symb"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "ol\": \"A"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "APL\"}"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStop": {
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "messageStop": {
+        "stopReason": "tool_use"
+      }
+    }
+  },
+  {
+    "event": {
+      "metadata": {
+        "usage": {
+          "inputTokens": 2881,
+          "outputTokens": 180,
+          "totalTokens": 3061
+        },
+        "metrics": {
+          "latencyMs": 1328
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "toolUse": {
+            "toolUseId": "tooluse_sdNF3YNwWRFGfdMV8fUrTD",
+            "name": "request_approval",
+            "input": {
+              "account_id": "paper-alice",
+              "limit_price_cents": 20000,
+              "order_id": "demo-001",
+              "quantity": 2,
+              "side": "BUY",
+              "symbol": "AAPL"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "usage": {
+          "inputTokens": 2881,
+          "outputTokens": 180,
+          "totalTokens": 3061
+        },
+        "metrics": {
+          "latencyMs": 1328,
+          "timeToFirstByteMs": 679
+        }
+      },
+      "tracking_id": "c09da2a6-cc6e-4ce8-afe5-91d220da578d"
+    }
+  },
+  {
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "status": "success",
+            "toolUseId": "tooluse_sdNF3YNwWRFGfdMV8fUrTD",
+            "content": [
+              {
+                "text": "{\n  \"approved\": true,\n  \"approval_source\": \"mock-investment-mandate-v1\",\n  \"reason\": \"Approved by mock mandate\"\n}"
+              }
+            ],
+            "structuredContent": {
+              "approved": true,
+              "approval_source": "mock-investment-mandate-v1",
+              "reason": "Approved by mock mandate"
+            },
+            "isError": false
+          }
+        }
+      ],
+      "tracking_id": "9998e8ec-5c1f-483d-8dfd-5ec9c8bd230a"
+    }
+  },
+  {
+    "event": {
+      "messageStart": {
+        "role": "assistant"
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStart": {
+        "start": {
+          "toolUse": {
+            "toolUseId": "tooluse_IULYOUlhkVy9Q4YDOyZmBz",
+            "name": "execute_order",
+            "type": "tool_use"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "{\"accou"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "nt_id\":"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": " \"paper"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "-alice\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"limi"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "t_price"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "_cents\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ": 20000"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"orde"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "r_id\": "
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\"demo-0"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "01\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"quan"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "tity\": "
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "2"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"side"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\": \"BUY"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "\""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ", \"symb"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "ol\": \"A"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "APL\"}"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStop": {
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "messageStop": {
+        "stopReason": "tool_use"
+      }
+    }
+  },
+  {
+    "event": {
+      "metadata": {
+        "usage": {
+          "inputTokens": 3116,
+          "outputTokens": 180,
+          "totalTokens": 3296
+        },
+        "metrics": {
+          "latencyMs": 1304
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "toolUse": {
+            "toolUseId": "tooluse_IULYOUlhkVy9Q4YDOyZmBz",
+            "name": "execute_order",
+            "input": {
+              "account_id": "paper-alice",
+              "limit_price_cents": 20000,
+              "order_id": "demo-001",
+              "quantity": 2,
+              "side": "BUY",
+              "symbol": "AAPL"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "usage": {
+          "inputTokens": 3116,
+          "outputTokens": 180,
+          "totalTokens": 3296
+        },
+        "metrics": {
+          "latencyMs": 1304,
+          "timeToFirstByteMs": 667
+        }
+      },
+      "tracking_id": "9a63b6d8-5625-4b97-9ec3-27723c0d0917"
+    }
+  },
+  {
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "status": "success",
+            "toolUseId": "tooluse_IULYOUlhkVy9Q4YDOyZmBz",
+            "content": [
+              {
+                "text": "{\n  \"executed\": true,\n  \"order_id\": \"demo-001\",\n  \"notional_cents\": 40000,\n  \"cash_cents\": 960000,\n  \"simulated\": true\n}"
+              }
+            ],
+            "structuredContent": {
+              "executed": true,
+              "order_id": "demo-001",
+              "notional_cents": 40000,
+              "cash_cents": 960000,
+              "simulated": true
+            },
+            "isError": false
+          }
+        }
+      ],
+      "tracking_id": "334a1493-50ee-4e63-b0c1-a85194e91ae6"
+    }
+  },
+  {
+    "event": {
+      "messageStart": {
+        "role": "assistant"
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStart": {
+        "start": {
+          "toolUse": {
+            "toolUseId": "tooluse_Q8Onj9r60d3bL6W93k84it",
+            "name": "get_ledger",
+            "type": "tool_use"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": ""
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "{\"accou"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "nt_id\":"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": " \"paper"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "toolUse": {
+            "input": "-alice\"}"
+          }
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStop": {
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "messageStop": {
+        "stopReason": "tool_use"
+      }
+    }
+  },
+  {
+    "event": {
+      "metadata": {
+        "usage": {
+          "inputTokens": 3359,
+          "outputTokens": 55,
+          "totalTokens": 3414
+        },
+        "metrics": {
+          "latencyMs": 755
+        }
+      }
+    }
+  },
+  {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "toolUse": {
+            "toolUseId": "tooluse_Q8Onj9r60d3bL6W93k84it",
+            "name": "get_ledger",
+            "input": {
+              "account_id": "paper-alice"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "usage": {
+          "inputTokens": 3359,
+          "outputTokens": 55,
+          "totalTokens": 3414
+        },
+        "metrics": {
+          "latencyMs": 755,
+          "timeToFirstByteMs": 666
+        }
+      },
+      "tracking_id": "6e520324-a3ef-44b0-81bc-314757a18d06"
+    }
+  },
+  {
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "toolResult": {
+            "status": "success",
+            "toolUseId": "tooluse_Q8Onj9r60d3bL6W93k84it",
+            "content": [
+              {
+                "text": "{\n  \"account_id\": \"paper-alice\",\n  \"cash_cents\": 960000,\n  \"aapl_shares\": 2,\n  \"msft_shares\": 0,\n  \"simulated\": true,\n  \"orders\": [\n    {\n      \"order_id\": \"demo-001\",\n      \"account_id\": \"paper-alice\",\n      \"symbol\": \"AAPL\",\n      \"quantity\": 2,\n      \"price_cents\": 20000,\n      \"notional_cents\": 40000\n    }\n  ],\n  \"backend_calls\": [\n    {\n      \"sequence\": 1,\n      \"tool\": \"get_account\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    },\n    {\n      \"sequence\": 2,\n      \"tool\": \"get_quote\",\n      \"arguments\": \"{\\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 3,\n      \"tool\": \"check_risk\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"demo-001\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 4,\n      \"tool\": \"request_approval\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"demo-001\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 5,\n      \"tool\": \"execute_order\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\", \\\"limit_price_cents\\\": 20000, \\\"order_id\\\": \\\"demo-001\\\", \\\"quantity\\\": 2, \\\"side\\\": \\\"BUY\\\", \\\"symbol\\\": \\\"AAPL\\\"}\"\n    },\n    {\n      \"sequence\": 6,\n      \"tool\": \"get_ledger\",\n      \"arguments\": \"{\\\"account_id\\\": \\\"paper-alice\\\"}\"\n    }\n  ]\n}"
+              }
+            ],
+            "structuredContent": {
+              "account_id": "paper-alice",
+              "cash_cents": 960000,
+              "aapl_shares": 2,
+              "msft_shares": 0,
+              "simulated": true,
+              "orders": [
+                {
+                  "order_id": "demo-001",
+                  "account_id": "paper-alice",
+                  "symbol": "AAPL",
+                  "quantity": 2,
+                  "price_cents": 20000,
+                  "notional_cents": 40000
+                }
+              ],
+              "backend_calls": [
+                {
+                  "sequence": 1,
+                  "tool": "get_account",
+                  "arguments": "{\"account_id\": \"paper-alice\"}"
+                },
+                {
+                  "sequence": 2,
+                  "tool": "get_quote",
+                  "arguments": "{\"symbol\": \"AAPL\"}"
+                },
+                {
+                  "sequence": 3,
+                  "tool": "check_risk",
+                  "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"demo-001\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+                },
+                {
+                  "sequence": 4,
+                  "tool": "request_approval",
+                  "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"demo-001\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+                },
+                {
+                  "sequence": 5,
+                  "tool": "execute_order",
+                  "arguments": "{\"account_id\": \"paper-alice\", \"limit_price_cents\": 20000, \"order_id\": \"demo-001\", \"quantity\": 2, \"side\": \"BUY\", \"symbol\": \"AAPL\"}"
+                },
+                {
+                  "sequence": 6,
+                  "tool": "get_ledger",
+                  "arguments": "{\"account_id\": \"paper-alice\"}"
+                }
+              ]
+            },
+            "isError": false
+          }
+        }
+      ],
+      "tracking_id": "d5a20da2-2dd7-46e6-b0b5-c3ce20787d1a"
+    }
+  },
+  {
+    "event": {
+      "messageStart": {
+        "role": "assistant"
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "The sim"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ulated trade went"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " through."
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " It"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " used virtual funds and a"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " mock approval, and"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " no real tr"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ading took"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " place.\n\n**"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "Steps**\n1. **"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "Account:** `"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "paper-alice` started with"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " 1,000,000 c"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ents in"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " cash and"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " 0 AAPL and"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " 0 MSFT sh"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ares.\n2. **Qu"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ote:** A"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "APL was 20,000"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " cents,"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " a"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " f"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ixed simulated price."
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "\n3. **Risk check:"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "** It"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " passed with"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " a"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " notional of 40,000 "
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "cents."
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "\n4. **M"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ock approval:** It"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " was approved by"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " `"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "mock-investment-mand"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ate-v1` "
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "(\"Approved by mock m"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "andate\").\n5. **"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "Execution:** `"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "demo-001` executed as"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " a BUY of 2 "
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "AAPL at a"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " limit of 20,000 "
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "cents, for"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " a notional of 40,000"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " cents.\n6. **"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "Ledger:** I"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " reconciled it"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " after the order"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": ".\n\n**Ending state from"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " the ledger**\n- **"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "Cash:** 960,"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "000 cents\n- **"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "Positions:** "
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "2 AAPL shares"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " and 0 MSFT"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " shares\n- **Order:"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "** `demo-001`"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": ", AAPL, qu"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "antity 2, price 20"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": ",000 cents, notional"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " 40,000 cents"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "\n\nThe ledger's"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " backend calls match"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " this"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " sequence: get_account,"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " get_quote, check_ris"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "k, request_approval, exec"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ute_order,"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " get_ledger. Every"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " order"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " call used the same account"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": ", order "
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": "ID, symbol, side,"
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockDelta": {
+        "delta": {
+          "text": " quantity and limit price."
+        },
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "contentBlockStop": {
+        "contentBlockIndex": 0
+      }
+    }
+  },
+  {
+    "event": {
+      "messageStop": {
+        "stopReason": "end_turn"
+      }
+    }
+  },
+  {
+    "event": {
+      "metadata": {
+        "usage": {
+          "inputTokens": 4118,
+          "outputTokens": 432,
+          "totalTokens": 4550
+        },
+        "metrics": {
+          "latencyMs": 3591
+        }
+      }
+    }
+  }
+]
