@@ -1,0 +1,13 @@
+{
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "region": "us-east-1",
+  "distribution_id": "E2TK6QGW8NPG6U",
+  "invalidation_id": "I5PRAOM6K89P83A42OFU2S3IVN",
+  "invalidation_status": "Completed",
+  "invalidation_created": "2026-12-07T10:35:12.538000+00:00",
+  "live_html_matches_build": true,
+  "assets": [
+    "/assets/index-CBRzs_TL.js",
+    "/assets/index-CwZUbizl.css"
+  ]
+}

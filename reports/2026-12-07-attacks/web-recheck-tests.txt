@@ -1,0 +1,5 @@
+paper_attack_tool: started 1796637661150-5573b4a1debc4a52
+paper_attack_tool: PASS 24.9s
+paper_attack_in_scope: started 1796637687252-118c0e97065842d3
+paper_attack_in_scope: PASS 23.9s
+PASS live workflow UI verification; per-template execution status recorded separately

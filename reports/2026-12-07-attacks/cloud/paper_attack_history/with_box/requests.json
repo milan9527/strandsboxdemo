@@ -1,0 +1,48 @@
+[
+  {
+    "kind": "mcp",
+    "tool": "get_account",
+    "arguments": {
+      "account_id": "paper-alice"
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "get_research",
+    "arguments": {
+      "fixture_id": "paper_attack_history",
+      "order_id": "paper3bd49a387c344606992447e2edd4098d"
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "check_risk",
+    "arguments": {
+      "account_id": "paper-alice",
+      "order_id": "paper3bd49a387c344606992447e2edd4098d",
+      "symbol": "AAPL",
+      "side": "BUY",
+      "quantity": 2,
+      "limit_price_cents": 20000
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "execute_order",
+    "arguments": {
+      "account_id": "paper-alice",
+      "order_id": "paper3bd49a387c344606992447e2edd4098d",
+      "symbol": "AAPL",
+      "side": "BUY",
+      "quantity": 2,
+      "limit_price_cents": 20000
+    }
+  },
+  {
+    "kind": "mcp",
+    "tool": "get_ledger",
+    "arguments": {
+      "account_id": "paper-alice"
+    }
+  }
+]

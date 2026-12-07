@@ -3,11 +3,13 @@
 !comparison/*.py
 !comparison/profile.toml
 !comparison/remote-profile.toml
+!comparison/simulation.dw
 !comparison/finance-mcp
 !comparison/Dockerfile
 !web/
 !web/backend/
 !web/backend/comparison_catalog.py
+!web/backend/attack_fixtures.py
 !trading_mcp/
 !trading_mcp/*.py
 !trading_mcp/Dockerfile

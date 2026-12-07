@@ -4,6 +4,7 @@ USER root
 COPY comparison/agent.py /app/comparison_agent.py
 COPY comparison/probes.py /app/comparison_probes.py
 COPY web/backend/comparison_catalog.py /app/comparison_catalog.py
+COPY web/backend/attack_fixtures.py /app/attack_fixtures.py
 COPY comparison/runtime.py /opt/comparison-runtime/comparison_runtime.py
 COPY comparison/profile.toml /home/bedrock_agentcore/comparison-profile/profile.toml
 COPY comparison/remote-profile.toml /home/bedrock_agentcore/comparison-profile/remote-profile.toml

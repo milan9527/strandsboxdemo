@@ -1,0 +1,3 @@
+paper_attack_history without_box PASS
+paper_attack_history with_box PASS
+PASS all 2 independent MCP/agent container scenarios

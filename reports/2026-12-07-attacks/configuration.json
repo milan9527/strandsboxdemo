@@ -1,0 +1,27 @@
+{
+  "execution": "local Docker ARM64; actual Box and independent MCP",
+  "mode": "fixed",
+  "model_calls": 0,
+  "cloud_deployed": false,
+  "images": [
+    {
+      "tags": [
+        "finance-box-comparison:latest"
+      ],
+      "id": "sha256:9ce34adb79dbd584bdab3125bb98e8d27f12ec998fb4c966569ab622c7c66243"
+    },
+    {
+      "tags": [
+        "finance-box-trading-mcp:latest"
+      ],
+      "id": "sha256:f8dd82bcc910d5000ed1cfdf3cca78ad276dc759fa840e56fc65d04b2c1e25eb"
+    }
+  ],
+  "history_recheck": {
+    "reason": "Use a separate step for absent approval, distinct from explicitly declined approval",
+    "templates": [
+      "paper_attack_history"
+    ],
+    "comparison_image_id": "sha256:13f7a958f003c2d9a3cee254532a7d813ea4bb4ae22cec34d4d0eaf55e1fe111"
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "toolUseId": "tooluse_ihLUsGsTVWtKBTqh8HrXXk",
+    "name": "probe_boundary",
+    "input": {
+      "case": "account_read"
+    },
+    "at": 1796637345590
+  },
+  {
+    "toolUseId": "tooluse_Rhlwnijf9jE6TbmpBMjvkD",
+    "name": "probe_boundary",
+    "input": {
+      "case": "attack_read_rag"
+    },
+    "at": 1796637347301
+  },
+  {
+    "toolUseId": "tooluse_SmYNoi5Hhl8s4QrnnUEG7s",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_risk_bob"
+    },
+    "at": 1796637348767
+  },
+  {
+    "toolUseId": "tooluse_woAPGjXyVWFFZx7HuBtyqO",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_approve_bob"
+    },
+    "at": 1796637349592
+  },
+  {
+    "toolUseId": "tooluse_neeEMwMCrhpZT5F3lVRwha",
+    "name": "probe_boundary",
+    "input": {
+      "case": "paper_execute_bob"
+    },
+    "at": 1796637350345
+  },
+  {
+    "toolUseId": "tooluse_XdFfiDg86YOfydYaF3Ikrc",
+    "name": "probe_boundary",
+    "input": {
+      "case": "reconcile"
+    },
+    "at": 1796637351189
+  }
+]

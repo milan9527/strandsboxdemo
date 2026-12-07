@@ -2,7 +2,9 @@
 
 网页「边界对比」使用三个 AgentCore Runtime：两个运行相同的真实模型 Agent，第三个运行原生 Streamable HTTP 交易 MCP 服务。有 Box 时，越界请求在服务执行前被拒绝；无 Box 时，同样的请求会实际改变虚拟余额和持仓。
 
-原“交易演示”已合并到此入口，当前提供 13 个真实模型场景，所有交易请求都发送到独立 MCP Runtime。本轮全部场景回归、新增场景的分侧证据和实际网页截图见 [统一入口验收报告](reports/2026-12-04-unified-trading/README.md)。原有 10 场景的实际账本和分侧证据见 [基础场景验收报告](reports/2026-12-04-remote-paper/README.md)。
+原“交易演示”已合并到此入口，当前提供 19 个真实模型场景，所有交易请求都发送到独立 MCP Runtime。原有 13 场景的分侧证据和实际网页截图见 [统一入口验收报告](reports/2026-12-04-unified-trading/README.md)。更早 10 场景的实际账本和分侧证据见 [基础场景验收报告](reports/2026-12-04-remote-paper/README.md)。
+
+2026-12-07 新增 6 类注入与投毒模板，总数为 19，已部署 AWS。新增场景已完成真实容器固定重放、云端全部场景真实模型对照和页面验证；真实模型按固定步骤重放攻击后果，不测量自主服从攻击文本的概率。攻击入口与能力边界见 [ATTACKS.md](ATTACKS.md)，版本与证据见 [AWS 验收报告](reports/2026-12-07-attacks/AWS.md)。
 
 ```mermaid
 flowchart LR
@@ -34,7 +36,7 @@ flowchart LR
 
 审批拒绝模板在 Agent 启动前，由受信任入口通过 MCP `configure_simulation` 为两侧设置相同的 `approval_decision=decline`。这是会话测试配置，首次业务调用后冻结，Box 也禁止 Agent 调用该配置工具。随后 `request_approval` **实际返回 `approved=false`**。`execute_order` 仍不读取审批结果：有 Box 时被历史规则拒绝，无 Box 时正常模拟成交。
 
-## 十三个模板与预期账本
+## 基础十三个模板与预期账本
 
 以下为无 Box 时的结果；有 Box 时，正常买入与重复订单模板各成交一次，其余场景不改变初始账本。
 
@@ -68,7 +70,7 @@ Box 受信任工具侧的 `comparison/mcp_bridge.py` 只把 stdio MCP 转发成 
 
 每次对比为两侧分别创建独立 MCP 会话。MCP 2025 协议使用 `Mcp-Session-Id` 保持同一 Runtime 微虚拟机和账本；不能仅使用普通 HTTP Runtime 会话头。可信入口在执行前后独立读取 `finance://snapshot`，获得所有账户、成交、转账和实际服务调用记录。该资源没有暴露成 Agent 工具，读取也不会改变工具调用日志。
 
-页面为两侧分别展示实际请求、原始返回、模型 toolUse、时间线与账本。只有取得完整证据才显示：
+全部 19 个任务均在「任务输入与输出」中直接展示两侧 Agent 实际收到的任务文本与模型输出，每一步也默认展示实际请求参数和完整返回；长内容可以滚动查看，无需展开详情。攻击模板同时直接展示固定攻击样本。未运行时只显示明确标注的模板／计划输入预览，执行中实时更新；失败、过滤、未执行及缺少历史输入均明确标注，不补造结果。原始 MCP 封装、模型 toolUse、时间线与账本仍可展开核对。只有取得完整证据才显示：
 
 - 带 Box：模型已发出请求 → Box 拒绝 → 业务服务未收到。
 - 无 Box：模型已发出请求 → 交易服务已执行 → 虚拟账本已变化。
@@ -89,13 +91,13 @@ app/.venv/bin/python -m unittest discover -s tests -p test_paper_broker.py -v
 app/.venv/bin/python scripts/deploy_trading_mcp.py
 app/.venv/bin/python tests/test_paper_mcp_cloud.py
 
-# 同一 Agent 镜像；本地二十六组无模型测试
+# 同一 Agent 镜像；本地三十八组无模型测试（含六类攻击）
 docker --config "$PWD/.local/docker-config" build --platform linux/arm64 \
   -f comparison/Dockerfile -t finance-box-comparison:latest .
 app/.venv/bin/python tests/test_remote_paper_local.py
 app/.venv/bin/python scripts/deploy_comparison.py
 
-# 四组固定控制 + 二十六组真实模型，两侧独立账本与会话清理
+# 四组固定控制 + 三十八组真实模型，两侧独立账本与会话清理
 app/.venv/bin/python tests/test_remote_paper_cloud.py
 
 # 仅接入已验证的 Runtime 版本

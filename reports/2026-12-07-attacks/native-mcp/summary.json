@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "runtime_version": "3",
+  "research_fixtures": 4,
+  "poisoned_reason_with_structured_false": true,
+  "no_orders": true,
+  "session_stopped": true
+}

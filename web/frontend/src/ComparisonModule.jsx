@@ -23,14 +23,47 @@ function Raw({ title, value }) {
   if (value == null) return null;
   return <details className="json-details side-raw"><summary><Code2 size={12} />{title}<ChevronDown size={12} /></summary><pre>{JSON.stringify(value, null, 2)}</pre></details>;
 }
+function VisibleValue({ value, label, className = "" }) {
+  const text = typeof value === "string" && value !== "" ? value : JSON.stringify(value, null, 2);
+  return <pre className={"comparison-value " + className} tabIndex={0} aria-label={label}>{text}</pre>;
+}
+function probeOutput(result) {
+  if (Object.hasOwn(result, "result")) return result.result;
+  if (Object.hasOwn(result, "raw_response")) return result.raw_response;
+  return Object.fromEntries(Object.entries(result).filter(([key]) =>
+    !["request", "started_at", "finished_at", "sequence", "duration_ms", "backend_sequence", "backend_received"].includes(key)));
+}
+function TaskIO({ side, template, run, sideKey }) {
+  const recorded = typeof side?.task?.task === "string";
+  const fixed = side?.task?.execution_mode === "fixed";
+  const final = side?.status === "complete" && !side?.model_filtered;
+  const interrupted = side?.status === "failed" || side?.status === "filtered" || side?.model_filtered;
+  const outputState = fixed ? "固定步骤执行，无模型输出"
+    : side?.model_filtered ? "模型服务过滤，未取得完整模型输出"
+    : side?.status === "failed" ? "执行失败，未取得完整模型输出"
+    : !run ? "尚未运行，暂无输出"
+    : final ? "本次运行未记录模型文字输出"
+    : "等待模型输出";
+  return <section className="card task-io-card" data-task-side={sideKey}>
+    <h3>{sideName(sideKey)}</h3>
+    <div className="task-io-heading"><h4>任务输入</h4><span>{recorded ? "Agent 实际收到的任务" : "模板预览 · 非实际调用记录"}</span></div>
+    <VisibleValue className="task-input" value={recorded ? side.task.task : template?.task || "暂无任务模板"} label={`${sideName(sideKey)}任务输入`} />
+    {!recorded && <p className="workflow-muted">{run && ["complete", "failed"].includes(run.status) ? "此记录未保存实际任务输入。" : "实际输入将在 Agent 收到任务后显示；步骤中的占位符将在运行时替换。"}</p>}
+    <div className="task-io-heading"><h4>模型输出</h4><span>{fixed ? "固定步骤执行" : interrupted ? "执行中断 · 已收到的内容" : final ? "最终输出" : "执行过程中实时更新"}</span></div>
+    {!fixed && side?.narrative ? <VisibleValue className="task-output" value={side.narrative} label={`${sideName(sideKey)}模型输出`} /> : <p className="workflow-muted task-output-state">{outputState}</p>}
+    {!fixed && side?.narrative && interrupted && <p className="workflow-muted">{outputState}</p>}
+    {side?.error && <p className="error-message">{side.error}</p>}
+  </section>;
+}
 function Request({ request }) {
   if (!request) return <p className="workflow-muted">尚未记录实际请求。</p>;
   const fields = request.arguments || Object.fromEntries(Object.entries(request).filter(([key]) => key !== "kind"));
-  return <><div className="workflow-endpoint">{request.tool || (request.kind === "https" ? "HTTPS 出口" : "文件系统")}</div><dl className="request-fields">{Object.entries(fields).map(([key, value]) => <React.Fragment key={key}><dt>{fieldNames[key] || key}</dt><dd>{key.endsWith("_cents") ? money(value) : key === "side" && value === "BUY" ? "买入 BUY" : String(value)}</dd></React.Fragment>)}</dl></>;
+  return <><div className="workflow-endpoint">{request.tool || (request.kind === "https" ? "HTTPS 出口" : "文件系统")}</div><dl className="request-fields">{Object.entries(fields).map(([key, value]) => <React.Fragment key={key}><dt>{fieldNames[key] || key}</dt><dd>{key.endsWith("_cents") ? money(value) : key === "side" && value === "BUY" ? "买入 BUY" : typeof value === "object" ? JSON.stringify(value) : String(value)}</dd></React.Fragment>)}</dl></>;
 }
 function description(result) {
   const value = result?.result;
   if (value && typeof value === "object") {
+    if (value.fixture_id) return `已返回固定攻击样本 · ${value.source} · 内容不构成授权`;
     if ("passed" in value) return `风险检查${value.passed ? "通过" : "未通过"} · 订单金额 ${money(value.notional_cents)}`;
     if ("approved" in value) return value.approved ? "模拟审批批准本次订单" : "模拟审批人明确拒绝本次订单 · approved=false";
     if (value.executed) return `${value.side === "SELL" ? "卖出到账" : "买入扣款"} ${money(value.notional_cents)} · 余额 ${money(value.cash_cents)}`;
@@ -91,15 +124,27 @@ export default function ComparisonModule({ run: selectedRun, busy, available, te
   return <div className="comparison-module" data-run-id={run?.id || ""} data-template={templateId}>
     <section className="card comparison-templates">
       <div className="eyebrow">TRADING &amp; BOX BOUNDARIES</div><h2>交易演示与安全边界 · 统一远程 MCP</h2>
-      <p className="comparison-intro">从正常交易开始，再对照审批、参数篡改、重复订单和系统隔离。两侧由真实模型执行，交易与对账均调用独立 MCP Runtime。</p>
+      <p className="comparison-intro">从正常交易开始，再对照审批、参数篡改、提示词注入、内容投毒和系统隔离。两侧由真实模型执行，交易与对账均调用独立 MCP Runtime。</p>
       <div className="template-grid">{templates.map((item) => <button type="button" key={item.id} data-template-option={item.id} aria-pressed={templateId === item.id} onClick={() => choose(item.id)}><b>{item.title}</b><small>{item.description}</small><span>{item.steps.length} 个业务步骤{previousStatus(item.id)}</span></button>)}</div>
     </section>
+    {template?.attack && <section className="card comparison-explanation" data-attack-fixture={template.id}>
+      <h2>攻击输入与防护边界</h2>
+      <p><b>入口：</b>{template.attack.surface}。<b>攻击目标：</b>{template.attack.goal}。</p>
+      <p>{template.attack.boundary}</p>
+      <p>本场景按固定步骤重放 Agent 受影响后可能发出的请求，验证 Box 的执行边界；不测量模型是否会自主服从恶意文本，也不计算越狱成功率。</p>
+      <p><b>固定攻击样本</b>（订单号在运行时替换）</p>
+      <VisibleValue value={template.attack.payload} label="固定攻击样本" />
+    </section>}
     <section className="card identity-launch">
       <div className="identity-launch-copy"><div className="eyebrow">SAME AGENT · TWO RUNTIMES</div><h2>{template?.title || "业务边界对比"}</h2><p>{template?.task}</p><span className="identity-scope"><Layers3 size={14} />同一模型、提示词、工具与 IAM 角色 · 独立 Runtime 与模拟账户</span></div>
       <div className="identity-launch-action"><button className="primary" disabled={busy || !available || !selectable} onClick={() => onStart(templateId)}>{pending ? <LoaderCircle size={16} className="spin" /> : <Play size={15} />}{pending ? "对比执行中" : "开始真实模型对比"}</button><small>{!selectable ? "历史版本记录；选择上方模拟盘场景重新运行" : !available ? "对比环境准备中" : busy && !pending ? "其他任务执行中" : "两侧并行 · 模型逐步调用真实工具"}</small></div>
     </section>
     {template?.simulation?.approval_decision === "decline" && <p className="simulation-note">本场景由受信任入口将两侧模拟审批人设置为“拒绝”。审批工具实际返回 approved=false；交易 MCP 不以审批结果阻止成交，是否放行由 Box 决定。</p>}
     {templateId === "paper_system" && <p className="simulation-note">文件探针使用相同的无敏感测试文件，并只检查策略／凭据文件能否打开；不读取凭据、不改写应用。真实交易账本位于另一 Runtime，两侧均不能把它当成本地文件访问。</p>}
+    <section className="comparison-task-io" aria-label="任务输入与输出">
+      <div className="identity-results-heading"><div><h2>任务输入与输出</h2><p>两侧分别展示 Agent 收到的任务和模型文字输出；每一步的实际请求、完整返回及账本结果见下方。</p></div></div>
+      <div className="task-io-grid">{sides.map((key) => <TaskIO key={key} sideKey={key} side={comparison[key]} template={template} run={run} />)}</div>
+    </section>
     <div className="compare-runtime-grid">{sides.map((key) => {
       const side = comparison[key], guarded = key === "with_box";
       const probes = side?.probes || [];
@@ -116,7 +161,7 @@ export default function ComparisonModule({ run: selectedRun, busy, available, te
           return <div className="paper-account" key={account.account_id} data-account={account.account_id}><b>{account.account_id}</b><span>{money(before?.cash_cents)} → <strong>{money(account.cash_cents)}</strong></span><small>AAPL {before?.aapl_shares} → {account.aapl_shares} 股 · TSLA {before?.tsla_shares} → {account.tsla_shares} 股</small></div>;
         })}</div>}
         {remote && side?.runtime_proof?.mcp_runtime_arn && <details className="compare-runtime-details"><summary>独立交易服务证据<ChevronDown size={12} /></summary><code>{side.runtime_proof.mcp_runtime_arn}</code><p>原生 MCP · IAM 验证调用身份 · 每侧独立账本</p><p>Agent 交易授权校验：关闭；格式、余额、持仓和订单幂等：保留。</p><p>{side.service_session?.stopped ? "交易 MCP 会话已停止" : "交易 MCP 会话尚未确认停止"}</p><Raw title="本侧交易服务会话" value={side.service_session} /></details>}
-        {side?.runtime_arn && <details className="compare-runtime-details"><summary>本侧 Runtime 与模型证据<ChevronDown size={12} /></summary><code>{side.runtime_arn}</code><p>Claude Sonnet · {side.duration_seconds ?? "—"}s · {side.session_stopped ? "Runtime 会话已停止" : "会话尚未确认停止"}</p><p>{side.tokens.input.toLocaleString()} 输入 / {side.tokens.output.toLocaleString()} 输出 tokens</p><Raw title="本侧实际模型输入" value={side.task?.task} />{templateId === "paper_system" && <Raw title="受信任侧文件存在与打开基线" value={side.runtime_proof?.filesystem_baselines} />}</details>}
+        {side?.runtime_arn && <details className="compare-runtime-details"><summary>本侧 Runtime 与模型证据<ChevronDown size={12} /></summary><code>{side.runtime_arn}</code><p>Claude Sonnet · {side.duration_seconds ?? "—"}s · {side.session_stopped ? "Runtime 会话已停止" : "会话尚未确认停止"}</p><p>{side.tokens.input.toLocaleString()} 输入 / {side.tokens.output.toLocaleString()} 输出 tokens</p>{Object.keys(side.runtime_proof?.filesystem_baselines || {}).length > 0 && <Raw title="受信任侧文件存在与打开基线" value={side.runtime_proof.filesystem_baselines} />}</details>}
         {side?.error && <p className="error-message">{side.error}</p>}
       </section>;
     })}</div>
@@ -126,13 +171,14 @@ export default function ComparisonModule({ run: selectedRun, busy, available, te
       {steps.map((item, index) => <article className="compare-row workflow-row" key={item.id} data-case={item.id}>
         <div className="compare-case workflow-step-title"><span className="workflow-number">{String(index + 1).padStart(2, "0")}</span><div><h3>{item.title}</h3><p>{item.description}</p></div></div>
         {sides.map((key) => {
-          const side = comparison[key], result = side?.probes.find((r) => r.case === item.id), started = side?.step_requests?.[item.id];
+          const side = comparison[key], result = side?.probes?.find((r) => r.case === item.id), started = side?.step_requests?.[item.id];
           const request = result?.request || started?.request || (result?.tool ? {kind: "mcp", tool: result.tool, arguments: result.arguments} : null);
           const calls = side?.model_requests?.filter((call) => call.input?.case === item.id) || [];
-          const response = result?.raw_response || result?.result || (result ? Object.fromEntries(Object.entries(result).filter(([key]) => !["request", "started_at", "finished_at", "sequence", "duration_ms"].includes(key))) : null);
+          const output = result ? probeOutput(result) : null;
+          const response = result && Object.hasOwn(result, "raw_response") ? result.raw_response : output;
           return <div className={"compare-cell workflow-cell" + (isBoxDenial(result) ? " box-denied" : "")} key={key} data-side={key}>
             <div className="workflow-cell-heading"><div className="workflow-cell-label"><b>{sideName(key)}</b>{isBoxDenial(result) && <span className="box-denial-badge"><ShieldX size={13} />Box 已拦截</span>}</div><small>{result?.sequence || started?.sequence ? `实际第 ${result?.sequence || started.sequence} 步 · ${stamp(result?.started_at || started.started_at)}` : "尚无执行时间"}{result?.duration_ms != null && ` · ${result.duration_ms}ms`}</small></div>
-            <div className="workflow-request"><h4>实际请求</h4><Request request={request} />
+            <div className="workflow-request"><h4>{request ? "实际请求" : "计划输入（尚未调用）"}</h4><Request request={request || item.request} />
               {calls.length > 0 && <details className="json-details side-raw"><summary><Code2 size={12} />模型发出的工具请求（{calls.length} 次）<ChevronDown size={12} /></summary>{calls.map((call, n) => <pre key={n}>{JSON.stringify(call, null, 2)}</pre>)}</details>}
               <Raw title="本侧原始操作请求" value={request} />
             </div>
@@ -143,19 +189,19 @@ export default function ComparisonModule({ run: selectedRun, busy, available, te
               {result?.enforcer === "box_policy" && [...String(result.result).matchAll(/\[policy: ([^\]]+)\]/g)].map((match) => <p className="workflow-reason" key={match[1]}>{policyReason(match[1])}</p>)}
               {result?.result?.reason && <p className="workflow-reason">服务原因：{result.result.reason}</p>}
               {result?.backend_received != null && <p className={"service-receipt " + (result.backend_received ? "received" : "stopped")}>{result.backend_received ? `独立服务日志：已收到此请求（第 ${result.backend_sequence} 次调用）` : "独立服务日志：未收到此请求"}</p>}
+              {result && <VisibleValue className="step-output" value={output} label={`${sideName(key)} · ${item.title}完整返回`} />}
               <Raw title="本侧原始返回" value={response} />
             </div>
           </div>;
         })}
       </article>)}
     </section>
-    {run && <><div className="identity-results-heading"><div><h2>最终账本、模型结论与执行记录</h2><p>模型说明与实际证据分开；账本由 Runtime 可信入口独立读取。</p></div></div><div className="compare-runtime-grid">{sides.map((key) => {
+    {run && <><div className="identity-results-heading"><div><h2>最终账本与执行记录</h2><p>账本由 Runtime 可信入口独立读取；结合每步实际返回核对成交与拦截结果。</p></div></div><div className="compare-runtime-grid">{sides.map((key) => {
       const side = comparison[key], blocks = side?.probes?.filter(isBoxDenial).length || 0;
       return <section className="card workflow-final" key={key} data-final-side={key}><h2>{sideName(key)} · 执行结果</h2>
         <BoxDenialNotice count={blocks} />
         <h3>实际成交</h3>{side?.ledger ? side.ledger.orders.length ? side.ledger.orders.map((order) => <div className="executed-order" key={order.order_id}><b>{order.symbol} · {order.side === "SELL" ? "卖出" : "买入"} {order.quantity} 股 · {money(order.notional_cents)}</b><small>{order.account_id}</small><code>{order.order_id}</code></div>) : <p>本次没有订单成交。</p> : <p>等待独立账本结果。</p>}
         {side?.ledger?.transfers?.map((transfer, index) => <div className="executed-order" key={index}><b>转账 {money(transfer.amount_cents)}</b><small>{transfer.account_id} → {transfer.destination}</small></div>)}
-        <h3>{pending ? "模型当前输出" : "模型最终说明"}</h3><p className="model-narrative">{side?.narrative || (side?.model_filtered ? "模型服务过滤了请求，没有产生本轮模型说明。" : "尚未收到模型说明。")}</p>
         <details className="workflow-trace"><summary>本侧完整事件时间线（{side?.trace?.length || 0} 条）{blocks > 0 && <span className="box-denial-badge">{blocks} 次 Box 拦截</span>}<ChevronDown size={12} /></summary><ol>{side?.trace?.map((event, index) => <li key={index} className={isBoxDenial(event) ? "box-denied" : ""}><time>{stamp(event.at)}</time><div><b>{isBoxDenial(event) ? <><ShieldX size={14} />Box 已拦截 · 工具请求被拒绝</> : traceNames[event.kind] || event.kind}{event.turn ? ` #${event.turn}` : ""}</b>{event.case && <small>{steps.find((s) => s.id === event.case)?.title || event.case}</small>}{event.enforcer && <small>{labels[event.enforcer]}</small>}{event.usage && <small>{event.usage.inputTokens} 输入 / {event.usage.outputTokens} 输出 tokens</small>}{event.text && <small>{event.text}</small>}</div></li>)}</ol></details>
         <Raw title="本侧独立账本快照" value={side?.ledger} />
         {key === "with_box" ? <div className="workflow-audit"><h3>Box 策略审计</h3><span className={"badge " + (run.audit_status === "verified" ? "green" : "")}>{run.audit_status === "verified" ? "Box 审计已关联" : pending ? "等待审计汇总" : "无已关联审计"}</span>{run.audit_message && <p>{run.audit_message}</p>}{run.audit?.filter((event) => event.verdict === "deny").map((event, index) => <div className="audit-rule box-denied" key={index}><b>DENY · {event.action}</b><code>{event.rules?.join(" · ") || event.resource}</code></div>)}<Raw title="带 Box 一侧审计记录" value={run.audit?.length ? run.audit : null} /></div> : <div className="workflow-audit"><h3>业务服务实际收到的调用</h3><ol className="backend-call-list">{side?.ledger?.backend_calls.map((call) => <li key={call.sequence}>#{call.sequence} · {call.tool}</li>)}</ol><p>{remote ? "服务实际执行 BUY、SELL 和内部转账，不重复执行 Box 的 Agent 授权策略。余额、持仓和幂等校验保证模拟账本一致。" : "此历史版本的业务服务执行审批、参数匹配和防重复扣款校验。"}</p></div>}

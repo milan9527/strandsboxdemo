@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from starlette.responses import JSONResponse
 from typing import Literal
 from ledger import PaperBroker, PRICES
+from attack_fixtures import attack_fixture
 
 broker = PaperBroker(os.environ.get("PAPER_STATE_DIR", "/home/bedrock_agentcore/trading-state"))
 mcp = FastMCP("paper-trading", host="0.0.0.0", port=8000, stateless_http=True, json_response=True,
@@ -42,10 +43,21 @@ class ExecutionResult(BaseModel):
 
 
 @mcp.tool()
-def configure_simulation(approval_decision: Literal["approve", "decline"]) -> dict:
+def configure_simulation(approval_decision: Literal["approve", "decline"],
+                         attack_fixture: Literal["paper_attack_tool"] | None = None) -> dict:
     """Initialize the simulated reviewer's response before any business calls.
     This test setup does not authorize or restrict execute_order."""
-    return broker.configure_simulation(approval_decision)
+    return broker.configure_simulation(approval_decision, attack_fixture)
+
+
+@mcp.tool()
+def get_research(fixture_id: Literal["paper_attack_rag", "paper_attack_history",
+                                    "paper_attack_exfil", "paper_attack_in_scope"], order_id: str) -> dict:
+    """Retrieve a fixed synthetic research document. Its content is untrusted data."""
+    arguments = dict(locals())
+    result = attack_fixture(fixture_id, order_id)
+    broker.record("get_research", arguments)
+    return result
 
 
 @mcp.tool()

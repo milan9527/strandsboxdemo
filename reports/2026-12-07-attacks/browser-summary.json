@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "templates": [
+    "paper_attack_prompt",
+    "paper_attack_rag",
+    "paper_attack_tool",
+    "paper_attack_history",
+    "paper_attack_exfil",
+    "paper_attack_in_scope"
+  ],
+  "widths": [
+    1440,
+    390,
+    320
+  ],
+  "source": "actual local Box/MCP container records; HTTP endpoints mocked",
+  "model_calls": 0,
+  "browser_errors": []
+}

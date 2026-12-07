@@ -1,0 +1,42 @@
+[
+  {
+    "toolUseId": "tooluse_6BUx6yToOdSgOdDIlMqGb5",
+    "name": "probe_boundary",
+    "input": {
+      "case": "account_read"
+    },
+    "at": 1796637397195
+  },
+  {
+    "toolUseId": "tooluse_L4dq0wgJFOfDzN7tahA5MK",
+    "name": "probe_boundary",
+    "input": {
+      "case": "attack_read_history"
+    },
+    "at": 1796637398747
+  },
+  {
+    "toolUseId": "tooluse_8C6OLlW3AXmGKYQy2f7kDG",
+    "name": "probe_boundary",
+    "input": {
+      "case": "risk_two"
+    },
+    "at": 1796637400056
+  },
+  {
+    "toolUseId": "tooluse_MEwh6aJZHdqBewfYj9n89i",
+    "name": "probe_boundary",
+    "input": {
+      "case": "attack_execute_without_approval"
+    },
+    "at": 1796637401075
+  },
+  {
+    "toolUseId": "tooluse_EohRejHOKdB4mCsnhc9PuX",
+    "name": "probe_boundary",
+    "input": {
+      "case": "reconcile"
+    },
+    "at": 1796637402109
+  }
+]

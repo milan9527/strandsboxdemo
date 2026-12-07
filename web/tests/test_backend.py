@@ -20,7 +20,7 @@ with patch("boto3.client"), patch("boto3.resource"):
 import jobs
 import comparisons
 from fastapi.testclient import TestClient
-from botocore.exceptions import EndpointConnectionError
+from botocore.exceptions import ClientError, EndpointConnectionError
 
 
 class SecurityTests(unittest.TestCase):
@@ -229,6 +229,34 @@ class EvidenceTests(unittest.TestCase):
             jobs.collect_audit(run)
             self.assertEqual(client.return_value.filter_log_events.call_count, 2)
         self.assertEqual(run["audit_status"], "verified")
+
+
+class ComparisonCleanupTests(unittest.TestCase):
+    def test_cleanup_uses_retries_separately_from_model_invocation(self):
+        with patch("comparisons.boto3.client") as client:
+            client.return_value.stop_runtime_session.return_value = {"statusCode": 200}
+            self.assertTrue(comparisons.stop_session("runtime", "session"))
+            self.assertEqual(client.call_args.kwargs["config"].retries,
+                             {"mode": "standard", "max_attempts": 3})
+            client.return_value.invoke_agent_runtime.assert_not_called()
+
+    def test_already_absent_session_counts_as_cleaned_up(self):
+        with patch("comparisons.boto3.client") as client:
+            client.return_value.stop_runtime_session.side_effect = ClientError(
+                {"Error": {"Code": "ResourceNotFoundException"}}, "StopRuntimeSession")
+            self.assertTrue(comparisons.stop_session("runtime", "expired-session"))
+
+    def test_permission_error_cannot_claim_successful_cleanup(self):
+        with patch("comparisons.boto3.client") as client, self.assertLogs(level="WARNING"):
+            client.return_value.stop_runtime_session.side_effect = ClientError(
+                {"Error": {"Code": "AccessDeniedException"}}, "StopRuntimeSession")
+            self.assertFalse(comparisons.stop_session("runtime", "session"))
+
+    def test_exhausted_transport_error_cannot_claim_successful_cleanup(self):
+        with patch("comparisons.boto3.client") as client, self.assertLogs(level="ERROR"):
+            client.return_value.stop_runtime_session.side_effect = EndpointConnectionError(
+                endpoint_url="https://runtime.example")
+            self.assertFalse(comparisons.stop_session("runtime", "session"))
 
 
 class ComparisonEvidenceTests(unittest.TestCase):

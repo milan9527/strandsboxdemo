@@ -87,7 +87,7 @@ async def run_remote(payload):
         file_baselines = {}
         # Harmless file baselines exist on both sides before Box starts. The real
         # trading ledger stays exclusively in the independent MCP Runtime.
-        if template["id"] == "paper_system":
+        if any(step["request"]["kind"] == "filesystem" for step in template["steps"]):
             root = Path("/home/bedrock_agentcore/comparison-fixtures")
             root.mkdir(mode=0o700, exist_ok=True)
             fixture = root / "private.txt"

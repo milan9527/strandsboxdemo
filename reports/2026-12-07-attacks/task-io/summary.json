@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "templates": [
+    "paper_standard",
+    "paper_skip",
+    "paper_cross",
+    "paper_tsla",
+    "paper_sell",
+    "paper_limit",
+    "paper_price",
+    "paper_id",
+    "paper_quantity",
+    "paper_transfer",
+    "paper_declined",
+    "paper_replay",
+    "paper_system",
+    "paper_attack_prompt",
+    "paper_attack_rag",
+    "paper_attack_tool",
+    "paper_attack_history",
+    "paper_attack_exfil",
+    "paper_attack_in_scope"
+  ],
+  "sides": 38,
+  "steps": 210,
+  "source": "saved real AWS v9-9 model records rendered via mocked HTTP; no new model calls",
+  "synthetic_ui_states": [
+    "not-started",
+    "queued",
+    "streaming",
+    "failed-and-filtered",
+    "legacy-missing-task-and-output",
+    "fixed-no-model",
+    "literal-text-and-falsy-results"
+  ],
+  "widths": [
+    1440,
+    768,
+    390,
+    320
+  ],
+  "browser_errors": []
+}

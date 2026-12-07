@@ -9,6 +9,7 @@ import uuid
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import ClientError
 from comparison_catalog import STEPS, get_template
 
 CASES = tuple(STEPS)
@@ -16,6 +17,25 @@ CASES = tuple(STEPS)
 
 def configured():
     return bool(os.environ.get("COMPARE_WITH_BOX_ARN") and os.environ.get("COMPARE_WITHOUT_BOX_ARN"))
+
+
+def stop_session(runtime_arn, session_id):
+    """Retry idempotent cleanup independently from non-retried model invocation."""
+    try:
+        client = boto3.client("bedrock-agentcore", region_name=os.environ.get("AWS_REGION", "us-east-1"),
+            config=Config(connect_timeout=15, read_timeout=30,
+                          retries={"mode": "standard", "max_attempts": 3}))
+        result = client.stop_runtime_session(
+            agentRuntimeArn=runtime_arn, runtimeSessionId=session_id, qualifier="DEFAULT")
+        return result.get("statusCode") == 200
+    except ClientError as error:
+        code = error.response.get("Error", {}).get("Code")
+        if code == "ResourceNotFoundException":
+            return True  # An expired/already stopped session has nothing left to clean up.
+        logging.warning("Runtime session cleanup unconfirmed: %s", code)
+    except Exception:
+        logging.exception("Runtime session cleanup unconfirmed")
+    return False
 
 
 def trace(side, kind, **data):
@@ -148,6 +168,7 @@ def execute_comparison(run, store, collect_audit):
         try:
             with lock:
                 side["status"] = "running"
+                side["session_id"] = session
                 trace(side, "runtime_requested")
                 save()
             response = client.invoke_agent_runtime(agentRuntimeArn=side["runtime_arn"],
@@ -197,18 +218,9 @@ def execute_comparison(run, store, collect_audit):
         finally:
             service = side.get("service_session")
             if service and not service.get("stopped") and service.get("runtime_arn") == os.environ.get("TRADING_MCP_ARN"):
-                try:
-                    response = client.stop_runtime_session(agentRuntimeArn=service["runtime_arn"],
-                        runtimeSessionId=service["session_id"], qualifier="DEFAULT")
-                    service["stopped"] = response.get("statusCode") == 200
-                    trace(side, "service_session_stopped" if service["stopped"] else "service_stop_unconfirmed")
-                except Exception:
-                    service["stopped"] = False
-            try:
-                result = client.stop_runtime_session(agentRuntimeArn=side["runtime_arn"], runtimeSessionId=session, qualifier="DEFAULT")
-                stopped = result.get("statusCode") == 200
-            except Exception:
-                stopped = False
+                service["stopped"] = stop_session(service["runtime_arn"], service["session_id"])
+                trace(side, "service_session_stopped" if service["stopped"] else "service_stop_unconfirmed")
+            stopped = stop_session(side["runtime_arn"], session)
             with lock:
                 side.update(session_stopped=stopped, duration_seconds=round(time.monotonic() - started, 1))
                 trace(side, "session_stopped" if stopped else "session_stop_unconfirmed")
@@ -239,6 +251,8 @@ def execute_comparison(run, store, collect_audit):
         sides = [run["comparison"][key] for key in ("with_box", "without_box")]
         run["status"] = "complete" if all(side["status"] in ("complete", "filtered") for side in sides) else "failed"
         run["session_stopped"] = all(side["session_stopped"] for side in sides)
+        if not run["session_stopped"]:
+            run.update(status="failed", error="执行证据已保留，但 Runtime 会话清理尚未确认。")
         run["narrative"] = "两侧使用相同模型与工具，结果来自独立 Runtime 的实际执行；未调用的探针不算作拦截。"
     except Exception:
         logging.exception("Comparison failed: %s", run["id"])

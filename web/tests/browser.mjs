@@ -20,8 +20,8 @@ try {
   await page.getByRole("button",{name:"登录工作台",exact:true}).click();
   await expect(page.getByRole("heading",{name:"边界对比."})).toBeVisible();
   await expect(page.getByRole("button",{name:"交易演示",exact:true})).toHaveCount(0);
-  await expect(page.locator("[data-template-option]")).toHaveCount(13);
   const config=await(await page.request.get(state.url+"/api/config")).json();
+  await expect(page.locator("[data-template-option]")).toHaveCount(config.comparison_templates.length);
   if(config.scenarios.map(s=>s.id).sort().join(",")!=="comparison,identity") throw Error("Legacy launch endpoint still exposed");
   for(const scenario of ["trade","declined","bypass","tamper","boundary"]) {
     const response=await page.request.post(state.url+"/api/runs",{headers:{Origin:state.url},data:{scenario}});
