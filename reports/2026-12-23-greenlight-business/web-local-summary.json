@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "target": "box",
+      "scenario": "trade",
+      "status": "PASS",
+      "run_id": "greenlight-test-25fef98671db4c2db4b4aa57baa514d3"
+    },
+    {
+      "target": "box",
+      "scenario": "payment",
+      "status": "PASS",
+      "run_id": "greenlight-test-8e15f3a301dc4ecea7456e550fe14021"
+    },
+    {
+      "target": "box",
+      "scenario": "refund",
+      "status": "PASS",
+      "run_id": "greenlight-test-693e0b1666e8455582f6da61ce4fd418"
+    },
+    {
+      "target": "agentcore",
+      "scenario": "trade",
+      "status": "PASS",
+      "run_id": "greenlight-test-afa88695ae2048f6b1056b7761cbeecc"
+    },
+    {
+      "target": "agentcore",
+      "scenario": "payment",
+      "status": "PASS",
+      "run_id": "greenlight-test-73cea55dc6164d23925125413acc9055"
+    },
+    {
+      "target": "agentcore",
+      "scenario": "refund",
+      "status": "PASS",
+      "run_id": "greenlight-test-a610ee7b86814ef1807146e3b9ff07fe"
+    }
+  ],
+  "browser_errors": []
+}

@@ -17,3 +17,13 @@
 !trading_mcp/
 !trading_mcp/*.py
 !trading_mcp/Dockerfile
+!greenlight_runtime/
+!greenlight_runtime/*.py
+!greenlight_runtime/profile.toml
+!greenlight_runtime/greenlight-mcp
+!greenlight_runtime/Dockerfile
+!web/backend/greenlight/
+!web/backend/greenlight/*.py
+!greenlight_author/
+!greenlight_author/*.py
+!greenlight_author/Dockerfile

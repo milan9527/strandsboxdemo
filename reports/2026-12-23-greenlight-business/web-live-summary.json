@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "target": "agentcore",
+      "scenario": "refund",
+      "status": "PASS",
+      "run_id": "1798016904809-a7953fb5cb1143e5"
+    }
+  ],
+  "browser_errors": []
+}

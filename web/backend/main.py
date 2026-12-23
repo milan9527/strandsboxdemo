@@ -24,6 +24,8 @@ from comparison_catalog import REMOTE_TEMPLATES, get_template, public_templates
 from policy_catalog import public_policy
 from gateway_catalog import GATEWAY_TEMPLATES, gateway_template, public_gateway_templates
 from gateway_jobs import configured as gateway_policy_configured, policy_bundle as gateway_policy_bundle
+from greenlight.jobs import configured as greenlight_configured
+from greenlight.catalog import SCENARIOS as GREENLIGHT_SCENARIOS, TARGETS, public_scenarios, scenario as greenlight_scenario
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 COOKIE = "__Host-finance_session"
@@ -64,7 +66,8 @@ class Store:
         if not item:
             raise HTTPException(404, "记录不存在")
         run = json.loads(item["data"])
-        if run["status"] in ("queued", "running", "auditing") and time.time() * 1000 - run["created_at"] > 600000:
+        timeout = 3600000 if run["scenario"] == "greenlight" else 600000
+        if run["status"] in ("queued", "running", "auditing") and time.time() * 1000 - run["created_at"] > timeout:
             run.update(status="failed", error="任务已超时，请重新发起演示。")
             self.save_run(run)
             self.unlock(owner, run_id)
@@ -110,6 +113,8 @@ class Login(BaseModel):
 class RunInput(BaseModel):
     scenario: str
     template: str | None = None
+    target: str | None = None
+    limit_cents: int | None = Field(default=None, strict=True, ge=50000, le=1000000)
 
 
 @app.get("/health")
@@ -168,6 +173,8 @@ def config(request: Request):
             "agentcore_policy_available": gateway_policy_configured(),
             "agentcore_policy_templates": public_gateway_templates(),
             "agentcore_policy_bundle": gateway_policy_bundle(),
+            "greenlight_available": greenlight_configured(),
+            "greenlight_scenarios": public_scenarios(), "greenlight_targets": TARGETS,
             "account": "paper-alice", "initial_cash_cents": 1000000,
             "quotes": [{"symbol": "AAPL", "price_cents": 20000}, {"symbol": "MSFT", "price_cents": 40000}],
             "rules": [
@@ -215,6 +222,11 @@ def start_run(body: RunInput, request: Request):
         raise HTTPException(503, "对比环境尚未部署完成")
     if body.scenario == "agentcore_policy" and not gateway_policy_configured():
         raise HTTPException(503, "AgentCore Policy 环境尚未部署完成")
+    if body.scenario == "greenlight":
+        if not greenlight_configured():
+            raise HTTPException(503, "Greenlight 环境尚未部署完成")
+        if body.template not in GREENLIGHT_SCENARIOS or body.target not in TARGETS:
+            raise HTTPException(422, "请选择金融场景与策略执行目标")
     templates = REMOTE_TEMPLATES
     template_id = body.template or next(iter(templates))
     if body.scenario == "comparison" and template_id not in templates:
@@ -225,7 +237,7 @@ def start_run(body: RunInput, request: Request):
     run_id = f"{now}-{uuid.uuid4().hex[:16]}"
     try:
         store.table.put_item(Item={"pk": "USER#" + user["owner"], "sk": "LOCK", "run_id": run_id,
-                                  "expires_at": int(time.time()) + 600},
+                                  "expires_at": int(time.time()) + (3600 if body.scenario == "greenlight" else 600)},
             ConditionExpression="attribute_not_exists(pk) OR expires_at < :now",
             ExpressionAttributeValues={":now": int(time.time())})
     except ClientError as error:
@@ -243,6 +255,10 @@ def start_run(body: RunInput, request: Request):
     if body.scenario == "agentcore_policy":
         selected = gateway_template(template_id)
         run.update(template=template_id, name="AgentCore Policy · " + selected["title"], comparison_template=selected)
+    if body.scenario == "greenlight":
+        selected = greenlight_scenario(template_id, body.limit_cents)
+        run.update(template=template_id, target=body.target, limit_cents=selected["limit_cents"],
+                   name="Greenlight · " + selected["title"] + " · " + TARGETS[body.target])
     try:
         store.save_run(run)
         executor.submit(execute_run, run, store)

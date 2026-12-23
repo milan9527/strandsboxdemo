@@ -11,6 +11,7 @@ from botocore.config import Config
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 SCENARIOS = {
+    "greenlight": {"name": "Greenlight 策略生成", "description": "根据金融业务生成策略，经 Greenlight 验证后应用到 Box 或 AgentCore Policy", "model": True},
     "comparison": {"name": "Box 边界对比", "description": "相同真实模型，两个 Runtime，对比有无 Box 的执行边界", "model": True},
     "identity": {"name": "Agent 身份验证", "description": "验证授权身份、身份不匹配与普通角色回退", "model": False},
     "agentcore_policy": {"name": "AgentCore Policy", "description": "Runtime Agent 经 Gateway 调用工具，对比有无 Policy 的实际授权效果", "model": True},
@@ -180,6 +181,9 @@ def collect_audit(run, log_group=None):
 
 
 def execute_run(run, store):
+    if run["scenario"] == "greenlight":
+        from greenlight.jobs import execute
+        return execute(run, store)
     if run["scenario"] == "agentcore_policy":
         from gateway_jobs import execute_gateway_comparison
         return execute_gateway_comparison(run, store)

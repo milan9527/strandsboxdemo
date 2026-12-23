@@ -21,12 +21,12 @@ def element(parent, tag, attrs=None, text=None):
 
 def main():
     svg = ET.Element(f"{{{NS}}}svg", {
-        "width": "1600", "height": "2040", "viewBox": "0 0 1600 2040",
+        "width": "1600", "height": "2550", "viewBox": "0 0 1600 2550",
         "role": "img", "aria-labelledby": "title description",
     })
     element(svg, "title", {"id": "title"}, "FinGuard — AWS 总体架构")
     element(svg, "desc", {"id": "description"},
-            "AWS 官方服务图标展示三个演示模块、六个 AgentCore Runtime 和两个 Gateway。"
+            "AWS 官方服务图标展示四个演示模块、九个 AgentCore Runtime 和三个 Gateway。"
             "浏览器经全球 CloudFront 访问私有 S3 前端，API 经 VPC Origin、内部 ALB 到 ECS。"
             "VPC 中的公共子网承载 ALB 和 ECS，ECS 入站仅允许 ALB；托管服务位于 VPC 之外。"
             "Cognito 负责登录，DynamoDB 保存网页会话和记录，Secrets Manager 保存网页密钥。"
@@ -34,6 +34,7 @@ def main():
             "Policy 模块的两个 Agent Runtime 分别调用各自 Gateway；启用 Policy 的 Gateway 先查询"
             "Policy Engine，ALLOW 才调用 Lambda，DENY 不调用交易工具。另一侧未绑定 Policy。"
             "相同 Lambda 交易服务在另一张 DynamoDB 表中隔离两侧账本。ECS 独立核对账本和 AWS 授权证据。"
+            "Greenlight 模块按业务生成并验证策略，可选 Box Runtime 或 Runtime、Gateway、Policy 执行路径。"
             "Bedrock、IAM、ECR、CloudWatch 与 X-Ray 提供共享支撑。账户、资金、行情和审批均为模拟数据。")
     element(svg, "style", text="""
       text {font-family:Arial,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#232f3e}
@@ -117,16 +118,16 @@ def main():
         if subtitle:
             text(432, y + 59, subtitle, "caption")
 
-    rect(0, 0, 1600, 2040, color="white")
+    rect(0, 0, 1600, 2550, color="white")
     text(36, 48, "FinGuard | AWS 总体架构", "title")
-    text(36, 80, "Strands Box 与 AgentCore Policy 安全对比 · 三个模块 / 六个 Runtime / 两个 Gateway", "subtitle")
+    text(36, 80, "Strands Box 与 AgentCore Policy 安全对比 · 四个模块 / 九个 Runtime / 三个 Gateway", "subtitle")
 
     # CloudFront is global; only ALB and ECS are placed in the customer VPC.
-    rect(150, 125, 1420, 1860, color="#232f3e")
+    rect(150, 125, 1420, 2370, color="#232f3e")
     rect(168, 108, 177, 34, color="white")
     icon("cloud", 176, 109, 32)
     text(221, 133, "AWS Cloud", "group")
-    rect(350, 172, 1195, 1789, color="#00a4a6", dash="7 5")
+    rect(350, 172, 1195, 2299, color="#00a4a6", dash="7 5")
     rect(367, 154, 278, 35, color="white")
     icon("region", 375, 157, 28)
     text(415, 181, "Region · us-east-1", "group")
@@ -157,8 +158,8 @@ def main():
     line("M 1140 358 H 1365 V 337")
     text(1158, 395, "登录 / 会话 / 配置", "flow-label")
 
-    # The ECS control plane invokes five agents; the sixth Runtime is the MCP server.
-    line("M 1140 543 V 588 H 382 V 1610", arrow=False)
+    # ECS invokes eight agent runtimes; the ninth Runtime is the independent MCP server.
+    line("M 1140 543 V 588 H 382 V 1885", arrow=False)
     text(770, 579, "ECS → IAM · InvokeAgentRuntime", "flow-label", "middle")
     line("M 382 711 H 455")
     line("M 382 958 H 435")
@@ -260,24 +261,56 @@ def main():
     text(432, 1694, "Agent 无权直连 Lambda、账本表或另一侧 Gateway；Lambda 保留业务约束，不重复策略授权。", "note")
     text(432, 1720, "ECS 经受信任观察接口读取账本，按 Trace ID 关联 AWS 决策、命中规则和实际工具结果。", "note")
 
-    # Dependencies are grouped without long crossing edges; this is not a data path.
-    rect(410, 1777, 1105, 160, color="#b9c2ca")
-    rect(426, 1762, 180, 30, color="white")
-    text(438, 1784, "共享 AWS 服务", "group")
-    text(1495, 1784, "依赖关系省略连线", "note", "end")
-    service("bedrock", 548, 1802, "Amazon Bedrock", "Claude · 真实模型", size=42)
-    service("iam", 817, 1802, "AWS IAM", "角色 / 临时凭据 / 最小权限", size=42)
-    service("ecr", 1077, 1802, "Amazon ECR", "ARM64 容器镜像", size=42)
-    icon("cloudwatch", 1291, 1802, 42)
-    icon("xray", 1347, 1802, 42)
-    text(1340, 1872, "CloudWatch / X-Ray", "service", "middle")
-    text(1340, 1897, "Box 审计 / Policy 决策", "caption", "middle")
+    # 04. The official Greenlight plugin authors inside its own Runtime.
+    module(1770, 475, "04  Greenlight · 策略生成、验证与应用 · 3 个 Runtime + 1 个 Gateway",
+           "三个金融场景；每次选择一条执行路径，生成策略须通过独立业务属性验证")
+    line("M 382 1885 H 435")
+    rect(435, 1845, 340, 85, color="#8c4fff")
+    icon("agentcore", 449, 1860, 40)
+    text(505, 1878, "Greenlight 官方插件", "service")
+    text(450, 1910, "Runtime · agent-policies + Bedrock", "note")
+    line("M 775 1885 H 850")
+    text(812, 1870, "策略", "flow-label", "middle")
+    rect(850, 1845, 635, 85, color="#8c4fff")
+    text(870, 1878, "AWS Greenlight · Analyze / Simulate / CheckAction", "service")
+    text(870, 1910, "按目标工具与历史 schema 分析、证明业务属性；保留 AWS 回执", "note")
+    line("M 1165 1930 V 1960 H 660 V 1990")
+    line("M 1165 1960 H 1245 V 1990")
+    text(910, 1952, "验证通过 → 选择一条路径", "flow-label", "middle")
+    rect(435, 1990, 450, 180, color="#01a88d")
+    icon("agentcore", 449, 2005, 40)
+    text(505, 2027, "Runtime · Strands Box", "service")
+    text(450, 2061, "加载精确策略版本 · 工具前授权", "caption")
+    text(450, 2094, "受信任 MCP 服务 · 独立本地模拟账本", "caption")
+    text(450, 2145, "核对 Box 决策、命中规则与服务回执", "note")
+    rect(1005, 1990, 480, 180, color="#01a88d")
+    icon("agentcore", 1019, 2005, 40)
+    text(1075, 2027, "Runtime → Gateway + Policy", "service")
+    text(1020, 2061, "专用 Engine · ENFORCE · 任务锁", "caption")
+    icon("lambda", 1020, 2078, 30)
+    icon("dynamodb", 1060, 2078, 30)
+    text(1102, 2101, "独立金融服务与会话账本", "caption")
+    text(1020, 2145, "核对 AWS 授权 Trace 与独立服务回执", "note")
+    text(432, 2220, "证券交易 / 供应商付款 / 客户退款 · 显示生成原文、证明前提、逐次输入输出与实际拦截规则", "note")
 
-    line("M 176 2015 H 223")
-    text(235, 2020, "请求 / 数据访问", "note")
-    line("M 420 2015 H 467", policy=True, both=True)
-    text(479, 2020, "授权查询 / 决策", "note")
-    text(1568, 2020, "账户、行情、资金和审批均为模拟数据 · AWS 官方服务图标", "note", "end")
+    # Dependencies are grouped without long crossing edges; this is not a data path.
+    rect(410, 2287, 1105, 160, color="#b9c2ca")
+    rect(426, 2272, 180, 30, color="white")
+    text(438, 2294, "共享 AWS 服务", "group")
+    text(1495, 2294, "依赖关系省略连线", "note", "end")
+    service("bedrock", 548, 2312, "Amazon Bedrock", "Claude · 真实模型", size=42)
+    service("iam", 817, 2312, "AWS IAM", "角色 / 临时凭据 / 最小权限", size=42)
+    service("ecr", 1077, 2312, "Amazon ECR", "ARM64 容器镜像", size=42)
+    icon("cloudwatch", 1291, 2312, 42)
+    icon("xray", 1347, 2312, 42)
+    text(1340, 2382, "CloudWatch / X-Ray", "service", "middle")
+    text(1340, 2407, "Box 审计 / Policy 决策", "caption", "middle")
+
+    line("M 176 2525 H 223")
+    text(235, 2530, "请求 / 数据访问", "note")
+    line("M 420 2525 H 467", policy=True, both=True)
+    text(479, 2530, "授权查询 / 决策", "note")
+    text(1568, 2530, "账户、行情、资金和审批均为模拟数据 · AWS 官方服务图标", "note", "end")
 
     ET.indent(svg, space="  ")
     target = ROOT / "docs/architecture.svg"

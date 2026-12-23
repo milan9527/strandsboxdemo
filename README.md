@@ -1,4 +1,4 @@
-# FinGuard：Strands Box 与 AgentCore Policy 安全对比
+# FinGuard：Agent 执行边界与 Greenlight 策略生成
 
 本项目通过模拟金融交易，演示 **Strands Box 与 AgentCore Gateway Policy 如何为真实大模型 Agent 设置执行边界**。Agent 负责查询、风控、申请审批和下单。Box 模块在 Agent 执行环境中检查工具请求和历史，并限制文件、网络及凭据访问；Policy 模块由 Gateway 查询 AWS Policy Engine，在调用交易工具前裁决请求。
 
@@ -8,9 +8,15 @@ Agent 与 Box 一同部署在 **Amazon Bedrock AgentCore Runtime**。网页将�
 
 AgentCore Policy 已通过 16 场景双侧真实模型验证，共 198 次模型调用、25 次经 AWS 审计确认的策略拒绝。结果见 [AgentCore Policy 验收报告](reports/2026-12-23-agentcore-policy/README.md)。
 
+新增独立「Greenlight」模块：选择证券交易、企业供应商付款或客户退款，由独立 Runtime 中的 AWS Greenlight 官方插件生成 Dogwood，再独立验证业务属性。插件宿主为 Claude Code，模型运行在 Amazon Bedrock。执行目标可选 **Strands Box** 或 **AgentCore Policy**，两条路径均实际加载本次策略，在 AgentCore Runtime 中执行验收。页面展示生成输入输出、策略原文、AWS 验证回执、逐次工具结果、命中规则及独立账本；不做有无策略对比。见 [Greenlight 演示说明](GREENLIGHT.md)。
+
+业务输入采用财务、交易和客服人员的自然语言需求。页面文字原样交给 Greenlight；账户编号、工具名称和字段单位由独立数据字典关联，调整金额上限时预览与生成输入同步更新。
+
+自然语言业务需求已通过三个场景、两种目标的六组云端真实模型验收：60 项属性证明、84 次工具调用、48 次实际策略拒绝。页面保留官方生成来源、原始规则，以及 Gateway 资源绑定后的部署内容。见 [Greenlight 业务需求验收报告](reports/2026-12-23-greenlight-business/README.md)。
+
 ## 架构与流程
 
-![FinGuard AWS 总体架构：CloudFront 统一入口，Region 内的 VPC 网页后端、身份验证、Box 对比和 Gateway Policy 对比；共六个 Runtime、两个 Gateway，交易账本独立隔离。](docs/architecture.svg)
+![FinGuard AWS 总体架构：CloudFront 统一入口，Region 内的 VPC 网页后端、身份验证、Box 对比、Gateway Policy 对比和 Greenlight 策略生成；共九个 Runtime、三个 Gateway，交易账本独立隔离。](docs/architecture.svg)
 
 [查看完整架构图](docs/architecture.svg) · [Gateway 授权与执行时序](AGENTCORE_POLICY.md#请求与证据时序)。架构图使用 [AWS 官方图标](docs/aws-icons/NOTICE.md)，按 AWS Cloud、Region、VPC 和子网划分边界；实线表示请求或数据访问，红色虚线表示 Gateway 与 Policy Engine 的授权交互。执行 `python3 scripts/render_architecture.py` 可重新生成独立 SVG。
 
@@ -18,13 +24,14 @@ AgentCore Policy 已通过 16 场景双侧真实模型验证，共 198 次模型
 
 **网络边界**：当前部署的 VPC 使用公共子网，ALB 为内部类型；ECS 分配公网 IP 以访问 AWS 服务，其入站规则只允许 ALB 安全组。AgentCore Runtime、Gateway、Policy 和其他区域托管服务画在 VPC 边界之外，CloudFront 位于 Region 边界之外。
 
-**三个演示入口，共六个 Runtime**：
+**四个演示入口，共九个 Runtime**：
 
 | 模块 | 组件与执行流程 |
 |---|---|
 | ① 身份验证 | 身份 Runtime 以 IAM for agents 身份访问私有 S3 验证资源，展示授权身份的 200 和身份不匹配、缺失的 403；此入口不启动 Box 或模型。 |
 | ② 边界对比（含交易演示） | 两个独立 Agent Runtime 分别启用、关闭 Box，调用第三个独立交易 MCP Runtime。双方使用相同模型、Agent、工具、镜像和 IAM 角色，各自拥有独立会话账本。正常业务、审批拒绝、参数篡改、重复订单及系统隔离在同一入口展示。 |
 | ③ AgentCore Policy | 两个相同镜像的 Agent Runtime，经各自 Gateway 调用相同 Lambda 交易工具。仅一侧 Gateway 绑定 Policy Engine，采用 Cedar 静态约束和 Dogwood 时序审批规则；每侧 IAM 角色只允许自己的 Gateway。 |
+| ④ Greenlight | 独立 Runtime 加载 AWS 官方 Greenlight 插件生成三个金融场景的策略，再独立验证。可选独立 Box Runtime（本地受信任 MCP 账本），或独立 Agent Runtime → 专用 Gateway + Policy Engine → Lambda + DynamoDB。只应用验证通过的策略，按实际授权审计和服务回执确认生效。 |
 
 **执行与证据**：Bedrock 提供真实模型。Box 在受信任侧检查并转发工具请求；Policy 模块由 Gateway 查询 Policy Engine，只有 ALLOW 才调用 Lambda。ECS 汇总用户消息、模型输出、实际工具请求与返回、独立账本及策略证据。Box 审计通过订单前缀关联；Policy 审计通过每次请求的 Trace ID、Gateway、Policy Engine 与 ENFORCE 模式关联，展示真实命中规则。
 

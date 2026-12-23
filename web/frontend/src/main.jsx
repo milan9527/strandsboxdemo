@@ -31,6 +31,7 @@ import IdentityModule from "./IdentityModule";
 import ComparisonModule from "./ComparisonModule";
 import PolicyViewer from "./PolicyViewer";
 import GatewayPolicyModule from "./GatewayPolicyModule";
+import GreenlightModule from "./GreenlightModule";
 import BoxDenialNotice, { isBoxDenial } from "./BoxDenial";
 import { usesUserMessages } from "./comparisonHistory";
 
@@ -42,7 +43,7 @@ const time = (value) =>
   value ? new Date(value).toLocaleTimeString("zh-CN", { hour12: false }) : "—";
 const active = (run) =>
   run && ["queued", "running", "auditing"].includes(run.status);
-const moduleFor = (run) => run.scenario === "agentcore_policy" ? "agentcore_policy" : run.scenario === "comparison" ? "comparison" : run.scenario === "identity" ? "identity" : "demo";
+const moduleFor = (run) => run.scenario === "greenlight" ? "greenlight" : run.scenario === "agentcore_policy" ? "agentcore_policy" : run.scenario === "comparison" ? "comparison" : run.scenario === "identity" ? "identity" : "demo";
 const statuses = {
   queued: "准备环境",
   running: "执行中",
@@ -611,14 +612,15 @@ function Dashboard({ user, onLogout }) {
   const [identityRun, setIdentityRun] = useState(null);
   const [comparisonRun, setComparisonRun] = useState(null);
   const [gatewayRun, setGatewayRun] = useState(null);
+  const [greenlightRun, setGreenlightRun] = useState(null);
   const [runs, setRuns] = useState([]);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
-  const selected = useRef({ demo: null, identity: null, comparison: null, agentcore_policy: null });
-  const pendingRun = [run, identityRun, comparisonRun, gatewayRun, ...runs].find(active);
-  const setters = { demo: setRun, identity: setIdentityRun, comparison: setComparisonRun, agentcore_policy: setGatewayRun };
+  const selected = useRef({ demo: null, identity: null, comparison: null, agentcore_policy: null, greenlight: null });
+  const pendingRun = [run, identityRun, comparisonRun, gatewayRun, greenlightRun, ...runs].find(active);
+  const setters = { demo: setRun, identity: setIdentityRun, comparison: setComparisonRun, agentcore_policy: setGatewayRun, greenlight: setGreenlightRun };
   function showRun(result) {
     const module = moduleFor(result);
     if (selected.current[module] === result.id) {
@@ -642,7 +644,7 @@ function Dashboard({ user, onLogout }) {
         setConfig(cfg);
         setRuns(history.runs);
         setError("");
-        for (const module of ["demo", "identity", "comparison", "agentcore_policy"]) {
+        for (const module of ["demo", "identity", "comparison", "agentcore_policy", "greenlight"]) {
           const items = history.runs.filter((item) => moduleFor(item) === module &&
             (module !== "comparison" || (usesUserMessages(item)
               && (active(item) || cfg.comparison_templates?.some((t) => t.id === item.template)))));
@@ -693,13 +695,13 @@ function Dashboard({ user, onLogout }) {
       clearTimeout(timer);
     };
   }, [pendingRun?.id]);
-  async function start(targetScenario, template = "paper_standard") {
+  async function start(targetScenario, template = "paper_standard", options = {}) {
     setStarting(true);
     setError("");
     try {
       const result = await api("/runs", {
         method: "POST",
-        body: JSON.stringify({ scenario: targetScenario, template }),
+        body: JSON.stringify({ scenario: targetScenario, template, ...options }),
       });
       const module = moduleFor(result);
       selected.current[module] = result.id;
@@ -741,7 +743,7 @@ function Dashboard({ user, onLogout }) {
   };
   const denials = run?.steps.filter((s) => s.status === "denied").length || 0;
   const currentNav =
-    tab === "agentcore_policy" ? "AgentCore Policy" : tab === "comparison" ? "边界对比" : tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "历史交易记录";
+    tab === "greenlight" ? "Greenlight 策略生成" : tab === "agentcore_policy" ? "AgentCore Policy" : tab === "comparison" ? "边界对比" : tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "历史交易记录";
 
   return (
     <div className="workspace">
@@ -752,6 +754,7 @@ function Dashboard({ user, onLogout }) {
           {[
             { id: "comparison", name: "边界对比", Icon: Layers3 },
             { id: "agentcore_policy", name: "AgentCore Policy", Icon: Shield },
+            { id: "greenlight", name: "Greenlight", Icon: FileCheck2 },
             { id: "identity", name: "身份验证", Icon: LockKeyhole },
             { id: "history", name: "执行记录", Icon: History },
             { id: "policy", name: "安全边界", Icon: ShieldCheck },
@@ -771,8 +774,8 @@ function Dashboard({ user, onLogout }) {
         <div className="sidebar-bottom">
           <div className="guard-status">
             <span className="status-dot" />
-            <b>{tab === "agentcore_policy" ? "Gateway 策略对比" : tab === "comparison" ? "双 Runtime 边界对比" : "Box 边界已启用"}</b>
-            <small>{tab === "agentcore_policy" ? "分别观察有无 Policy 的执行结果" : tab === "comparison" ? "分别观察有无 Box 的执行结果" : "每次工具调用均经过策略验证"}</small>
+            <b>{tab === "greenlight" ? "生成、验证并应用策略" : tab === "agentcore_policy" ? "Gateway 策略对比" : tab === "comparison" ? "双 Runtime 边界对比" : "Box 边界已启用"}</b>
+            <small>{tab === "greenlight" ? "Box 或 AgentCore Policy 实际执行" : tab === "agentcore_policy" ? "分别观察有无 Policy 的执行结果" : tab === "comparison" ? "分别观察有无 Box 的执行结果" : "每次工具调用均经过策略验证"}</small>
           </div>
           <div className="sidebar-env">
             <span>ENVIRONMENT</span>
@@ -822,7 +825,7 @@ function Dashboard({ user, onLogout }) {
         <main className="content">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">{tab === "agentcore_policy" ? "AGENTCORE GATEWAY & POLICY" : tab === "comparison" ? "BOX BOUNDARY COMPARISON" : tab === "identity" ? "AGENT IDENTITY LAB" : "FINANCIAL AGENT SANDBOX"}</div>
+              <div className="eyebrow">{tab === "greenlight" ? "AWS GREENLIGHT POLICY WORKFLOW" : tab === "agentcore_policy" ? "AGENTCORE GATEWAY & POLICY" : tab === "comparison" ? "BOX BOUNDARY COMPARISON" : tab === "identity" ? "AGENT IDENTITY LAB" : "FINANCIAL AGENT SANDBOX"}</div>
               <h1>
                 {currentNav}
                 <span className="heading-dot">.</span>
@@ -832,6 +835,8 @@ function Dashboard({ user, onLogout }) {
                   ? "原交易演示的只读记录；新交易请在边界对比中运行。"
                   : tab === "comparison"
                     ? "交易演示已合并：两个 Agent 调用独立交易 MCP Runtime，对照正常业务与 Box 安全边界。"
+                  : tab === "greenlight"
+                    ? "金融业务规定经模型生成、Greenlight 验证，应用到选定目标并核对真实拦截证据。"
                   : tab === "agentcore_policy"
                     ? "相同 Agent 运行在 AgentCore Runtime，经 Gateway 对比启用与未启用 Policy 的真实交易结果。"
                   : tab === "identity"
@@ -842,7 +847,7 @@ function Dashboard({ user, onLogout }) {
               </p>
             </div>
             <span className="badge green outline">
-              <ShieldCheck size={14} /> {tab === "agentcore_policy" ? "Gateway + Policy" : tab === "identity" ? "IAM for agents · Preview" : "Strands Box 0.3.3"}
+              <ShieldCheck size={14} /> {tab === "greenlight" ? "Greenlight · Preview" : tab === "agentcore_policy" ? "Gateway + Policy" : tab === "identity" ? "IAM for agents · Preview" : "Strands Box 0.3.3"}
             </span>
           </div>
           {error && (
@@ -876,6 +881,11 @@ function Dashboard({ user, onLogout }) {
             </div>
           ) : tab === "identity" ? (
             <IdentityModule run={identityRun} busy={running} onStart={() => start("identity")} />
+          ) : tab === "greenlight" ? (
+            <GreenlightModule run={greenlightRun} busy={running} available={config.greenlight_available}
+              scenarios={config.greenlight_scenarios || []} history={runs.filter(item => item.scenario === "greenlight")}
+              onSelectRun={item => { if (item) selectRun(item); else { selected.current.greenlight = null; setGreenlightRun(null); } }}
+              onStart={(template, options) => start("greenlight", template, options)} />
           ) : tab === "agentcore_policy" ? (
             <GatewayPolicyModule run={gatewayRun} busy={running} available={config.agentcore_policy_available}
               templates={config.agentcore_policy_templates || []} bundle={config.agentcore_policy_bundle}
@@ -938,7 +948,7 @@ function Dashboard({ user, onLogout }) {
                           </td>
                           <td>
                             {
-                              item.scenario === "identity" ? "—" : item.scenario === "agentcore_policy" ?
+                              item.scenario === "identity" ? "—" : item.scenario === "greenlight" ? item.greenlight?.summary?.denied ?? "—" : item.scenario === "agentcore_policy" ?
                                 item.gateway_comparison?.with_policy?.probes.filter(probe => probe.outcome === "blocked" && probe.enforcer === "agentcore_policy").length || 0 : item.scenario === "comparison" ?
                                 item.comparison?.with_box?.probes.filter(isBoxDenial).length || 0 :
                                 item.steps.filter((s) => s.status === "denied").length

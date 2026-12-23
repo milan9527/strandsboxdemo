@@ -1,0 +1,52 @@
+[
+  {
+    "EvalActionName": "bedrock-agentcore:GetGateway",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+    "EvalDecision": "allowed"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:ManageResourceScopedPolicy",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+    "EvalDecision": "allowed"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:InvokeGateway",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+    "EvalDecision": "allowed"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:ListGatewayTargets",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+    "EvalDecision": "allowed"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:GetGatewayTarget",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+    "EvalDecision": "allowed"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:GetGateway",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-open-lltgq3nutp",
+    "EvalDecision": "implicitDeny"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:ManageResourceScopedPolicy",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-open-lltgq3nutp",
+    "EvalDecision": "implicitDeny"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:InvokeGateway",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-open-lltgq3nutp",
+    "EvalDecision": "implicitDeny"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:ListGatewayTargets",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-open-lltgq3nutp",
+    "EvalDecision": "implicitDeny"
+  },
+  {
+    "EvalActionName": "bedrock-agentcore:GetGatewayTarget",
+    "EvalResourceName": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-open-lltgq3nutp",
+    "EvalDecision": "implicitDeny"
+  }
+]

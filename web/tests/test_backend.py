@@ -180,7 +180,9 @@ class SecurityTests(unittest.TestCase):
     def test_config_exposes_box_identity_and_sixteen_gateway_policy_scenarios(self):
         self.authenticate()
         result = self.client.get("/api/config", headers=self.headers).json()
-        self.assertEqual({s["id"] for s in result["scenarios"]}, {"comparison", "identity", "agentcore_policy"})
+        self.assertEqual({s["id"] for s in result["scenarios"]}, {"comparison", "identity", "agentcore_policy", "greenlight"})
+        self.assertEqual({s["id"] for s in result["greenlight_scenarios"]}, {"trade", "payment", "refund"})
+        self.assertEqual(set(result["greenlight_targets"]), {"box", "agentcore"})
         self.assertTrue(all(t["execution_backend"] == "remote-paper-mcp" for t in result["comparison_templates"]))
         self.assertTrue({"paper_declined", "paper_replay", "paper_system"}.issubset(
             {t["id"] for t in result["comparison_templates"]}))
@@ -188,6 +190,28 @@ class SecurityTests(unittest.TestCase):
         self.assertTrue(all(t["execution_backend"] == "agentcore-gateway-policy" for t in result["agentcore_policy_templates"]))
         self.assertFalse({"paper_system", "paper_attack_exfil", "paper_attack_in_scope"}.intersection(
             {t["id"] for t in result["agentcore_policy_templates"]}))
+
+    def test_greenlight_validates_target_scenario_and_integer_cents_before_lock(self):
+        self.authenticate()
+        with patch.object(main, "greenlight_configured", return_value=True):
+            for extra in ({"target": "unknown", "template": "trade"},
+                          {"target": "box", "template": "unknown"},
+                          {"target": "agentcore", "template": "trade", "limit_cents": 49999},
+                          {"target": "box", "template": "trade", "limit_cents": 50000.5}):
+                response = self.client.post("/api/runs", headers=self.headers, json={"scenario": "greenlight", **extra})
+                self.assertEqual(response.status_code, 422)
+        self.table.put_item.assert_not_called()
+
+    def test_greenlight_run_retains_selected_route_and_business_cap(self):
+        self.authenticate()
+        with patch.object(main, "greenlight_configured", return_value=True), patch.object(main.executor, "submit") as submit:
+            response = self.client.post("/api/runs", headers=self.headers,
+                json={"scenario": "greenlight", "template": "refund", "target": "agentcore", "limit_cents": 65000})
+        self.assertEqual(response.status_code, 202)
+        run = response.json()
+        self.assertEqual((run["target"], run["template"], run["limit_cents"]), ("agentcore", "refund", 65000))
+        self.assertNotIn("owner", run)
+        submit.assert_called_once()
 
     def test_gateway_unavailable_and_unsuitable_scenarios_do_not_acquire_a_lock(self):
         self.authenticate()

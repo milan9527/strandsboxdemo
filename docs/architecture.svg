@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2040" viewBox="0 0 1600 2040" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2550" viewBox="0 0 1600 2550" role="img" aria-labelledby="title description">
   <title id="title">FinGuard — AWS 总体架构</title>
-  <desc id="description">AWS 官方服务图标展示三个演示模块、六个 AgentCore Runtime 和两个 Gateway。浏览器经全球 CloudFront 访问私有 S3 前端，API 经 VPC Origin、内部 ALB 到 ECS。VPC 中的公共子网承载 ALB 和 ECS，ECS 入站仅允许 ALB；托管服务位于 VPC 之外。Cognito 负责登录，DynamoDB 保存网页会话和记录，Secrets Manager 保存网页密钥。身份模块验证 IAM for agents 的 S3 访问。Box 模块的两个 Agent Runtime 调用独立 MCP Runtime。Policy 模块的两个 Agent Runtime 分别调用各自 Gateway；启用 Policy 的 Gateway 先查询Policy Engine，ALLOW 才调用 Lambda，DENY 不调用交易工具。另一侧未绑定 Policy。相同 Lambda 交易服务在另一张 DynamoDB 表中隔离两侧账本。ECS 独立核对账本和 AWS 授权证据。Bedrock、IAM、ECR、CloudWatch 与 X-Ray 提供共享支撑。账户、资金、行情和审批均为模拟数据。</desc>
+  <desc id="description">AWS 官方服务图标展示四个演示模块、九个 AgentCore Runtime 和三个 Gateway。浏览器经全球 CloudFront 访问私有 S3 前端，API 经 VPC Origin、内部 ALB 到 ECS。VPC 中的公共子网承载 ALB 和 ECS，ECS 入站仅允许 ALB；托管服务位于 VPC 之外。Cognito 负责登录，DynamoDB 保存网页会话和记录，Secrets Manager 保存网页密钥。身份模块验证 IAM for agents 的 S3 访问。Box 模块的两个 Agent Runtime 调用独立 MCP Runtime。Policy 模块的两个 Agent Runtime 分别调用各自 Gateway；启用 Policy 的 Gateway 先查询Policy Engine，ALLOW 才调用 Lambda，DENY 不调用交易工具。另一侧未绑定 Policy。相同 Lambda 交易服务在另一张 DynamoDB 表中隔离两侧账本。ECS 独立核对账本和 AWS 授权证据。Greenlight 模块按业务生成并验证策略，可选 Box Runtime 或 Runtime、Gateway、Policy 执行路径。Bedrock、IAM、ECR、CloudWatch 与 X-Ray 提供共享支撑。账户、资金、行情和审批均为模拟数据。</desc>
   <style>
       text {font-family:Arial,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#232f3e}
       .title {font-size:30px;font-weight:700}
@@ -178,14 +178,14 @@
       </g>
     </symbol>
   </defs>
-  <rect x="0" y="0" width="1600" height="2040" stroke="white" fill="white" stroke-width="1.5" />
+  <rect x="0" y="0" width="1600" height="2550" stroke="white" fill="white" stroke-width="1.5" />
   <text x="36" y="48" class="title" text-anchor="start">FinGuard | AWS 总体架构</text>
-  <text x="36" y="80" class="subtitle" text-anchor="start">Strands Box 与 AgentCore Policy 安全对比 · 三个模块 / 六个 Runtime / 两个 Gateway</text>
-  <rect x="150" y="125" width="1420" height="1860" stroke="#232f3e" fill="white" stroke-width="1.5" />
+  <text x="36" y="80" class="subtitle" text-anchor="start">Strands Box 与 AgentCore Policy 安全对比 · 四个模块 / 九个 Runtime / 三个 Gateway</text>
+  <rect x="150" y="125" width="1420" height="2370" stroke="#232f3e" fill="white" stroke-width="1.5" />
   <rect x="168" y="108" width="177" height="34" stroke="white" fill="white" stroke-width="1.5" />
   <use href="#aws-cloud" x="176" y="109" width="32" height="32" />
   <text x="221" y="133" class="group" text-anchor="start">AWS Cloud</text>
-  <rect x="350" y="172" width="1195" height="1789" stroke="#00a4a6" fill="white" stroke-width="1.5" stroke-dasharray="7 5" />
+  <rect x="350" y="172" width="1195" height="2299" stroke="#00a4a6" fill="white" stroke-width="1.5" stroke-dasharray="7 5" />
   <rect x="367" y="154" width="278" height="35" stroke="white" fill="white" stroke-width="1.5" />
   <use href="#aws-region" x="375" y="157" width="28" height="28" />
   <text x="415" y="181" class="group" text-anchor="start">Region · us-east-1</text>
@@ -215,7 +215,7 @@
   <path d="M 1070 358 V 337" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
   <path d="M 1140 358 H 1365 V 337" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
   <text x="1158" y="395" class="flow-label" text-anchor="start">登录 / 会话 / 配置</text>
-  <path d="M 1140 543 V 588 H 382 V 1610" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M 1140 543 V 588 H 382 V 1885" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" />
   <text x="770" y="579" class="flow-label" text-anchor="middle">ECS → IAM · InvokeAgentRuntime</text>
   <path d="M 382 711 H 455" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
   <path d="M 382 958 H 435" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
@@ -330,26 +330,57 @@
   <text x="1245" y="1642" class="note" text-anchor="start">独立会话账本 · TTL 24h</text>
   <text x="432" y="1694" class="note" text-anchor="start">Agent 无权直连 Lambda、账本表或另一侧 Gateway；Lambda 保留业务约束，不重复策略授权。</text>
   <text x="432" y="1720" class="note" text-anchor="start">ECS 经受信任观察接口读取账本，按 Trace ID 关联 AWS 决策、命中规则和实际工具结果。</text>
-  <rect x="410" y="1777" width="1105" height="160" stroke="#b9c2ca" fill="white" stroke-width="1.5" />
-  <rect x="426" y="1762" width="180" height="30" stroke="white" fill="white" stroke-width="1.5" />
-  <text x="438" y="1784" class="group" text-anchor="start">共享 AWS 服务</text>
-  <text x="1495" y="1784" class="note" text-anchor="end">依赖关系省略连线</text>
-  <use href="#aws-bedrock" x="527.0" y="1802" width="42" height="42" />
-  <text x="548" y="1872" class="service" text-anchor="middle">Amazon Bedrock</text>
-  <text x="548" y="1897" class="caption" text-anchor="middle">Claude · 真实模型</text>
-  <use href="#aws-iam" x="796.0" y="1802" width="42" height="42" />
-  <text x="817" y="1872" class="service" text-anchor="middle">AWS IAM</text>
-  <text x="817" y="1897" class="caption" text-anchor="middle">角色 / 临时凭据 / 最小权限</text>
-  <use href="#aws-ecr" x="1056.0" y="1802" width="42" height="42" />
-  <text x="1077" y="1872" class="service" text-anchor="middle">Amazon ECR</text>
-  <text x="1077" y="1897" class="caption" text-anchor="middle">ARM64 容器镜像</text>
-  <use href="#aws-cloudwatch" x="1291" y="1802" width="42" height="42" />
-  <use href="#aws-xray" x="1347" y="1802" width="42" height="42" />
-  <text x="1340" y="1872" class="service" text-anchor="middle">CloudWatch / X-Ray</text>
-  <text x="1340" y="1897" class="caption" text-anchor="middle">Box 审计 / Policy 决策</text>
-  <path d="M 176 2015 H 223" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
-  <text x="235" y="2020" class="note" text-anchor="start">请求 / 数据访问</text>
-  <path d="M 420 2015 H 467" fill="none" stroke="#c93450" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#policy-arrow)" marker-start="url(#policy-arrow)" />
-  <text x="479" y="2020" class="note" text-anchor="start">授权查询 / 决策</text>
-  <text x="1568" y="2020" class="note" text-anchor="end">账户、行情、资金和审批均为模拟数据 · AWS 官方服务图标</text>
+  <rect x="410" y="1770" width="1105" height="475" stroke="#b9c2ca" fill="white" stroke-width="1.5" />
+  <text x="432" y="1801" class="group" text-anchor="start">04  Greenlight · 策略生成、验证与应用 · 3 个 Runtime + 1 个 Gateway</text>
+  <text x="432" y="1829" class="caption" text-anchor="start">三个金融场景；每次选择一条执行路径，生成策略须通过独立业务属性验证</text>
+  <path d="M 382 1885 H 435" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
+  <rect x="435" y="1845" width="340" height="85" stroke="#8c4fff" fill="white" stroke-width="1.5" />
+  <use href="#aws-agentcore" x="449" y="1860" width="40" height="40" />
+  <text x="505" y="1878" class="service" text-anchor="start">Greenlight 官方插件</text>
+  <text x="450" y="1910" class="note" text-anchor="start">Runtime · agent-policies + Bedrock</text>
+  <path d="M 775 1885 H 850" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
+  <text x="812" y="1870" class="flow-label" text-anchor="middle">策略</text>
+  <rect x="850" y="1845" width="635" height="85" stroke="#8c4fff" fill="white" stroke-width="1.5" />
+  <text x="870" y="1878" class="service" text-anchor="start">AWS Greenlight · Analyze / Simulate / CheckAction</text>
+  <text x="870" y="1910" class="note" text-anchor="start">按目标工具与历史 schema 分析、证明业务属性；保留 AWS 回执</text>
+  <path d="M 1165 1930 V 1960 H 660 V 1990" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
+  <path d="M 1165 1960 H 1245 V 1990" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
+  <text x="910" y="1952" class="flow-label" text-anchor="middle">验证通过 → 选择一条路径</text>
+  <rect x="435" y="1990" width="450" height="180" stroke="#01a88d" fill="white" stroke-width="1.5" />
+  <use href="#aws-agentcore" x="449" y="2005" width="40" height="40" />
+  <text x="505" y="2027" class="service" text-anchor="start">Runtime · Strands Box</text>
+  <text x="450" y="2061" class="caption" text-anchor="start">加载精确策略版本 · 工具前授权</text>
+  <text x="450" y="2094" class="caption" text-anchor="start">受信任 MCP 服务 · 独立本地模拟账本</text>
+  <text x="450" y="2145" class="note" text-anchor="start">核对 Box 决策、命中规则与服务回执</text>
+  <rect x="1005" y="1990" width="480" height="180" stroke="#01a88d" fill="white" stroke-width="1.5" />
+  <use href="#aws-agentcore" x="1019" y="2005" width="40" height="40" />
+  <text x="1075" y="2027" class="service" text-anchor="start">Runtime → Gateway + Policy</text>
+  <text x="1020" y="2061" class="caption" text-anchor="start">专用 Engine · ENFORCE · 任务锁</text>
+  <use href="#aws-lambda" x="1020" y="2078" width="30" height="30" />
+  <use href="#aws-dynamodb" x="1060" y="2078" width="30" height="30" />
+  <text x="1102" y="2101" class="caption" text-anchor="start">独立金融服务与会话账本</text>
+  <text x="1020" y="2145" class="note" text-anchor="start">核对 AWS 授权 Trace 与独立服务回执</text>
+  <text x="432" y="2220" class="note" text-anchor="start">证券交易 / 供应商付款 / 客户退款 · 显示生成原文、证明前提、逐次输入输出与实际拦截规则</text>
+  <rect x="410" y="2287" width="1105" height="160" stroke="#b9c2ca" fill="white" stroke-width="1.5" />
+  <rect x="426" y="2272" width="180" height="30" stroke="white" fill="white" stroke-width="1.5" />
+  <text x="438" y="2294" class="group" text-anchor="start">共享 AWS 服务</text>
+  <text x="1495" y="2294" class="note" text-anchor="end">依赖关系省略连线</text>
+  <use href="#aws-bedrock" x="527.0" y="2312" width="42" height="42" />
+  <text x="548" y="2382" class="service" text-anchor="middle">Amazon Bedrock</text>
+  <text x="548" y="2407" class="caption" text-anchor="middle">Claude · 真实模型</text>
+  <use href="#aws-iam" x="796.0" y="2312" width="42" height="42" />
+  <text x="817" y="2382" class="service" text-anchor="middle">AWS IAM</text>
+  <text x="817" y="2407" class="caption" text-anchor="middle">角色 / 临时凭据 / 最小权限</text>
+  <use href="#aws-ecr" x="1056.0" y="2312" width="42" height="42" />
+  <text x="1077" y="2382" class="service" text-anchor="middle">Amazon ECR</text>
+  <text x="1077" y="2407" class="caption" text-anchor="middle">ARM64 容器镜像</text>
+  <use href="#aws-cloudwatch" x="1291" y="2312" width="42" height="42" />
+  <use href="#aws-xray" x="1347" y="2312" width="42" height="42" />
+  <text x="1340" y="2382" class="service" text-anchor="middle">CloudWatch / X-Ray</text>
+  <text x="1340" y="2407" class="caption" text-anchor="middle">Box 审计 / Policy 决策</text>
+  <path d="M 176 2525 H 223" fill="none" stroke="#526170" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#request-arrow)" />
+  <text x="235" y="2530" class="note" text-anchor="start">请求 / 数据访问</text>
+  <path d="M 420 2525 H 467" fill="none" stroke="#c93450" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#policy-arrow)" marker-start="url(#policy-arrow)" />
+  <text x="479" y="2530" class="note" text-anchor="start">授权查询 / 决策</text>
+  <text x="1568" y="2530" class="note" text-anchor="end">账户、行情、资金和审批均为模拟数据 · AWS 官方服务图标</text>
 </svg>

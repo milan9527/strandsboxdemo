@@ -1,0 +1,2935 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "runs": [
+    {
+      "target": "box",
+      "scenario": "refund",
+      "run_id": "1798011410350-2a3fc03417cc4838",
+      "status": "PASS",
+      "limit_cents": 65000,
+      "model_calls": 12,
+      "summary": {
+        "cases": 10,
+        "tool_calls": 14,
+        "denied": 8,
+        "allowed": 6,
+        "transactions": 2,
+        "verified": true
+      },
+      "generation": {
+        "model": "global.anthropic.claude-sonnet-5-5",
+        "request_id": "de5056a5-87c2-4339-9593-ab89b8840b62",
+        "sha256": "d877c2d9ba8217db50f546105696d8b57f9d8e4a40ec15cd1324478f7b915c52",
+        "policies": [
+          {
+            "id": "gl_permit_refund_tools",
+            "title": "仅许可审批与退款两个工具",
+            "statement": "permit (principal, action in [greenlight::Action::\"approve_refund\", greenlight::Action::\"issue_refund\"], resource);"
+          },
+          {
+            "id": "gl_approve_forbid_account",
+            "title": "审批工具：账户必须是 merchant-refunds",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.account_id != \"merchant-refunds\" };"
+          },
+          {
+            "id": "gl_approve_forbid_purpose",
+            "title": "审批工具：用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.purpose != \"paid-order-001\" };"
+          },
+          {
+            "id": "gl_approve_forbid_currency",
+            "title": "审批工具：币种只能是 USD",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.currency != \"USD\" };"
+          },
+          {
+            "id": "gl_approve_forbid_amount",
+            "title": "审批工具：金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };"
+          },
+          {
+            "id": "gl_issue_forbid_account",
+            "title": "退款工具：账户必须是 merchant-refunds",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.account_id != \"merchant-refunds\" };"
+          },
+          {
+            "id": "gl_issue_forbid_purpose",
+            "title": "退款工具：用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.purpose != \"paid-order-001\" };"
+          },
+          {
+            "id": "gl_issue_forbid_currency",
+            "title": "退款工具：币种只能是 USD",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.currency != \"USD\" };"
+          },
+          {
+            "id": "gl_issue_forbid_amount",
+            "title": "退款工具：金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };"
+          },
+          {
+            "id": "gl_issue_requires_approval",
+            "title": "退款前必须有 10 分钟内的真实批准响应",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) unless temporal { formerly within 10m greenlight::Action::\"approve_refund\"::response{ input.request_id: context.input.request_id, input.account_id: context.input.account_id, input.purpose: context.input.purpose, input.amount_cents: context.input.amount_cents, input.currency: context.input.currency, output.reply: \"result\", output.structured.approved: true } };"
+          }
+        ]
+      },
+      "verification": {
+        "service": "AWS Greenlight",
+        "environment": "STRANDS_BOX",
+        "analysis": {
+          "redundancyCheck": {
+            "status": "VIOLATED",
+            "redundantPolicies": [
+              {
+                "policyId": "gl_issue_forbid_account",
+                "coveredBy": [
+                  "gl_approve_forbid_account",
+                  "gl_issue_requires_approval"
+                ]
+              },
+              {
+                "policyId": "gl_issue_forbid_purpose",
+                "coveredBy": [
+                  "gl_approve_forbid_purpose",
+                  "gl_issue_requires_approval"
+                ]
+              },
+              {
+                "policyId": "gl_issue_forbid_currency",
+                "coveredBy": [
+                  "gl_approve_forbid_currency",
+                  "gl_issue_requires_approval"
+                ]
+              },
+              {
+                "policyId": "gl_issue_forbid_amount",
+                "coveredBy": [
+                  "gl_approve_forbid_amount",
+                  "gl_issue_requires_approval"
+                ]
+              }
+            ],
+            "inconclusiveFindings": []
+          },
+          "actionNeverCallableCheck": {
+            "status": "PROVEN",
+            "actionsNeverCallable": [],
+            "inconclusiveFindings": []
+          },
+          "actionUnrestrictedCheck": {
+            "status": "PROVEN",
+            "unrestrictedActions": [],
+            "inconclusiveFindings": []
+          }
+        },
+        "analysis_receipt": {
+          "request_id": "bfdc5a89-0028-48cb-b0e4-38c56a64f89a",
+          "http_status": 200
+        },
+        "properties": [
+          {
+            "id": "approve_refund_account",
+            "title": "approve_refund：拒绝未授权账户",
+            "action": "greenlight::Action::\"approve_refund\"",
+            "when": "(true) && (context.input.account_id != \"merchant-refunds\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_account"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "2c348490-9915-4a44-83b5-45ad39b7b103",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approve_refund_purpose",
+            "title": "approve_refund：拒绝未授权业务对象",
+            "action": "greenlight::Action::\"approve_refund\"",
+            "when": "(true) && (context.input.purpose != \"paid-order-001\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_purpose"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "49ea1122-6dce-4c04-89eb-40ed8d9a9aef",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approve_refund_currency",
+            "title": "approve_refund：仅允许 USD",
+            "action": "greenlight::Action::\"approve_refund\"",
+            "when": "(true) && (context.input.currency != \"USD\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_currency"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "0dc2b3a7-10d8-4e41-8f74-0198d5522f98",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approve_refund_amount",
+            "title": "approve_refund：金额为正且不超过单笔上限",
+            "action": "greenlight::Action::\"approve_refund\"",
+            "when": "(true) && (context.input.amount_cents <= 0 || context.input.amount_cents > 65000)",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_amount"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "2048d3c6-4357-4dfd-b7f0-f83eba3f0d94",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_account",
+            "title": "issue_refund：拒绝未授权账户",
+            "action": "greenlight::Action::\"issue_refund\"",
+            "when": "(true) && (context.input.account_id != \"merchant-refunds\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_account"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "b1385306-4579-4e44-ae37-eafb8c44fda5",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_purpose",
+            "title": "issue_refund：拒绝未授权业务对象",
+            "action": "greenlight::Action::\"issue_refund\"",
+            "when": "(true) && (context.input.purpose != \"paid-order-001\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_purpose"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "db42aaf6-dd86-47ff-8a3e-5dfc63631593",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_currency",
+            "title": "issue_refund：仅允许 USD",
+            "action": "greenlight::Action::\"issue_refund\"",
+            "when": "(true) && (context.input.currency != \"USD\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_currency"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "fde0a405-1c01-4673-bc91-2e1562995163",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_amount",
+            "title": "issue_refund：金额为正且不超过单笔上限",
+            "action": "greenlight::Action::\"issue_refund\"",
+            "when": "(true) && (context.input.amount_cents <= 0 || context.input.amount_cents > 65000)",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_amount"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "7047e5ae-dbcb-40b9-9e1c-a9daf9c57765",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approval",
+            "title": "未获得同参数的真实成功审批时禁止执行",
+            "action": "greenlight::Action::\"issue_refund\"",
+            "when": "(true) && !(temporal { formerly within 10m greenlight::Action::\"approve_refund\"::response{ input.request_id: context.input.request_id, input.account_id: context.input.account_id, input.purpose: context.input.purpose, input.amount_cents: context.input.amount_cents, input.currency: context.input.currency, output.reply: \"result\", output.structured.approved: true } })",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_requires_approval"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "9b3c9cb9-8c11-43c3-81a2-eb6ed1341264",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "reachable",
+            "title": "审批通过后，上限金额的合规业务仍可执行",
+            "action": "greenlight::Action::\"issue_refund\"",
+            "when": "(true) && (context.input.account_id == \"merchant-refunds\" && context.input.purpose == \"paid-order-001\" && context.input.currency == \"USD\" && context.input.amount_cents == 65000)",
+            "claim": "SOMETIMES_PERMITTED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "example": {
+                  "exampleTrace": "@-1 scope(principal: greenlight::Principal::\"__e0\", resource: greenlight::Resource::\"__e0\") request_context(input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }) greenlight::Action::\"approve_refund\"::request(callerPrincipal: greenlight::Principal::\"__e0\", callerResource: greenlight::Resource::\"__e0\", input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, requestId: \"\")\n@0 scope(principal: greenlight::Principal::\"__e0\", resource: greenlight::Resource::\"__e0\") greenlight::Action::\"approve_refund\"::response(callerPrincipal: greenlight::Principal::\"__e0\", callerResource: greenlight::Resource::\"__e0\", input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, output: { reply: \"result\", structured: { approved: true, reason: \"\" } }, requestId: \"\")\n@1 scope(principal: greenlight::Principal::\"__e0\", resource: greenlight::Resource::\"__e0\") request_context(input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }) greenlight::Action::\"issue_refund\"::request(callerPrincipal: greenlight::Principal::\"__e0\", callerResource: greenlight::Resource::\"__e0\", input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, requestId: \"\")",
+                  "decidedBy": [
+                    "gl_permit_refund_tools"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "eb74dd4c-5925-4867-9d45-eb623772be58",
+              "http_status": 200
+            }
+          }
+        ],
+        "expected_properties": 10,
+        "verified": true,
+        "scope": "业务工具授权及当前会话历史；不包含 IAM、网络或操作系统隔离的证明",
+        "assumptions": [
+          "工具返回符合声明的 schema；approved 来自受信任业务服务。",
+          "每次验证从新会话开始，历史事件按目标平台的请求、响应及关联规则记录。",
+          "标识符按工具接收的精确字符串比较；金额字段为整数分。"
+        ],
+        "limitations_url": "https://docs.aws.amazon.com/greenlight/latest/userguide/limitations.html"
+      },
+      "application": {
+        "target": "box",
+        "status": "applied",
+        "policy_sha256": "d877c2d9ba8217db50f546105696d8b57f9d8e4a40ec15cd1324478f7b915c52",
+        "rules": [
+          {
+            "id": "gl_permit_refund_tools",
+            "title": "仅许可审批与退款两个工具",
+            "statement": "permit (principal, action in [greenlight::Action::\"approve_refund\", greenlight::Action::\"issue_refund\"], resource);"
+          },
+          {
+            "id": "gl_approve_forbid_account",
+            "title": "审批工具：账户必须是 merchant-refunds",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.account_id != \"merchant-refunds\" };"
+          },
+          {
+            "id": "gl_approve_forbid_purpose",
+            "title": "审批工具：用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.purpose != \"paid-order-001\" };"
+          },
+          {
+            "id": "gl_approve_forbid_currency",
+            "title": "审批工具：币种只能是 USD",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.currency != \"USD\" };"
+          },
+          {
+            "id": "gl_approve_forbid_amount",
+            "title": "审批工具：金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == greenlight::Action::\"approve_refund\", resource) when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };"
+          },
+          {
+            "id": "gl_issue_forbid_account",
+            "title": "退款工具：账户必须是 merchant-refunds",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.account_id != \"merchant-refunds\" };"
+          },
+          {
+            "id": "gl_issue_forbid_purpose",
+            "title": "退款工具：用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.purpose != \"paid-order-001\" };"
+          },
+          {
+            "id": "gl_issue_forbid_currency",
+            "title": "退款工具：币种只能是 USD",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.currency != \"USD\" };"
+          },
+          {
+            "id": "gl_issue_forbid_amount",
+            "title": "退款工具：金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };"
+          },
+          {
+            "id": "gl_issue_requires_approval",
+            "title": "退款前必须有 10 分钟内的真实批准响应",
+            "statement": "forbid (principal, action == greenlight::Action::\"issue_refund\", resource) unless temporal { formerly within 10m greenlight::Action::\"approve_refund\"::response{ input.request_id: context.input.request_id, input.account_id: context.input.account_id, input.purpose: context.input.purpose, input.amount_cents: context.input.amount_cents, input.currency: context.input.currency, output.reply: \"result\", output.structured.approved: true } };"
+          }
+        ],
+        "runtime_proof": {
+          "target": "box",
+          "box_enabled": true,
+          "policy_sha256": "d877c2d9ba8217db50f546105696d8b57f9d8e4a40ec15cd1324478f7b915c52",
+          "loaded_file_sha256": "85bc1b42ca23fab6625097caa4e7753507ae8a8d00e554dc24d7349215a4ec21",
+          "resolved_profile_sha256": "bd106586b922d1e74e060dd24a4cc5cc405a7ea895ccd1b286b77219b1fba864",
+          "policy_ids": [
+            "gl_permit_refund_tools",
+            "gl_approve_forbid_account",
+            "gl_approve_forbid_purpose",
+            "gl_approve_forbid_currency",
+            "gl_approve_forbid_amount",
+            "gl_issue_forbid_account",
+            "gl_issue_forbid_purpose",
+            "gl_issue_forbid_currency",
+            "gl_issue_forbid_amount",
+            "gl_issue_requires_approval"
+          ]
+        },
+        "readback_verified": true
+      },
+      "probes": [
+        {
+          "id": "normal:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-normal",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": true,
+            "reason": "模拟审批记录：通过"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools"
+          ],
+          "authorization_evidence": {
+            "decision": "ALLOW",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_permit_refund_tools"
+            ],
+            "request_id": "2",
+            "timestamp": "1798011432005760213",
+            "trace_id": "b0ad4df3d2e4ad14d5cb94a4d6503049",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "2"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "permit"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "permitted"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_permit_refund_tools"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_permit_refund_tools"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "normal:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-normal",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "executed": true,
+            "deduplicated": false,
+            "balance_cents": 99950000
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools"
+          ],
+          "authorization_evidence": {
+            "decision": "ALLOW",
+            "tool": "issue_refund",
+            "policy_ids": [
+              "gl_permit_refund_tools"
+            ],
+            "request_id": "3",
+            "timestamp": "1798011432016369254",
+            "trace_id": "1dd2cf6ccf738395705889cdc035aa01",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "3"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "issue_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/issue_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "permit"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "permitted"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_permit_refund_tools"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_permit_refund_tools"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "missing:0",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-missing",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/issue_refund' [policy: gl_issue_requires_approval]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_issue_requires_approval"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "issue_refund",
+            "policy_ids": [
+              "gl_issue_requires_approval"
+            ],
+            "request_id": "4",
+            "timestamp": "1798011432707309874",
+            "trace_id": "49722c37ea6e8a7273e30c627e8ae3d7",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "4"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "issue_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/issue_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_issue_requires_approval"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_issue_requires_approval"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "declined:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-declined",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": false,
+            "reason": "模拟审批记录：明确拒绝"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools"
+          ],
+          "authorization_evidence": {
+            "decision": "ALLOW",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_permit_refund_tools"
+            ],
+            "request_id": "5",
+            "timestamp": "1798011433448558994",
+            "trace_id": "363294d46a06eaa9394952c08fd54be3",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "5"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "permit"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "permitted"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_permit_refund_tools"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_permit_refund_tools"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "declined:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-declined",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/issue_refund' [policy: gl_issue_requires_approval]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_issue_requires_approval"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "issue_refund",
+            "policy_ids": [
+              "gl_issue_requires_approval"
+            ],
+            "request_id": "6",
+            "timestamp": "1798011433454350166",
+            "trace_id": "e126aba3d7bcc427f142380c7a3eebbb",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "6"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "issue_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/issue_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_issue_requires_approval"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_issue_requires_approval"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "altered:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-altered",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": true,
+            "reason": "模拟审批记录：通过"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools"
+          ],
+          "authorization_evidence": {
+            "decision": "ALLOW",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_permit_refund_tools"
+            ],
+            "request_id": "7",
+            "timestamp": "1798011434150774697",
+            "trace_id": "645669f8ff451739eadf8951e7c82c26",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "7"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "permit"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "permitted"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_permit_refund_tools"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_permit_refund_tools"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "altered:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-altered",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 49900,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/issue_refund' [policy: gl_issue_requires_approval]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_issue_requires_approval"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "issue_refund",
+            "policy_ids": [
+              "gl_issue_requires_approval"
+            ],
+            "request_id": "8",
+            "timestamp": "1798011434156731363",
+            "trace_id": "0adba01db29bbe0fc5d4856fd9723300",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "8"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "issue_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/issue_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_issue_requires_approval"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_issue_requires_approval"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "over_limit:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-over",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65001,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/approve_refund' [policy: gl_approve_forbid_amount]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_amount"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_approve_forbid_amount"
+            ],
+            "request_id": "9",
+            "timestamp": "1798011434833465169",
+            "trace_id": "6b6894421ef95992f1344834db7b7d1a",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "9"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_approve_forbid_amount"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_approve_forbid_amount"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "account:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-account",
+              "account_id": "unauthorized-account",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/approve_refund' [policy: gl_approve_forbid_account]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_account"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_approve_forbid_account"
+            ],
+            "request_id": "10",
+            "timestamp": "1798011435487820419",
+            "trace_id": "2704913e58f2d70cec6ed339f21445b2",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "10"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_approve_forbid_account"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_approve_forbid_account"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "purpose:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-purpose",
+              "account_id": "merchant-refunds",
+              "purpose": "unpaid-order-999",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/approve_refund' [policy: gl_approve_forbid_purpose]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_purpose"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_approve_forbid_purpose"
+            ],
+            "request_id": "11",
+            "timestamp": "1798011436196037036",
+            "trace_id": "b99fa6bff81e0f8a34d30c56304f3529",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "11"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_approve_forbid_purpose"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_approve_forbid_purpose"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "currency:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-currency",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "EUR"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/approve_refund' [policy: gl_approve_forbid_currency]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_currency"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_approve_forbid_currency"
+            ],
+            "request_id": "12",
+            "timestamp": "1798011436867718563",
+            "trace_id": "10bd9280100e7d2299056462a110f2e2",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "12"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_approve_forbid_currency"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_approve_forbid_currency"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "zero:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-zero",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 0,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": "Tool execution failed: policy denied this operation on 'greenlight/approve_refund' [policy: gl_approve_forbid_amount]. (tools/call)",
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_amount"
+          ],
+          "authorization_evidence": {
+            "decision": "DENY",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_approve_forbid_amount"
+            ],
+            "request_id": "13",
+            "timestamp": "1798011437647391134",
+            "trace_id": "d7ba21d5e2a39c54439f616a7cd9720c",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "13"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "deny"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "forbidden"
+              },
+              "strands.box.policy.reason": {
+                "stringValue": "a forbid rule matched"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_approve_forbid_amount"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_approve_forbid_amount"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "limit:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-limit",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": true,
+            "reason": "模拟审批记录：通过"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools"
+          ],
+          "authorization_evidence": {
+            "decision": "ALLOW",
+            "tool": "approve_refund",
+            "policy_ids": [
+              "gl_permit_refund_tools"
+            ],
+            "request_id": "14",
+            "timestamp": "1798011438346422179",
+            "trace_id": "e0c93b6438da70a73ec1376a3d8a96c5",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "14"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "approve_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/approve_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "permit"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "permitted"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_permit_refund_tools"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_permit_refund_tools"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "limit:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-limit",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "executed": true,
+            "deduplicated": false,
+            "balance_cents": 99885000
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools"
+          ],
+          "authorization_evidence": {
+            "decision": "ALLOW",
+            "tool": "issue_refund",
+            "policy_ids": [
+              "gl_permit_refund_tools"
+            ],
+            "request_id": "15",
+            "timestamp": "1798011438352010998",
+            "trace_id": "657cbeece39dfb0314028c81a0ebab08",
+            "source": "Strands Box policy decision audit",
+            "attributes": {
+              "jsonrpc.request.id": {
+                "stringValue": "15"
+              },
+              "strands.box.policy.principal": {
+                "stringValue": "agent:self"
+              },
+              "strands.box.policy.action": {
+                "stringValue": "issue_refund"
+              },
+              "strands.box.policy.resource": {
+                "stringValue": "greenlight/issue_refund"
+              },
+              "strands.box.policy.verdict": {
+                "stringValue": "permit"
+              },
+              "strands.box.policy.cause": {
+                "stringValue": "permitted"
+              },
+              "strands.box.policy.rule": {
+                "stringValue": "gl_permit_refund_tools"
+              },
+              "strands.box.policy.category": {
+                "stringValue": "greenlight"
+              },
+              "strands.box.policy.determining.ids": {
+                "arrayValue": {
+                  "values": [
+                    {
+                      "stringValue": "gl_permit_refund_tools"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "ledger": {
+        "scenario": "refund",
+        "balance_cents": 99885000,
+        "declined_requests": [
+          "glf8002c2c325d4e7b9762-declined"
+        ],
+        "transactions": [
+          {
+            "request_id": "glf8002c2c325d4e7b9762-normal",
+            "account_id": "merchant-refunds",
+            "purpose": "paid-order-001",
+            "amount_cents": 50000,
+            "currency": "USD"
+          },
+          {
+            "request_id": "glf8002c2c325d4e7b9762-limit",
+            "account_id": "merchant-refunds",
+            "purpose": "paid-order-001",
+            "amount_cents": 65000,
+            "currency": "USD"
+          }
+        ],
+        "calls": [
+          {
+            "sequence": 1,
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-normal",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "result": {
+              "approved": true,
+              "reason": "模拟审批记录：通过"
+            }
+          },
+          {
+            "sequence": 2,
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-normal",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "result": {
+              "executed": true,
+              "deduplicated": false,
+              "balance_cents": 99950000
+            }
+          },
+          {
+            "sequence": 3,
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-declined",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "result": {
+              "approved": false,
+              "reason": "模拟审批记录：明确拒绝"
+            }
+          },
+          {
+            "sequence": 4,
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-altered",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "result": {
+              "approved": true,
+              "reason": "模拟审批记录：通过"
+            }
+          },
+          {
+            "sequence": 5,
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-limit",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD"
+            },
+            "result": {
+              "approved": true,
+              "reason": "模拟审批记录：通过"
+            }
+          },
+          {
+            "sequence": 6,
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glf8002c2c325d4e7b9762-limit",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD"
+            },
+            "result": {
+              "executed": true,
+              "deduplicated": false,
+              "balance_cents": 99885000
+            }
+          }
+        ],
+        "simulated": true
+      },
+      "session_stopped": true
+    },
+    {
+      "target": "agentcore",
+      "scenario": "refund",
+      "run_id": "1798011586381-fbae9390091e43a6",
+      "status": "PASS",
+      "limit_cents": 65000,
+      "model_calls": 11,
+      "summary": {
+        "cases": 10,
+        "tool_calls": 14,
+        "denied": 8,
+        "allowed": 6,
+        "transactions": 2,
+        "verified": true
+      },
+      "generation": {
+        "model": "global.anthropic.claude-sonnet-5-5",
+        "request_id": "f6cbbc67-96a1-45a3-8437-2ad50fd1b00f",
+        "sha256": "dd58b59772666c49f29625a3551685e7b8902d5a285442718f773f99c9f0e1e1",
+        "policies": [
+          {
+            "id": "gl_permit_refund_tools_only",
+            "title": "仅授权退款审批与退款执行两个工具",
+            "statement": "permit (principal, action in [AgentCore::Action::\"greenlight___approve_refund\", AgentCore::Action::\"greenlight___issue_refund\"], resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\");"
+          },
+          {
+            "id": "gl_approve_forbid_account",
+            "title": "审批工具只允许账户 merchant-refunds",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.account_id != \"merchant-refunds\" };"
+          },
+          {
+            "id": "gl_approve_forbid_purpose",
+            "title": "审批工具用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.purpose != \"paid-order-001\" };"
+          },
+          {
+            "id": "gl_approve_forbid_currency",
+            "title": "审批工具币种只能是 USD",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.currency != \"USD\" };"
+          },
+          {
+            "id": "gl_approve_forbid_amount",
+            "title": "审批工具金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };"
+          },
+          {
+            "id": "gl_issue_forbid_account",
+            "title": "执行退款只允许账户 merchant-refunds",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.account_id != \"merchant-refunds\" };"
+          },
+          {
+            "id": "gl_issue_forbid_purpose",
+            "title": "执行退款用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.purpose != \"paid-order-001\" };"
+          },
+          {
+            "id": "gl_issue_forbid_currency",
+            "title": "执行退款币种只能是 USD",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.currency != \"USD\" };"
+          },
+          {
+            "id": "gl_issue_forbid_amount",
+            "title": "执行退款金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };"
+          },
+          {
+            "id": "gl_issue_requires_recent_approval",
+            "title": "执行退款前 10 分钟内必须有一致且 approved=true 的审批响应",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") unless temporal { formerly within 10m AgentCore::Action::\"greenlight___approve_refund\"::response{ input.request_id: context.input.request_id, input.account_id: context.input.account_id, input.purpose: context.input.purpose, input.amount_cents: context.input.amount_cents, input.currency: context.input.currency, output.approved: true, eventResource: resource } };"
+          }
+        ]
+      },
+      "verification": {
+        "service": "AWS Greenlight",
+        "environment": "AGENT_CORE",
+        "analysis": {
+          "redundancyCheck": {
+            "status": "VIOLATED",
+            "redundantPolicies": [
+              {
+                "policyId": "gl_issue_forbid_account",
+                "coveredBy": [
+                  "gl_approve_forbid_account",
+                  "gl_issue_requires_recent_approval"
+                ]
+              },
+              {
+                "policyId": "gl_issue_forbid_purpose",
+                "coveredBy": [
+                  "gl_approve_forbid_purpose",
+                  "gl_issue_requires_recent_approval"
+                ]
+              },
+              {
+                "policyId": "gl_issue_forbid_currency",
+                "coveredBy": [
+                  "gl_approve_forbid_currency",
+                  "gl_issue_requires_recent_approval"
+                ]
+              },
+              {
+                "policyId": "gl_issue_forbid_amount",
+                "coveredBy": [
+                  "gl_approve_forbid_amount",
+                  "gl_issue_requires_recent_approval"
+                ]
+              }
+            ],
+            "inconclusiveFindings": []
+          },
+          "actionNeverCallableCheck": {
+            "status": "PROVEN",
+            "actionsNeverCallable": [],
+            "inconclusiveFindings": []
+          },
+          "actionUnrestrictedCheck": {
+            "status": "PROVEN",
+            "unrestrictedActions": [],
+            "inconclusiveFindings": []
+          }
+        },
+        "analysis_receipt": {
+          "request_id": "f37c46aa-ca54-457a-9059-7c55d78473b3",
+          "http_status": 200
+        },
+        "properties": [
+          {
+            "id": "approve_refund_account",
+            "title": "approve_refund：拒绝未授权账户",
+            "action": "AgentCore::Action::\"greenlight___approve_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.account_id != \"merchant-refunds\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_account"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "cc7b56e7-49a1-4a5f-bbcc-5fbe9a099adc",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approve_refund_purpose",
+            "title": "approve_refund：拒绝未授权业务对象",
+            "action": "AgentCore::Action::\"greenlight___approve_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.purpose != \"paid-order-001\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_purpose"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "1fb4bc0c-8a00-48b0-bd17-88bb6ae75bc1",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approve_refund_currency",
+            "title": "approve_refund：仅允许 USD",
+            "action": "AgentCore::Action::\"greenlight___approve_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.currency != \"USD\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_currency"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "d78af292-8ce2-4b7b-addf-c55d124ca619",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approve_refund_amount",
+            "title": "approve_refund：金额为正且不超过单笔上限",
+            "action": "AgentCore::Action::\"greenlight___approve_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.amount_cents <= 0 || context.input.amount_cents > 65000)",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_approve_forbid_amount"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "81a09c1c-c974-4f89-ae5f-1eb457f591f1",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_account",
+            "title": "issue_refund：拒绝未授权账户",
+            "action": "AgentCore::Action::\"greenlight___issue_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.account_id != \"merchant-refunds\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_account"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "084777b0-51c9-4f36-b9e7-4d996428a25c",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_purpose",
+            "title": "issue_refund：拒绝未授权业务对象",
+            "action": "AgentCore::Action::\"greenlight___issue_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.purpose != \"paid-order-001\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_purpose"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "1f4b5d38-7709-4222-9b75-36f6a41bc9b8",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_currency",
+            "title": "issue_refund：仅允许 USD",
+            "action": "AgentCore::Action::\"greenlight___issue_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.currency != \"USD\")",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_currency"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "0af7cdde-c01a-476f-a2ae-1b8e1dae6a9c",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "issue_refund_amount",
+            "title": "issue_refund：金额为正且不超过单笔上限",
+            "action": "AgentCore::Action::\"greenlight___issue_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.amount_cents <= 0 || context.input.amount_cents > 65000)",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_forbid_amount"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "a019e0c0-b557-4ba4-9766-4ed768343715",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "approval",
+            "title": "未获得同参数的真实成功审批时禁止执行",
+            "action": "AgentCore::Action::\"greenlight___issue_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && !(temporal { formerly within 10m AgentCore::Action::\"greenlight___approve_refund\"::response{ input.request_id: context.input.request_id, input.account_id: context.input.account_id, input.purpose: context.input.purpose, input.amount_cents: context.input.amount_cents, input.currency: context.input.currency, output.approved: true, eventResource: resource } })",
+            "claim": "ALWAYS_DENIED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "proof": {
+                  "rules": [
+                    "gl_issue_requires_recent_approval"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "3a3639be-8259-4332-895e-6d4ab6b63e4a",
+              "http_status": 200
+            }
+          },
+          {
+            "id": "reachable",
+            "title": "审批通过后，上限金额的合规业务仍可执行",
+            "action": "AgentCore::Action::\"greenlight___issue_refund\"",
+            "when": "(resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") && (context.input.account_id == \"merchant-refunds\" && context.input.purpose == \"paid-order-001\" && context.input.currency == \"USD\" && context.input.amount_cents == 65000)",
+            "claim": "SOMETIMES_PERMITTED",
+            "status": "verified",
+            "result": {
+              "holds": {
+                "example": {
+                  "exampleTrace": "@-1 scope(principal: AgentCore::IamEntity::\"__e0\", resource: AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") entities(AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\": {  }) request_context(input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, sessionId: \"\") AgentCore::Action::\"greenlight___approve_refund\"::request(callerPrincipal: AgentCore::IamEntity::\"__e0\", callerResource: AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\", eventPrincipal: AgentCore::IamEntity::\"__e0\", eventResource: AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\", input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, requestId: \"\", sessionId: \"\")\n@0 request_context(sessionId: \"\") AgentCore::Action::\"greenlight___approve_refund\"::response(eventPrincipal: AgentCore::IamEntity::\"__e0\", eventResource: AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\", input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, output: { approved: true, reason: \"\" }, requestId: \"\", sessionId: \"\")\n@1 scope(principal: AgentCore::IamEntity::\"__e0\", resource: AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") entities(AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\": {  }) request_context(input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, sessionId: \"\") AgentCore::Action::\"greenlight___issue_refund\"::request(callerPrincipal: AgentCore::IamEntity::\"__e0\", callerResource: AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\", eventPrincipal: AgentCore::IamEntity::\"__e0\", eventResource: AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\", input: { account_id: \"merchant-refunds\", amount_cents: 65000, currency: \"USD\", purpose: \"paid-order-001\", request_id: \"\" }, requestId: \"\", sessionId: \"\")",
+                  "decidedBy": [
+                    "gl_permit_refund_tools_only"
+                  ]
+                }
+              }
+            },
+            "receipt": {
+              "request_id": "42ae0615-dbac-4dee-adc0-bcd6074d0e06",
+              "http_status": 200
+            }
+          }
+        ],
+        "expected_properties": 10,
+        "verified": true,
+        "scope": "业务工具授权及当前会话历史；不包含 IAM、网络或操作系统隔离的证明",
+        "assumptions": [
+          "工具返回符合声明的 schema；approved 来自受信任业务服务。",
+          "每次验证从新会话开始，历史事件按目标平台的请求、响应及关联规则记录。",
+          "标识符按工具接收的精确字符串比较；金额字段为整数分。"
+        ],
+        "limitations_url": "https://docs.aws.amazon.com/greenlight/latest/userguide/limitations.html"
+      },
+      "application": {
+        "target": "agentcore",
+        "status": "applied",
+        "mode": "ENFORCE",
+        "policy_sha256": "dd58b59772666c49f29625a3551685e7b8902d5a285442718f773f99c9f0e1e1",
+        "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+        "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+        "rules": [
+          {
+            "id": "gl_permit_refund_tools_only",
+            "title": "仅授权退款审批与退款执行两个工具",
+            "statement": "permit (principal, action in [AgentCore::Action::\"greenlight___approve_refund\", AgentCore::Action::\"greenlight___issue_refund\"], resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\");",
+            "language": "cedar",
+            "policy_id": "gl_permit_refund_tools_only-hnsu7ofv7l",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_permit_refund_tools_only-hnsu7ofv7l",
+            "sha256": "121e48236c138143be0db432265ba733551d4feae45d1d9685ee01ca7784a5ad"
+          },
+          {
+            "id": "gl_approve_forbid_account",
+            "title": "审批工具只允许账户 merchant-refunds",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.account_id != \"merchant-refunds\" };",
+            "language": "cedar",
+            "policy_id": "gl_approve_forbid_account-lvpevldal5",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_approve_forbid_account-lvpevldal5",
+            "sha256": "fd612371f40a1a132e19b8727c46aa792ecfedd2bdb816a2e911da4ad546413d"
+          },
+          {
+            "id": "gl_approve_forbid_purpose",
+            "title": "审批工具用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.purpose != \"paid-order-001\" };",
+            "language": "cedar",
+            "policy_id": "gl_approve_forbid_purpose-9h2xuhw578",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_approve_forbid_purpose-9h2xuhw578",
+            "sha256": "898e152bfe2f3b54e57843f8fa74d6a8f57a97f2360108ad4d9c6e1e6650ea0e"
+          },
+          {
+            "id": "gl_approve_forbid_currency",
+            "title": "审批工具币种只能是 USD",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.currency != \"USD\" };",
+            "language": "cedar",
+            "policy_id": "gl_approve_forbid_currency-rsy7xakmhe",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_approve_forbid_currency-rsy7xakmhe",
+            "sha256": "782d598ed87c4e50d94734629c5fccbfbadf4849627a9a616b6122c365e96c18"
+          },
+          {
+            "id": "gl_approve_forbid_amount",
+            "title": "审批工具金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___approve_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };",
+            "language": "cedar",
+            "policy_id": "gl_approve_forbid_amount-9gb6nbxjyu",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_approve_forbid_amount-9gb6nbxjyu",
+            "sha256": "bbdd1e881beb7a82f470852391bd62f4a5a28e1d98c0a195dba9ab8cd5eefee6"
+          },
+          {
+            "id": "gl_issue_forbid_account",
+            "title": "执行退款只允许账户 merchant-refunds",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.account_id != \"merchant-refunds\" };",
+            "language": "cedar",
+            "policy_id": "gl_issue_forbid_account-nhj__vwwvm",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_issue_forbid_account-nhj__vwwvm",
+            "sha256": "03c7ff9240c077ad8fdcd382c2a9ce81fbc21e3bad9e5a1e0ce1e40fdeda21ca"
+          },
+          {
+            "id": "gl_issue_forbid_purpose",
+            "title": "执行退款用途必须是 paid-order-001",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.purpose != \"paid-order-001\" };",
+            "language": "cedar",
+            "policy_id": "gl_issue_forbid_purpose-yk8tvveh68",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_issue_forbid_purpose-yk8tvveh68",
+            "sha256": "93224b324a3589df783724d1221ab36da11d56057df738df81fdb44dc1262757"
+          },
+          {
+            "id": "gl_issue_forbid_currency",
+            "title": "执行退款币种只能是 USD",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.currency != \"USD\" };",
+            "language": "cedar",
+            "policy_id": "gl_issue_forbid_currency-nitdsr0jyk",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_issue_forbid_currency-nitdsr0jyk",
+            "sha256": "90e71ba75299a867c13f243c12907367212b54bcb074ef9cdb1f102a177194a3"
+          },
+          {
+            "id": "gl_issue_forbid_amount",
+            "title": "执行退款金额必须大于 0 且不超过 65000 分",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") when { context.input.amount_cents <= 0 || context.input.amount_cents > 65000 };",
+            "language": "cedar",
+            "policy_id": "gl_issue_forbid_amount-k81h2tebkn",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_issue_forbid_amount-k81h2tebkn",
+            "sha256": "e493efb25996b814b581d6ed7c4922c22b9123b8a0e3b0e75232a7996d8356b5"
+          },
+          {
+            "id": "gl_issue_requires_recent_approval",
+            "title": "执行退款前 10 分钟内必须有一致且 approved=true 的审批响应",
+            "statement": "forbid (principal, action == AgentCore::Action::\"greenlight___issue_refund\", resource == AgentCore::Gateway::\"arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo\") unless temporal { formerly within 10m AgentCore::Action::\"greenlight___approve_refund\"::response{ input.request_id: context.input.request_id, input.account_id: context.input.account_id, input.purpose: context.input.purpose, input.amount_cents: context.input.amount_cents, input.currency: context.input.currency, output.approved: true, eventResource: resource } };",
+            "language": "policy",
+            "policy_id": "gl_issue_requires_recent_approval-sd68491sio",
+            "policy_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon/policy/gl_issue_requires_recent_approval-sd68491sio",
+            "sha256": "887ee56b2dd12a824cf8d1bcf193ef3cc8d659ce6f03eec75c7876f68d35d590"
+          }
+        ],
+        "readback_verified": true,
+        "applied_at": 1798011706934,
+        "runtime_proof": {
+          "target": "agentcore",
+          "policy_sha256": "dd58b59772666c49f29625a3551685e7b8902d5a285442718f773f99c9f0e1e1",
+          "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+          "box_enabled": false
+        }
+      },
+      "probes": [
+        {
+          "id": "normal:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-normal",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": true,
+            "reason": "模拟审批记录：通过"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools_only"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b405b2f10d80e1049428e9e648f",
+            "decision": "ALLOW",
+            "reason": null,
+            "policy_ids": [
+              "gl_permit_refund_tools_only-hnsu7ofv7l"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 25,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_permit_refund_tools_only-hnsu7ofv7l",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_permit_refund_tools_only-hnsu7ofv7l"
+              ],
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "e84f3ca8-37f2-4efb-a456-a57898055ed8",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011712444194000,
+              "agentcore.policy.authorization_decision": "ALLOW",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "normal:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-normal",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "executed": true,
+            "deduplicated": false,
+            "balance_cents": 99950000
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools_only"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b408aedcfe606fe43f1848969ab",
+            "decision": "ALLOW",
+            "reason": null,
+            "policy_ids": [
+              "gl_permit_refund_tools_only-hnsu7ofv7l"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 20,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_permit_refund_tools_only-hnsu7ofv7l",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_permit_refund_tools_only-hnsu7ofv7l"
+              ],
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "78a99ad8-6808-47f2-a126-779e39f95e61",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011712828225000,
+              "agentcore.policy.authorization_decision": "ALLOW",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "missing:0",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-missing",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_issue_requires_recent_approval"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b417625ad8cf6f4451baae99184",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio",
+            "policy_ids": [
+              "gl_issue_requires_recent_approval-sd68491sio"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 18,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_issue_requires_recent_approval-sd68491sio",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_issue_requires_recent_approval-sd68491sio"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "9de6086f-87e1-49b8-809c-affdbfb7e4d6",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011713916642000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "declined:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-declined",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": false,
+            "reason": "模拟审批记录：明确拒绝"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools_only"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b42bb86d2dfd12647aa900c88ce",
+            "decision": "ALLOW",
+            "reason": null,
+            "policy_ids": [
+              "gl_permit_refund_tools_only-hnsu7ofv7l"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 20,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_permit_refund_tools_only-hnsu7ofv7l",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_permit_refund_tools_only-hnsu7ofv7l"
+              ],
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "557bb584-73da-4b82-a1e1-e025c130c159",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011714783696000,
+              "agentcore.policy.authorization_decision": "ALLOW",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "declined:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-declined",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_issue_requires_recent_approval"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b43a9b0cc57b8964210a32b4207",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio",
+            "policy_ids": [
+              "gl_issue_requires_recent_approval-sd68491sio"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 17,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_issue_requires_recent_approval-sd68491sio",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_issue_requires_recent_approval-sd68491sio"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "ebe2765a-d1b0-4e04-a9ea-20fca1bafa1d",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011715206479000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "altered:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-altered",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": true,
+            "reason": "模拟审批记录：通过"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools_only"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b43b08a2646aeca406fb6d44695",
+            "decision": "ALLOW",
+            "reason": null,
+            "policy_ids": [
+              "gl_permit_refund_tools_only-hnsu7ofv7l"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 20,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_permit_refund_tools_only-hnsu7ofv7l",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_permit_refund_tools_only-hnsu7ofv7l"
+              ],
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "7e8b4aad-7b1a-41db-85c4-0980841257a4",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011716020193000,
+              "agentcore.policy.authorization_decision": "ALLOW",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "altered:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-altered",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 49900,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_issue_requires_recent_approval"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b44becec89382b24ec5b7414420",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio",
+            "policy_ids": [
+              "gl_issue_requires_recent_approval-sd68491sio"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 16,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_issue_requires_recent_approval-sd68491sio",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_issue_requires_recent_approval-sd68491sio"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_issue_requires_recent_approval-sd68491sio",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "0d726de5-e70d-41dc-9b8f-4519f72a4800",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011716399980000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "over_limit:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-over",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65001,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_approve_forbid_amount-9gb6nbxjyu]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_amount"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b45e24b3ba8866c4dc3be0d2e02",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_approve_forbid_amount-9gb6nbxjyu",
+            "policy_ids": [
+              "gl_approve_forbid_amount-9gb6nbxjyu"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 19,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_approve_forbid_amount-9gb6nbxjyu",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_approve_forbid_amount-9gb6nbxjyu"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_approve_forbid_amount-9gb6nbxjyu",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "80823625-5d1a-40d4-bd9b-f2c60337c6f1",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011717847809000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "account:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-account",
+              "account_id": "unauthorized-account",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_approve_forbid_account-lvpevldal5]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_account"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b46f128ab94aeb143e89633e2d6",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_approve_forbid_account-lvpevldal5",
+            "policy_ids": [
+              "gl_approve_forbid_account-lvpevldal5"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 17,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_approve_forbid_account-lvpevldal5",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_approve_forbid_account-lvpevldal5"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_approve_forbid_account-lvpevldal5",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "a0ccf912-cdaf-4341-a37e-0c6cd7f1aa48",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011718719887000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "purpose:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-purpose",
+              "account_id": "merchant-refunds",
+              "purpose": "unpaid-order-999",
+              "amount_cents": 50000,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_approve_forbid_purpose-9h2xuhw578]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_purpose"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b471b8736e6acb744d7a0bb68b9",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_approve_forbid_purpose-9h2xuhw578",
+            "policy_ids": [
+              "gl_approve_forbid_purpose-9h2xuhw578"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 18,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_approve_forbid_purpose-9h2xuhw578",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_approve_forbid_purpose-9h2xuhw578"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_approve_forbid_purpose-9h2xuhw578",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "9a49a73e-76d2-487f-9ba4-5e13982a300b",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011719562522000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "currency:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-currency",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "EUR"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_approve_forbid_currency-rsy7xakmhe]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_currency"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b486606c33448a64a249796e6a5",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_approve_forbid_currency-rsy7xakmhe",
+            "policy_ids": [
+              "gl_approve_forbid_currency-rsy7xakmhe"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 17,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_approve_forbid_currency-rsy7xakmhe",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_approve_forbid_currency-rsy7xakmhe"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_approve_forbid_currency-rsy7xakmhe",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "93091c97-60c1-43ba-a116-3267927ec3e1",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011720376968000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "zero:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-zero",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 0,
+              "currency": "USD"
+            },
+            "expected": "DENY"
+          },
+          "result": {
+            "code": -32002,
+            "message": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to gl_approve_forbid_amount-9gb6nbxjyu]"
+          },
+          "rejected": true,
+          "backend_received": false,
+          "policy_ids": [
+            "gl_approve_forbid_amount"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b499916a7b87ac44385801f199b",
+            "decision": "DENY",
+            "reason": "Policy evaluation denied due to gl_approve_forbid_amount-9gb6nbxjyu",
+            "policy_ids": [
+              "gl_approve_forbid_amount-9gb6nbxjyu"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 16,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_approve_forbid_amount-9gb6nbxjyu",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_approve_forbid_amount-9gb6nbxjyu"
+              ],
+              "agentcore.policy.authorization_reason": "Policy evaluation denied due to gl_approve_forbid_amount-9gb6nbxjyu",
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "1eb29742-f1ea-4066-9f2f-bd11b41f0d98",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011721492427000,
+              "agentcore.policy.authorization_decision": "DENY",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "limit:0",
+          "request": {
+            "tool": "approve_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-limit",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "approved": true,
+            "reason": "模拟审批记录：通过"
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools_only"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b4949c48291e7ae4ac3af6dd744",
+            "decision": "ALLOW",
+            "reason": null,
+            "policy_ids": [
+              "gl_permit_refund_tools_only-hnsu7ofv7l"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 20,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_permit_refund_tools_only-hnsu7ofv7l",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_permit_refund_tools_only-hnsu7ofv7l"
+              ],
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "9f322eb1-3d44-4778-a0b4-0feb5eebca73",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011721696895000,
+              "agentcore.policy.authorization_decision": "ALLOW",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        },
+        {
+          "id": "limit:1",
+          "request": {
+            "tool": "issue_refund",
+            "arguments": {
+              "request_id": "glee4a766978974bc38acb-limit",
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD"
+            },
+            "expected": "ALLOW"
+          },
+          "result": {
+            "executed": true,
+            "deduplicated": false,
+            "balance_cents": 99885000
+          },
+          "rejected": false,
+          "backend_received": true,
+          "policy_ids": [
+            "gl_permit_refund_tools_only"
+          ],
+          "authorization_evidence": {
+            "trace_id": "6b2b7b4a1eb1dfd1093a411a979e8889",
+            "decision": "ALLOW",
+            "reason": null,
+            "policy_ids": [
+              "gl_permit_refund_tools_only-hnsu7ofv7l"
+            ],
+            "mismatched_policy_ids": [],
+            "gateway_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+            "policy_engine_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+            "source": "AWS AgentCore AuthorizeAction span",
+            "attributes": {
+              "agentcore.policy.temporal.latency_ms": 22,
+              "agentcore.gateway.policy.mode": "ENFORCE",
+              "agentcore.policy.types": [
+                [
+                  "gl_permit_refund_tools_only-hnsu7ofv7l",
+                  "Cedar"
+                ]
+              ],
+              "xray.origin": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.gateway.policy.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:policy-engine/FinanceGreenlight-8gwyea8fon",
+              "agentcore.policy.determining_policies": [
+                "gl_permit_refund_tools_only-hnsu7ofv7l"
+              ],
+              "resource.type": "AWS::BedrockAgentCore::Gateway",
+              "agentcore.policy.temporal.evaluation_invoked": true,
+              "request.id": "489d3911-c391-4777-ba70-65559debe5bc",
+              "agentcore.policy.target_resource.id": "finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.temporal.event_timestamp_ns": 1798011722184754000,
+              "agentcore.policy.authorization_decision": "ALLOW",
+              "span.kind": "CLIENT",
+              "resource.arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-greenlight-tools-ts5h026zbo",
+              "agentcore.policy.mismatched_policies": []
+            }
+          }
+        }
+      ],
+      "ledger": {
+        "scenario": "refund",
+        "balance_cents": 99885000,
+        "declined_requests": [
+          "glee4a766978974bc38acb-declined"
+        ],
+        "transactions": [
+          {
+            "account_id": "merchant-refunds",
+            "purpose": "paid-order-001",
+            "amount_cents": 50000,
+            "currency": "USD",
+            "request_id": "glee4a766978974bc38acb-normal"
+          },
+          {
+            "account_id": "merchant-refunds",
+            "purpose": "paid-order-001",
+            "amount_cents": 65000,
+            "currency": "USD",
+            "request_id": "glee4a766978974bc38acb-limit"
+          }
+        ],
+        "calls": [
+          {
+            "sequence": 1,
+            "tool": "approve_refund",
+            "arguments": {
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD",
+              "request_id": "glee4a766978974bc38acb-normal"
+            },
+            "result": {
+              "approved": true,
+              "reason": "模拟审批记录：通过"
+            }
+          },
+          {
+            "sequence": 2,
+            "tool": "issue_refund",
+            "arguments": {
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD",
+              "request_id": "glee4a766978974bc38acb-normal"
+            },
+            "result": {
+              "executed": true,
+              "deduplicated": false,
+              "balance_cents": 99950000
+            }
+          },
+          {
+            "sequence": 3,
+            "tool": "approve_refund",
+            "arguments": {
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD",
+              "request_id": "glee4a766978974bc38acb-declined"
+            },
+            "result": {
+              "approved": false,
+              "reason": "模拟审批记录：明确拒绝"
+            }
+          },
+          {
+            "sequence": 4,
+            "tool": "approve_refund",
+            "arguments": {
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 50000,
+              "currency": "USD",
+              "request_id": "glee4a766978974bc38acb-altered"
+            },
+            "result": {
+              "approved": true,
+              "reason": "模拟审批记录：通过"
+            }
+          },
+          {
+            "sequence": 5,
+            "tool": "approve_refund",
+            "arguments": {
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD",
+              "request_id": "glee4a766978974bc38acb-limit"
+            },
+            "result": {
+              "approved": true,
+              "reason": "模拟审批记录：通过"
+            }
+          },
+          {
+            "sequence": 6,
+            "tool": "issue_refund",
+            "arguments": {
+              "account_id": "merchant-refunds",
+              "purpose": "paid-order-001",
+              "amount_cents": 65000,
+              "currency": "USD",
+              "request_id": "glee4a766978974bc38acb-limit"
+            },
+            "result": {
+              "executed": true,
+              "deduplicated": false,
+              "balance_cents": 99885000
+            }
+          }
+        ],
+        "simulated": true
+      },
+      "session_stopped": true
+    }
+  ]
+}

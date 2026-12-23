@@ -334,6 +334,21 @@ class Deployment:
             if packaged_gateway != gateway_bundle:
                 raise ValueError("Backend image has a stale AgentCore Policy bundle")
         runtime = json.loads((ROOT / ".local/deployment.json").read_text())
+        greenlight_file = ROOT / ".local/greenlight-deployment.json"
+        greenlight = json.loads(greenlight_file.read_text()) if greenlight_file.exists() else None
+        if greenlight and greenlight.get("verifiedVersions") != {
+                target: greenlight.get(target, {}).get("runtime_version") for target in ("box", "agentcore")}:
+            raise RuntimeError("Verify all Greenlight scenarios on both Runtime targets before deploying the backend")
+        if greenlight:
+            if greenlight.get("verifiedAuthorVersion") != greenlight.get("author", {}).get("runtime_version"):
+                raise RuntimeError("Verify the official Greenlight author Runtime on all six workflows before deployment")
+            expected = {file.name: hashlib.sha256(file.read_bytes()).hexdigest()
+                        for file in (ROOT / "web/backend/greenlight").glob("*.py")}
+            packaged = json.loads(subprocess.check_output(["docker", "run", "--rm", "--network", "none", "--read-only",
+                "--entrypoint", "python", NAME + ":latest", "-c",
+                "import pathlib,hashlib,json; print(json.dumps({p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('/srv/greenlight').glob('*.py')}))"], text=True))
+            if packaged != expected:
+                raise ValueError("Backend image has stale Greenlight code; rebuild before deployment")
         if (not runtime.get("workloadIdentityTemplateArn")
                 or runtime.get("identityVerified") != runtime.get("runtimeVersion")):
             raise RuntimeError("Verify the IAM Runtime with tests/test_identity_cloud.py, then run scripts/deploy.py activate")
@@ -349,6 +364,12 @@ class Deployment:
         comparison = json.loads(comparison_file.read_text()) if comparison_file.exists() else None
         runtime_arns = [runtime["runtimeArn"]]
         audit_groups = [runtime["auditLogGroup"]]
+        if greenlight:
+            runtime_arns.extend(greenlight[target]["runtime_arn"] for target in ("box", "agentcore"))
+            if not greenlight.get("author", {}).get("runtime_arn"):
+                raise ValueError("Deploy the official Greenlight generation Runtime first")
+            runtime_arns.append(greenlight["author"]["runtime_arn"])
+            audit_groups.append("aws/spans")
         if gateway:
             runtime_arns.extend(gateway[key]["runtime_arn"] for key in ("with_policy", "without_policy"))
             audit_groups.append("aws/spans")
@@ -383,6 +404,18 @@ class Deployment:
                 {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": gateway["function_arn"]},
                 {"Effect": "Allow", "Action": "xray:BatchGetTraces", "Resource": "*"},
             ])
+        if greenlight:
+            task_permissions.extend([
+                {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": greenlight["function_arn"]},
+                {"Effect": "Allow", "Action": "xray:BatchGetTraces", "Resource": "*"},
+                {"Effect": "Allow", "Action": ["greenlight:AnalyzePolicies", "greenlight:CheckAction"], "Resource": "*"},
+                {"Effect": "Allow", "Action": ["bedrock-agentcore:ListPolicies", "bedrock-agentcore:GetPolicy",
+                    "bedrock-agentcore:CreatePolicy", "bedrock-agentcore:DeletePolicy", "bedrock-agentcore:ListTagsForResource"],
+                 "Resource": [greenlight["policy_engine_arn"], greenlight["policy_engine_arn"] + "/policy/*", greenlight["gateway_arn"]]},
+                {"Effect": "Allow", "Action": ["bedrock-agentcore:GetGateway", "bedrock-agentcore:ManageResourceScopedPolicy",
+                    "bedrock-agentcore:InvokeGateway", "bedrock-agentcore:ListGatewayTargets", "bedrock-agentcore:GetGatewayTarget"],
+                 "Resource": greenlight["gateway_arn"]},
+            ])
         task = self.role("FinanceBoxWebTask", task_permissions)
         tag = "web-" + str(time.time_ns())
         image = s["repository"] + ":" + tag
@@ -416,6 +449,13 @@ class Deployment:
                 config[side] = {key: gateway[side][key] for key in (
                     "runtime_arn", "runtime_version", "role_arn", "gateway_id", "gateway_arn", "gateway_url")}
             env["GATEWAY_POLICY_DEPLOYMENT"] = json.dumps(config, separators=(",", ":"))
+        if greenlight:
+            config = {key: greenlight[key] for key in ("region", "policy_engine_id", "policy_engine_arn", "gateway_id",
+                "gateway_arn", "gateway_url", "function_arn", "image_uri")}
+            for target in ("box", "agentcore"):
+                config[target] = {key: greenlight[target][key] for key in ("runtime_arn", "runtime_version")}
+            config["author"] = {key: greenlight["author"][key] for key in ("runtime_arn", "runtime_version")}
+            env["GREENLIGHT_DEPLOYMENT"] = json.dumps(config, separators=(",", ":"))
         definition = ecs.register_task_definition(family=NAME, networkMode="awsvpc",
             requiresCompatibilities=["FARGATE"], cpu="512", memory="1024", executionRoleArn=execution, taskRoleArn=task,
             runtimePlatform={"cpuArchitecture": "ARM64", "operatingSystemFamily": "LINUX"},
