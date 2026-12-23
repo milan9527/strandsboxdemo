@@ -1,0 +1,21 @@
+{
+  "verified_at": "2026-12-07T11:25:28.090533+00:00",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "region": "us-east-1",
+  "runtime_versions": {
+    "with_box": "10",
+    "without_box": "10"
+  },
+  "verified_runtime_versions": {
+    "with_box": "10",
+    "without_box": "10"
+  },
+  "backend_task_definition": "arn:aws:ecs:us-east-1:632930644527:task-definition/finance-box-web:11",
+  "backend_rollout": "COMPLETED",
+  "invalidation_status": "Completed",
+  "live_html_matches_build": true,
+  "assets": [
+    "/assets/index-DQrakcV9.js",
+    "/assets/index-DHJLDCTm.css"
+  ]
+}

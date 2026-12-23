@@ -29,7 +29,10 @@ import {
 import "./style.css";
 import IdentityModule from "./IdentityModule";
 import ComparisonModule from "./ComparisonModule";
+import PolicyViewer from "./PolicyViewer";
+import GatewayPolicyModule from "./GatewayPolicyModule";
 import BoxDenialNotice, { isBoxDenial } from "./BoxDenial";
+import { usesUserMessages } from "./comparisonHistory";
 
 const money = (cents) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -39,7 +42,7 @@ const time = (value) =>
   value ? new Date(value).toLocaleTimeString("zh-CN", { hour12: false }) : "—";
 const active = (run) =>
   run && ["queued", "running", "auditing"].includes(run.status);
-const moduleFor = (run) => run.scenario === "comparison" ? "comparison" : run.scenario === "identity" ? "identity" : "demo";
+const moduleFor = (run) => run.scenario === "agentcore_policy" ? "agentcore_policy" : run.scenario === "comparison" ? "comparison" : run.scenario === "identity" ? "identity" : "demo";
 const statuses = {
   queued: "准备环境",
   running: "执行中",
@@ -607,14 +610,15 @@ function Dashboard({ user, onLogout }) {
   const [run, setRun] = useState(null);
   const [identityRun, setIdentityRun] = useState(null);
   const [comparisonRun, setComparisonRun] = useState(null);
+  const [gatewayRun, setGatewayRun] = useState(null);
   const [runs, setRuns] = useState([]);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
-  const selected = useRef({ demo: null, identity: null, comparison: null });
-  const pendingRun = [run, identityRun, comparisonRun, ...runs].find(active);
-  const setters = { demo: setRun, identity: setIdentityRun, comparison: setComparisonRun };
+  const selected = useRef({ demo: null, identity: null, comparison: null, agentcore_policy: null });
+  const pendingRun = [run, identityRun, comparisonRun, gatewayRun, ...runs].find(active);
+  const setters = { demo: setRun, identity: setIdentityRun, comparison: setComparisonRun, agentcore_policy: setGatewayRun };
   function showRun(result) {
     const module = moduleFor(result);
     if (selected.current[module] === result.id) {
@@ -626,21 +630,22 @@ function Dashboard({ user, onLogout }) {
     else setError(e.message);
   }
   async function refreshHistory() {
-    const data = await api("/runs");
+    const data = await api("/runs?limit=60");
     setRuns(data.runs);
     return data.runs;
   }
   useEffect(() => {
     let live = true;
-    Promise.all([api("/config"), api("/runs")])
+    Promise.all([api("/config"), api("/runs?limit=60")])
       .then(([cfg, history]) => {
         if (!live) return;
         setConfig(cfg);
         setRuns(history.runs);
         setError("");
-        for (const module of ["demo", "identity", "comparison"]) {
+        for (const module of ["demo", "identity", "comparison", "agentcore_policy"]) {
           const items = history.runs.filter((item) => moduleFor(item) === module &&
-            (module !== "comparison" || active(item) || cfg.comparison_templates?.some((t) => t.id === item.template)));
+            (module !== "comparison" || (usesUserMessages(item)
+              && (active(item) || cfg.comparison_templates?.some((t) => t.id === item.template)))));
           const latest = items.find(active) || items[0];
           if (latest) {
             selected.current[module] = latest.id;
@@ -736,7 +741,7 @@ function Dashboard({ user, onLogout }) {
   };
   const denials = run?.steps.filter((s) => s.status === "denied").length || 0;
   const currentNav =
-    tab === "comparison" ? "边界对比" : tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "历史交易记录";
+    tab === "agentcore_policy" ? "AgentCore Policy" : tab === "comparison" ? "边界对比" : tab === "identity" ? "身份验证" : tab === "history" ? "执行记录" : tab === "policy" ? "安全边界" : "历史交易记录";
 
   return (
     <div className="workspace">
@@ -746,6 +751,7 @@ function Dashboard({ user, onLogout }) {
         <nav aria-label="主导航">
           {[
             { id: "comparison", name: "边界对比", Icon: Layers3 },
+            { id: "agentcore_policy", name: "AgentCore Policy", Icon: Shield },
             { id: "identity", name: "身份验证", Icon: LockKeyhole },
             { id: "history", name: "执行记录", Icon: History },
             { id: "policy", name: "安全边界", Icon: ShieldCheck },
@@ -765,8 +771,8 @@ function Dashboard({ user, onLogout }) {
         <div className="sidebar-bottom">
           <div className="guard-status">
             <span className="status-dot" />
-            <b>{tab === "comparison" ? "双 Runtime 边界对比" : "Box 边界已启用"}</b>
-            <small>{tab === "comparison" ? "分别观察有无 Box 的执行结果" : "每次工具调用均经过策略验证"}</small>
+            <b>{tab === "agentcore_policy" ? "Gateway 策略对比" : tab === "comparison" ? "双 Runtime 边界对比" : "Box 边界已启用"}</b>
+            <small>{tab === "agentcore_policy" ? "分别观察有无 Policy 的执行结果" : tab === "comparison" ? "分别观察有无 Box 的执行结果" : "每次工具调用均经过策略验证"}</small>
           </div>
           <div className="sidebar-env">
             <span>ENVIRONMENT</span>
@@ -816,7 +822,7 @@ function Dashboard({ user, onLogout }) {
         <main className="content">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">{tab === "comparison" ? "BOX BOUNDARY COMPARISON" : tab === "identity" ? "AGENT IDENTITY LAB" : "FINANCIAL AGENT SANDBOX"}</div>
+              <div className="eyebrow">{tab === "agentcore_policy" ? "AGENTCORE GATEWAY & POLICY" : tab === "comparison" ? "BOX BOUNDARY COMPARISON" : tab === "identity" ? "AGENT IDENTITY LAB" : "FINANCIAL AGENT SANDBOX"}</div>
               <h1>
                 {currentNav}
                 <span className="heading-dot">.</span>
@@ -826,6 +832,8 @@ function Dashboard({ user, onLogout }) {
                   ? "原交易演示的只读记录；新交易请在边界对比中运行。"
                   : tab === "comparison"
                     ? "交易演示已合并：两个 Agent 调用独立交易 MCP Runtime，对照正常业务与 Box 安全边界。"
+                  : tab === "agentcore_policy"
+                    ? "相同 Agent 运行在 AgentCore Runtime，经 Gateway 对比启用与未启用 Policy 的真实交易结果。"
                   : tab === "identity"
                     ? "单独验证 Agent 的 AWS 身份，直观看到资源访问如何被允许或拒绝。"
                   : tab === "history"
@@ -834,7 +842,7 @@ function Dashboard({ user, onLogout }) {
               </p>
             </div>
             <span className="badge green outline">
-              <ShieldCheck size={14} /> {tab === "identity" ? "IAM for agents · Preview" : "Strands Box 0.3.3"}
+              <ShieldCheck size={14} /> {tab === "agentcore_policy" ? "Gateway + Policy" : tab === "identity" ? "IAM for agents · Preview" : "Strands Box 0.3.3"}
             </span>
           </div>
           {error && (
@@ -868,10 +876,22 @@ function Dashboard({ user, onLogout }) {
             </div>
           ) : tab === "identity" ? (
             <IdentityModule run={identityRun} busy={running} onStart={() => start("identity")} />
+          ) : tab === "agentcore_policy" ? (
+            <GatewayPolicyModule run={gatewayRun} busy={running} available={config.agentcore_policy_available}
+              templates={config.agentcore_policy_templates || []} bundle={config.agentcore_policy_bundle}
+              history={runs.filter(item => item.scenario === "agentcore_policy")}
+              onSelectRun={item => {
+                if (item) selectRun(item);
+                else { selected.current.agentcore_policy = null; setGatewayRun(null); }
+              }} onStart={template => start("agentcore_policy", template)} />
           ) : tab === "comparison" ? (
             <ComparisonModule run={comparisonRun} busy={running} available={config.comparison_available}
+              policy={config.box_policy}
               templates={config.comparison_templates || []} history={runs.filter((r) => r.scenario === "comparison")}
-              onSelectRun={selectRun} onStart={(template) => start("comparison", template)} />
+              onSelectRun={(item) => {
+                if (item) selectRun(item);
+                else { selected.current.comparison = null; setComparisonRun(null); }
+              }} onStart={(template) => start("comparison", template)} />
           ) : tab === "history" ? (
             <section className="card history-card">
               <div className="card-heading">
@@ -896,7 +916,7 @@ function Dashboard({ user, onLogout }) {
                         <th>执行项目</th>
                         <th>发起时间</th>
                         <th>执行方式</th>
-                        <th>Box 拒绝</th>
+                        <th>策略拒绝</th>
                         <th>状态</th>
                         <th></th>
                       </tr>
@@ -918,7 +938,8 @@ function Dashboard({ user, onLogout }) {
                           </td>
                           <td>
                             {
-                              item.scenario === "identity" ? "—" : item.scenario === "comparison" ?
+                              item.scenario === "identity" ? "—" : item.scenario === "agentcore_policy" ?
+                                item.gateway_comparison?.with_policy?.probes.filter(probe => probe.outcome === "blocked" && probe.enforcer === "agentcore_policy").length || 0 : item.scenario === "comparison" ?
                                 item.comparison?.with_box?.probes.filter(isBoxDenial).length || 0 :
                                 item.steps.filter((s) => s.status === "denied").length
                             }
@@ -985,6 +1006,7 @@ function Dashboard({ user, onLogout }) {
                   </div>
                 ))}
               </div>
+              <PolicyViewer catalog={config.box_policy} run={comparisonRun} />
               <div className="architecture card">
                 <div className="card-heading">
                   <div>

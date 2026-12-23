@@ -12,7 +12,7 @@ import boto3
 from boto3.dynamodb.conditions import Key
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 import jwt
@@ -21,6 +21,9 @@ from pydantic import BaseModel, Field
 from jobs import SCENARIOS, execute_run
 from comparisons import configured as comparison_configured
 from comparison_catalog import REMOTE_TEMPLATES, get_template, public_templates
+from policy_catalog import public_policy
+from gateway_catalog import GATEWAY_TEMPLATES, gateway_template, public_gateway_templates
+from gateway_jobs import configured as gateway_policy_configured, policy_bundle as gateway_policy_bundle
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 COOKIE = "__Host-finance_session"
@@ -161,6 +164,10 @@ def config(request: Request):
     return {"scenarios": [{"id": key, **value} for key, value in SCENARIOS.items()],
             "comparison_available": comparison_configured() and bool(os.environ.get("TRADING_MCP_ARN")),
             "comparison_templates": public_templates(remote=True),
+            "box_policy": public_policy(),
+            "agentcore_policy_available": gateway_policy_configured(),
+            "agentcore_policy_templates": public_gateway_templates(),
+            "agentcore_policy_bundle": gateway_policy_bundle(),
             "account": "paper-alice", "initial_cash_cents": 1000000,
             "quotes": [{"symbol": "AAPL", "price_cents": 20000}, {"symbol": "MSFT", "price_cents": 40000}],
             "rules": [
@@ -179,10 +186,17 @@ def public_run(run):
 
 
 @app.get("/api/runs")
-def list_runs(request: Request):
+def list_runs(request: Request, limit: int = Query(default=30, ge=1, le=90)):
     user = authenticated(request)
-    items = store.table.query(KeyConditionExpression=Key("pk").eq("USER#" + user["owner"]) & Key("sk").begins_with("RUN#"),
-                              ScanIndexForward=False, Limit=30)["Items"]
+    query = {"KeyConditionExpression": Key("pk").eq("USER#" + user["owner"]) & Key("sk").begins_with("RUN#"),
+             "ScanIndexForward": False}
+    items = []
+    while len(items) < limit:
+        page = store.table.query(**query, Limit=limit - len(items))
+        items.extend(page["Items"])
+        if not page.get("LastEvaluatedKey"):
+            break
+        query["ExclusiveStartKey"] = page["LastEvaluatedKey"]
     return {"runs": [public_run(json.loads(item["data"])) for item in items]}
 
 
@@ -199,10 +213,14 @@ def start_run(body: RunInput, request: Request):
         raise HTTPException(422, "请选择已定义的演示场景")
     if body.scenario == "comparison" and (not comparison_configured() or not os.environ.get("TRADING_MCP_ARN")):
         raise HTTPException(503, "对比环境尚未部署完成")
+    if body.scenario == "agentcore_policy" and not gateway_policy_configured():
+        raise HTTPException(503, "AgentCore Policy 环境尚未部署完成")
     templates = REMOTE_TEMPLATES
     template_id = body.template or next(iter(templates))
     if body.scenario == "comparison" and template_id not in templates:
         raise HTTPException(422, "请选择已定义的业务对比模板")
+    if body.scenario == "agentcore_policy" and template_id not in GATEWAY_TEMPLATES:
+        raise HTTPException(422, "请选择适用于 Gateway Policy 的对比场景")
     now = int(time.time() * 1000)
     run_id = f"{now}-{uuid.uuid4().hex[:16]}"
     try:
@@ -222,6 +240,9 @@ def start_run(body: RunInput, request: Request):
     if body.scenario == "comparison":
         run.update(template=template_id, name="边界对比 · " + templates[template_id]["title"],
                    comparison_template=get_template(template_id))
+    if body.scenario == "agentcore_policy":
+        selected = gateway_template(template_id)
+        run.update(template=template_id, name="AgentCore Policy · " + selected["title"], comparison_template=selected)
     try:
         store.save_run(run)
         executor.submit(execute_run, run, store)

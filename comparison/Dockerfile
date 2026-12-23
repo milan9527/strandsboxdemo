@@ -2,6 +2,7 @@ ARG BASE_IMAGE=finance-box-demo:direct
 FROM ${BASE_IMAGE}
 USER root
 COPY comparison/agent.py /app/comparison_agent.py
+COPY comparison/prompt.py /app/comparison_prompt.py
 COPY comparison/probes.py /app/comparison_probes.py
 COPY web/backend/comparison_catalog.py /app/comparison_catalog.py
 COPY web/backend/attack_fixtures.py /app/attack_fixtures.py

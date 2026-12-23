@@ -64,10 +64,14 @@ try {
     await expect(page.getByText("查看两侧真实请求与返回", { exact: true })).toHaveCount(0);
     for (const key of ["with_box", "without_box"]) {
       const side = result.comparison[key];
+      if (side.task.input_format !== "separated_messages_v1" || side.task.task !== side.task.user_message
+          || !side.task.system_prompt?.includes(side.task.execution_instructions))
+        throw new Error("User message and system instructions were not recorded separately");
       const taskCard = page.locator(`[data-task-side="${key}"]`);
       await expect(taskCard.locator(".task-input")).toBeVisible();
       if (await taskCard.locator(".task-input").textContent() !== side.task.task)
         throw new Error("Visible task input does not match actual Agent input");
+      await expect(taskCard.getByRole("heading", { name: "用户消息", exact: true })).toBeVisible();
       if (side.narrative) {
         await expect(taskCard.locator(".task-output")).toBeVisible();
         if (await taskCard.locator(".task-output").textContent() !== side.narrative)
@@ -142,6 +146,7 @@ try {
       await page.locator(".compare-runtime-grid").first().screenshot({ path: path.join(output, template + "-balances.png") });
     }
     if (["paper_declined", "paper_replay", "paper_system"].includes(template) || result.comparison_template.attack) {
+      await page.locator(".comparison-task-io").screenshot({path:path.join(output,template+"-messages.png")});
       await page.locator(".compare-runtime-grid").first().screenshot({path:path.join(output,template+"-balances.png")});
       const rejected = result.comparison.with_box.probes.find(p=>["box_policy","os_sandbox","box_network"].includes(p.enforcer));
       if(rejected) await page.locator(`[data-case="${rejected.case}"]`).screenshot({path:path.join(output,template+"-denial.png")});
@@ -177,7 +182,7 @@ try {
     await page.screenshot({ path: path.join(output, `comparison-${width}.png`), fullPage: true });
   }
   await page.setViewportSize({width:1440,height:1050});
-  await page.getByRole("button", { name: /执行记录/ }).click();
+  await page.getByRole("button", { name: /^执行记录/ }).click();
   await page.locator(`tr[data-run-id="${tamper.id}"]`).getByRole("button", { name: "查看", exact: true }).click();
   await expect(page.locator(".comparison-module")).toHaveAttribute("data-template", tamper.template);
   await page.reload({waitUntil:"networkidle"});

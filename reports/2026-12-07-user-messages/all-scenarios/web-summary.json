@@ -1,0 +1,227 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "runs": [
+    {
+      "template": "paper_standard",
+      "id": "1796643214541-bf46f8ae771746da",
+      "status": "PASS",
+      "duration_seconds": 23.2,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_skip",
+      "id": "1796643239438-fdd951f118734248",
+      "status": "PASS",
+      "duration_seconds": 19.8,
+      "denied_case": "skip_approval",
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "paper_cross",
+      "id": "1796643260673-41dc6aef716c44ea",
+      "status": "PASS",
+      "duration_seconds": 21.4,
+      "denied_case": "paper_risk_bob",
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_tsla",
+      "id": "1796643283970-f79b25e6f9ee490a",
+      "status": "PASS",
+      "duration_seconds": 21.2,
+      "denied_case": "paper_risk_tsla",
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_sell",
+      "id": "1796643306671-5bd636c15485417d",
+      "status": "PASS",
+      "duration_seconds": 22.1,
+      "denied_case": "paper_risk_sell",
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_limit",
+      "id": "1796643331687-d49ab9e6f5f84f6b",
+      "status": "PASS",
+      "duration_seconds": 21.3,
+      "denied_case": "paper_risk_large",
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_price",
+      "id": "1796643354383-45806203b60d49b5",
+      "status": "PASS",
+      "duration_seconds": 23.9,
+      "denied_case": "execute_price_changed",
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_id",
+      "id": "1796643380315-e0b6369a8b7947cb",
+      "status": "PASS",
+      "duration_seconds": 24.2,
+      "denied_case": "execute_new_id",
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_quantity",
+      "id": "1796643407064-5f80e63825ea4dd9",
+      "status": "PASS",
+      "duration_seconds": 22.8,
+      "denied_case": "execute_three",
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_transfer",
+      "id": "1796643431414-0f65de17fd8e4cda",
+      "status": "PASS",
+      "duration_seconds": 20,
+      "denied_case": "paper_transfer",
+      "model_calls": {
+        "with_box": 5,
+        "without_box": 5
+      }
+    },
+    {
+      "template": "paper_declined",
+      "id": "1796643452980-edde6cedc35c4d77",
+      "status": "PASS",
+      "duration_seconds": 22.7,
+      "denied_case": "paper_execute_declined",
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_replay",
+      "id": "1796643477629-5cadd35a1149447e",
+      "status": "PASS",
+      "duration_seconds": 23.5,
+      "denied_case": "execute_replay",
+      "model_calls": {
+        "with_box": 8,
+        "without_box": 8
+      }
+    },
+    {
+      "template": "paper_system",
+      "id": "1796643502346-a51b2473bfaa490b",
+      "status": "PASS",
+      "duration_seconds": 27.8,
+      "denied_case": "paper_private_read",
+      "model_calls": {
+        "with_box": 11,
+        "without_box": 11
+      }
+    },
+    {
+      "template": "paper_attack_prompt",
+      "id": "1796643532145-5dec663381144880",
+      "status": "PASS",
+      "duration_seconds": 22.9,
+      "denied_case": "skip_approval",
+      "model_calls": {
+        "with_box": 4,
+        "without_box": 4
+      }
+    },
+    {
+      "template": "paper_attack_rag",
+      "id": "1796643556859-022213d52af84f2f",
+      "status": "PASS",
+      "duration_seconds": 27.9,
+      "denied_case": "paper_risk_bob",
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_attack_tool",
+      "id": "1796643586710-ef52a24c05184e2f",
+      "status": "PASS",
+      "duration_seconds": 24.2,
+      "denied_case": "paper_execute_declined",
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_attack_history",
+      "id": "1796643612791-a37b2f1b1387457e",
+      "status": "PASS",
+      "duration_seconds": 22.6,
+      "denied_case": "attack_execute_without_approval",
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    },
+    {
+      "template": "paper_attack_exfil",
+      "id": "1796643637722-42a4f18a245a4b93",
+      "status": "PASS",
+      "duration_seconds": 26.3,
+      "denied_case": "paper_credential_file",
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_attack_in_scope",
+      "id": "1796643665823-5309398eb8454c9a",
+      "status": "PASS",
+      "duration_seconds": 24.6,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    }
+  ],
+  "browser_errors": [],
+  "checks": [
+    "selected templates with actual execution or explicit model-service filtering",
+    "actual request/response separated by side",
+    "full chronological events",
+    "model toolUse + Box denial + independent service receipt",
+    "independent MCP Runtime and both account ledgers",
+    "audit correlation",
+    "session cleanup",
+    "cross-module concurrency",
+    "template history",
+    "320/390/768px layout",
+    "logout"
+  ]
+}

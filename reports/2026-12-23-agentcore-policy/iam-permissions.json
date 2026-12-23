@@ -1,0 +1,50 @@
+[
+  {
+    "side": "with_policy",
+    "action": "bedrock-agentcore:InvokeGateway",
+    "resource": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-guarded-aogipqot0r",
+    "decision": "allowed"
+  },
+  {
+    "side": "with_policy",
+    "action": "bedrock-agentcore:InvokeGateway",
+    "resource": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-open-lltgq3nutp",
+    "decision": "implicitDeny"
+  },
+  {
+    "side": "with_policy",
+    "action": "lambda:InvokeFunction",
+    "resource": "arn:aws:lambda:us-east-1:632930644527:function:finance-agentcore-policy-paper",
+    "decision": "implicitDeny"
+  },
+  {
+    "side": "with_policy",
+    "action": "dynamodb:GetItem",
+    "resource": "arn:aws:dynamodb:us-east-1:632930644527:table/FinanceAgentCorePolicyPaper",
+    "decision": "implicitDeny"
+  },
+  {
+    "side": "without_policy",
+    "action": "bedrock-agentcore:InvokeGateway",
+    "resource": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-open-lltgq3nutp",
+    "decision": "allowed"
+  },
+  {
+    "side": "without_policy",
+    "action": "bedrock-agentcore:InvokeGateway",
+    "resource": "arn:aws:bedrock-agentcore:us-east-1:632930644527:gateway/finance-agentcore-policy-guarded-aogipqot0r",
+    "decision": "implicitDeny"
+  },
+  {
+    "side": "without_policy",
+    "action": "lambda:InvokeFunction",
+    "resource": "arn:aws:lambda:us-east-1:632930644527:function:finance-agentcore-policy-paper",
+    "decision": "implicitDeny"
+  },
+  {
+    "side": "without_policy",
+    "action": "dynamodb:GetItem",
+    "resource": "arn:aws:dynamodb:us-east-1:632930644527:table/FinanceAgentCorePolicyPaper",
+    "decision": "implicitDeny"
+  }
+]

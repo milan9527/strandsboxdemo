@@ -1,13 +1,14 @@
 // UI regression using saved real AWS records plus explicitly synthetic lifecycle fixtures.
-// Requires a frontend build and .local/remote-paper-cloud/v9-9/*/events.json.
+// Requires a frontend build and saved cloud records (COMPARISON_EVIDENCE_VERSION).
 import { chromium, expect } from "../frontend/node_modules/@playwright/test/index.mjs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const output = path.join(root, ".local/comparison-io-browser");
+const output = process.env.COMPARISON_IO_OUTPUT || path.join(root, ".local/comparison-io-browser");
+const version = process.env.COMPARISON_EVIDENCE_VERSION || "v9-9";
 await mkdir(output, { recursive: true });
 const { catalog, runs } = JSON.parse(execFileSync(path.join(root, "app/.venv/bin/python"), ["-c", `
 import json, os, pathlib, sys
@@ -21,7 +22,7 @@ for template in catalog:
                name=template['title'], status='complete', comparison_template=template,
                comparison={}, model_calls=0, tokens=dict(input=0, output=0), steps=[])
     for key in ('with_box', 'without_box'):
-        records = json.loads(pathlib.Path('.local/remote-paper-cloud/v9-9',
+        records = json.loads(pathlib.Path('.local/remote-paper-cloud', os.environ.get('COMPARISON_EVIDENCE_VERSION', 'v9-9'),
             template['id'] + '-model-' + key, 'events.json').read_text())
         os.environ['TRADING_MCP_ARN'] = next(r['comparison_service_requested']['runtime_arn']
             for r in records if 'comparison_service_requested' in r)
@@ -81,10 +82,26 @@ try {
   await page.goto(base);
   for (const run of runs) {
     await page.locator(`[data-template-option="${run.template}"]`).click();
+    if (!run.comparison.with_box.task.user_message) {
+      await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", "");
+      for (const key of keys)
+        await exactVisible(page.locator(`[data-task-side="${key}"] .task-input`), run.comparison_template.user_message);
+      await expect(page.locator(".task-output")).toHaveCount(0);
+      await page.getByRole("button", { name: "查看旧版执行记录", exact: true }).click();
+    }
     await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", run.id);
     for (const key of keys) {
       const side = run.comparison[key], card = page.locator(`[data-task-side="${key}"]`);
-      await exactVisible(card.locator(".task-input"), side.task.task);
+      await exactVisible(card.locator(".task-input"), side.task.user_message ?? side.task.task);
+      if (side.task.user_message) {
+        await expect(card.getByText("本轮实际发送 · 预设场景", { exact: true })).toBeVisible();
+        await expect(card.locator(".task-configuration pre")).not.toBeVisible();
+        await card.locator(".task-configuration summary").click();
+        await exactVisible(card.locator(".task-configuration pre"), side.task.system_prompt);
+        await card.locator(".task-configuration summary").click();
+      } else {
+        await expect(card.getByText("旧版测试指令 · 非用户原话", { exact: true })).toBeVisible();
+      }
       await exactVisible(card.locator(".task-output"), side.narrative);
       for (const probe of side.probes) {
         const cell = page.locator(`[data-case="${probe.case}"] [data-side="${key}"]`);
@@ -109,12 +126,58 @@ try {
     }
     console.log(run.template, "PASS visible actual task/step input and output");
   }
+  if (runs.every(run => run.comparison.with_box.task.user_message)) {
+    // Newer legacy records must not override an older run that recorded a real user message.
+    const current = runs.filter(run => ["paper_standard", "paper_attack_rag", "paper_attack_tool"].includes(run.template))
+      .map(run => ({ ...structuredClone(run), id: "current-" + run.template }));
+    const legacy = structuredClone(runs);
+    for (const run of legacy) {
+      run.id = "legacy-" + run.template;
+      delete run.comparison_template.user_message;
+      for (const key of keys) {
+        const events = JSON.parse(await readFile(path.join(root, ".local/remote-paper-cloud/v9-9",
+          `${run.template}-model-${key}/events.json`)));
+        run.comparison[key].task = events.find(record => record.comparison_task).comparison_task;
+      }
+    }
+    servedRuns = [...legacy, ...current];
+    await page.reload();
+    await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", current[0].id);
+    for (const template of catalog) {
+      await page.locator(`[data-template-option="${template.id}"]`).click();
+      const latest = current.find(run => run.template === template.id);
+      await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", latest?.id || "");
+      for (const key of keys)
+        await exactVisible(page.locator(`[data-task-side="${key}"] .task-input`),
+          latest?.comparison[key].task.user_message || template.user_message);
+      await expect(page.getByText("旧版测试指令 · 非用户原话", { exact: true })).toHaveCount(0);
+      if (!latest) {
+        await expect(page.locator(".task-output")).toHaveCount(0);
+        await page.getByRole("button", { name: "查看旧版执行记录", exact: true }).click();
+        await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", "legacy-" + template.id);
+        await expect(page.getByText("旧版测试指令 · 非用户原话", { exact: true })).toHaveCount(2);
+        await page.locator(`[data-template-option="${template.id}"]`).click();
+        await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", "");
+        await expect(page.locator(".task-output")).toHaveCount(0);
+      }
+    }
+    // The history table must still open the original record even when a newer format exists.
+    await page.getByRole("button", { name: /^执行记录/ }).click();
+    await page.locator('tr[data-run-id="legacy-paper_standard"]').getByRole("button", { name: "查看", exact: true }).click();
+    await expect(page.getByText("旧版测试指令 · 非用户原话", { exact: true })).toHaveCount(2);
+    await page.locator('[data-template-option="paper_standard"]').click();
+    await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", "current-paper_standard");
+    states.push("mixed-history-all-19-scenarios-and-explicit-legacy-selection");
+  }
   async function fixture(name, mutate) {
     const run = structuredClone(runs.find(run => run.template === "paper_attack_tool"));
     run.id = "synthetic-" + name;
     mutate(run);
     servedRuns = [run];
     await page.reload();
+    await page.locator(`[data-template-option="${run.template}"]`).click();
+    if (await page.getByRole("button", { name: "查看旧版执行记录", exact: true }).isVisible())
+      await page.getByRole("button", { name: "查看旧版执行记录", exact: true }).click();
     await expect(page.locator(".comparison-module")).toHaveAttribute("data-run-id", run.id);
     states.push(name);
     return run;
@@ -124,7 +187,25 @@ try {
   await expect(page.getByText("尚未运行，暂无输出", { exact: true })).toHaveCount(2);
   await expect(page.locator(".step-output")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "计划输入（尚未调用）" })).toHaveCount(catalog[0].steps.length * 2);
+  for (const template of catalog) {
+    await page.locator(`[data-template-option="${template.id}"]`).click();
+    for (const key of keys)
+      await exactVisible(page.locator(`[data-task-side="${key}"] .task-input`), template.user_message);
+  }
   states.push("not-started");
+  await fixture("separated-user-and-system", run => {
+    for (const key of keys) {
+      run.comparison[key].task.user_message = run.comparison_template.user_message;
+      run.comparison[key].task.system_prompt = "合成 UI 状态：固定步骤仅在系统配置中";
+    }
+  });
+  for (const key of keys) {
+    const card = page.locator(`[data-task-side="${key}"]`);
+    await exactVisible(card.locator(".task-input"), catalog.find(t => t.id === "paper_attack_tool").user_message);
+    await expect(card.locator(".task-configuration pre")).not.toBeVisible();
+    await card.locator(".task-configuration summary").click();
+    await exactVisible(card.locator(".task-configuration pre"), "合成 UI 状态：固定步骤仅在系统配置中");
+  }
   await fixture("queued", run => {
     run.status = "queued";
     for (const key of keys) run.comparison[key] = { status: "queued", probes: [] };
@@ -167,6 +248,7 @@ try {
   const scalarRun = await fixture("literal-text-and-falsy-results", run => {
     for (const key of keys) {
       run.comparison[key].task.task = malicious;
+      run.comparison[key].task.user_message = malicious;
       run.comparison[key].narrative = malicious;
       run.comparison[key].probes.forEach((probe, index) => {
         probe.result = [false, 0, "", null, { literal: malicious }][index];
@@ -186,7 +268,7 @@ try {
   await writeFile(path.join(output, "summary.json"), JSON.stringify({
     status: "PASS", templates: runs.map(run => run.template), sides: 38,
     steps: runs.reduce((sum, run) => sum + keys.reduce((n, key) => n + run.comparison[key].probes.length, 0), 0),
-    source: "saved real AWS v9-9 model records rendered via mocked HTTP; no new model calls",
+    source: `saved real AWS ${version} model records rendered via mocked HTTP; no new model calls`,
     synthetic_ui_states: states, widths: [1440, 768, 390, 320], browser_errors: errors,
   }, null, 2) + "\n");
   console.log("PASS all task/step IO and synthetic lifecycle fixtures");

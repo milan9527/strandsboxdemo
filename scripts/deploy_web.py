@@ -2,6 +2,7 @@
 """Deploy the web demo using AWS APIs: private S3/OAC, CloudFront, Cognito, ECS and DynamoDB."""
 import argparse
 import base64
+import hashlib
 import json
 import mimetypes
 from pathlib import Path
@@ -305,6 +306,33 @@ class Deployment:
 
     def backend(self):
         s = self.state
+        # Do this before publishing an image or modifying AWS resources. A stale
+        # backend image must never advertise different policy contents.
+        from build_policy_catalog import validate_bundle, DESTINATION
+        policy = json.loads(DESTINATION.read_text())
+        policy_deployment_file = ROOT / ".local/comparison-deployment.json"
+        policy_deployment = json.loads(policy_deployment_file.read_text()) if policy_deployment_file.exists() else {}
+        validate_bundle(policy, policy_deployment.get("imageUri"))
+        packaged = json.loads(subprocess.check_output(
+            ["docker", "run", "--rm", "--network", "none", "--read-only", "--entrypoint", "cat",
+             NAME + ":latest", "/srv/policy_bundle.json"], text=True))
+        if packaged != policy:
+            raise ValueError("Backend image has a stale policy catalog; rebuild the backend image")
+        gateway_file = ROOT / ".local/gateway-policy-deployment.json"
+        gateway = json.loads(gateway_file.read_text()) if gateway_file.exists() else None
+        if gateway:
+            bundle_file = ROOT / "web/backend/gateway_policy_bundle.json"
+            if hashlib.sha256(bundle_file.read_bytes()).hexdigest() != gateway.get("policy_bundle_sha256"):
+                raise ValueError("AgentCore Policy bundle differs from verified deployment")
+            versions = {key: gateway[key]["runtime_version"] for key in ("with_policy", "without_policy")}
+            if gateway.get("verifiedVersions") != versions:
+                raise RuntimeError("Verify both AgentCore Policy Runtime versions before deploying the backend")
+            gateway_bundle = json.loads(bundle_file.read_text())
+            packaged_gateway = json.loads(subprocess.check_output(
+                ["docker", "run", "--rm", "--network", "none", "--read-only", "--entrypoint", "cat",
+                 NAME + ":latest", "/srv/gateway_policy_bundle.json"], text=True))
+            if packaged_gateway != gateway_bundle:
+                raise ValueError("Backend image has a stale AgentCore Policy bundle")
         runtime = json.loads((ROOT / ".local/deployment.json").read_text())
         if (not runtime.get("workloadIdentityTemplateArn")
                 or runtime.get("identityVerified") != runtime.get("runtimeVersion")):
@@ -321,6 +349,9 @@ class Deployment:
         comparison = json.loads(comparison_file.read_text()) if comparison_file.exists() else None
         runtime_arns = [runtime["runtimeArn"]]
         audit_groups = [runtime["auditLogGroup"]]
+        if gateway:
+            runtime_arns.extend(gateway[key]["runtime_arn"] for key in ("with_policy", "without_policy"))
+            audit_groups.append("aws/spans")
         if comparison:
             versions = {key: comparison[key]["runtimeVersion"] for key in ("with_box", "without_box")}
             if comparison.get("verifiedVersions") != versions:
@@ -347,6 +378,11 @@ class Deployment:
             mcp_arn = comparison["tradingMcp"]["runtimeArn"]
             task_permissions.append({"Effect": "Allow", "Action": "bedrock-agentcore:StopRuntimeSession",
                                      "Resource": [mcp_arn, mcp_arn + "/*"]})
+        if gateway:
+            task_permissions.extend([
+                {"Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": gateway["function_arn"]},
+                {"Effect": "Allow", "Action": "xray:BatchGetTraces", "Resource": "*"},
+            ])
         task = self.role("FinanceBoxWebTask", task_permissions)
         tag = "web-" + str(time.time_ns())
         image = s["repository"] + ":" + tag
@@ -374,6 +410,12 @@ class Deployment:
                 COMPARE_WITHOUT_BOX_ARN=comparison["without_box"]["runtimeArn"],
                 COMPARE_AUDIT_LOG_GROUP=comparison["auditLogGroup"],
                 COMPARE_IMAGE_URI=comparison["imageUri"], COMPARE_ROLE_ARN=comparison["roleArn"])
+        if gateway:
+            config = {key: gateway[key] for key in ("region", "policy_engine_arn", "function_arn", "image_uri")}
+            for side in ("with_policy", "without_policy"):
+                config[side] = {key: gateway[side][key] for key in (
+                    "runtime_arn", "runtime_version", "role_arn", "gateway_id", "gateway_arn", "gateway_url")}
+            env["GATEWAY_POLICY_DEPLOYMENT"] = json.dumps(config, separators=(",", ":"))
         definition = ecs.register_task_definition(family=NAME, networkMode="awsvpc",
             requiresCompatibilities=["FARGATE"], cpu="512", memory="1024", executionRoleArn=execution, taskRoleArn=task,
             runtimePlatform={"cpuArchitecture": "ARM64", "operatingSystemFamily": "LINUX"},

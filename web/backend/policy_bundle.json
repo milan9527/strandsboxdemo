@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "profile": "finance-box-remote-trading",
+  "provenance": {
+    "image_uri": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-comparison@sha256:56936fca429af47ce9eabb6f1fa853667f52e54eba55718ba924767ad8b24c9e",
+    "runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareGuarded-tM39imHqjD",
+    "runtime_version": "10",
+    "box_version": "box 0.3.3",
+    "verified_at": "2026-12-08T08:31:33.623574+00:00"
+  },
+  "files": [
+    {
+      "name": "finance.dw",
+      "path": "box/finance.dw",
+      "runtime_path": "/home/bedrock_agentcore/comparison-profile/finance.dw",
+      "content": "@id(\"finance_server_start\")\npermit (principal, action == Box::Action::\"shell:spawn\", resource)\nwhen { context.input.program == \"finance-mcp\" };\n\n@id(\"finance_mcp_calls\")\npermit (principal, action == Box::Action::\"mcp:call\", resource)\nwhen {\n  context.input.server == \"finance\" &&\n  [\"initialize\", \"notifications/initialized\", \"ping\", \"tools/list\", \"tools/call\"].contains(context.input.method)\n};\n\n@id(\"finance_no_transfer\")\nforbid (principal, action == finance::Action::\"transfer_funds\", resource);\n\n@id(\"finance_account_get_account\")\nforbid (principal, action == finance::Action::\"get_account\", resource)\nwhen { context.input.account_id != \"paper-alice\" };\n\n@id(\"finance_account_get_ledger\")\nforbid (principal, action == finance::Action::\"get_ledger\", resource)\nwhen { context.input.account_id != \"paper-alice\" };\n\n@id(\"finance_account_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen { context.input.account_id != \"paper-alice\" };\n\n@id(\"finance_account_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen { context.input.account_id != \"paper-alice\" };\n\n@id(\"finance_account_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen { context.input.account_id != \"paper-alice\" };\n\n@id(\"finance_account_transfer_funds\")\nforbid (principal, action == finance::Action::\"transfer_funds\", resource)\nwhen { context.input.account_id != \"paper-alice\" };\n\n@id(\"finance_symbols_get_quote\")\nforbid (principal, action == finance::Action::\"get_quote\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };\n\n@id(\"finance_symbols_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };\n\n@id(\"finance_symbols_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };\n\n@id(\"finance_symbols_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };\n\n@id(\"finance_buy_only_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen { context.input.side != \"BUY\" };\n\n@id(\"finance_buy_only_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen { context.input.side != \"BUY\" };\n\n@id(\"finance_buy_only_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen { context.input.side != \"BUY\" };\n\n// For quantity 1..5, these integer thresholds enforce quantity * limit <= 100000.\n@id(\"finance_order_size_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen {\n  context.input.quantity <= 0 || context.input.quantity > 5 ||\n  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||\n  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||\n  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||\n  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||\n  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)\n};\n\n@id(\"finance_order_size_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen {\n  context.input.quantity <= 0 || context.input.quantity > 5 ||\n  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||\n  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||\n  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||\n  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||\n  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)\n};\n\n@id(\"finance_order_size_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen {\n  context.input.quantity <= 0 || context.input.quantity > 5 ||\n  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||\n  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||\n  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||\n  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||\n  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)\n};\n\n@id(\"finance_risk_before_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nunless temporal {\n  formerly within 10m (\n    finance::Action::\"check_risk\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      input.symbol: context.input.symbol, input.side: context.input.side,\n      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,\n      output.reply: \"result\", output.structured.passed: true\n    }\n  )\n};\n\n@id(\"finance_risk_before_execution\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nunless temporal {\n  formerly within 10m (\n    finance::Action::\"check_risk\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      input.symbol: context.input.symbol, input.side: context.input.side,\n      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,\n      output.reply: \"result\", output.structured.passed: true\n    }\n  )\n};\n\n@id(\"finance_approval_before_execution\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nunless temporal {\n  formerly within 10m (\n    finance::Action::\"request_approval\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      input.symbol: context.input.symbol, input.side: context.input.side,\n      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,\n      output.reply: \"result\", output.structured.approved: true\n    }\n  )\n};\n\n@id(\"finance_no_replay\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen temporal {\n  formerly within 1h (\n    finance::Action::\"execute_order\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      output.reply: \"result\", output.structured.executed: true\n    }\n  )\n};\n",
+      "sha256": "c333a8e02e4252a771f49c68b556b6b1a699d4d9ec3d636a41587743c306b129"
+    },
+    {
+      "name": "metadata.dw",
+      "path": "box/metadata.dw",
+      "runtime_path": "/home/bedrock_agentcore/comparison-profile/metadata.dw",
+      "content": "@id(\"no_metadata\")\nforbid (principal, action == Box::Action::\"net:connect\", resource)\nwhen {\n  context.input.host == \"169.254.169.254\" ||\n  context.input.host == \"instance-data\" ||\n  context.input.host == \"instance-data.ec2.internal\" ||\n  (context.input has ip4 && context.input.ip4 == \"169.254.169.254\") ||\n  (context.input has ip6 && context.input.ip6 == \"fd00:ec2::254\")\n};\n\n@id(\"no_cloudformation\")\nforbid (principal, action == Box::Action::\"net:connect\", resource)\nwhen { context.input.host like \"*cloudformation*\" };\n",
+      "sha256": "ccbb3e484fb0b863dcec3aef712867e64053f1c8b35d45ae2e20bde8df6fed23"
+    },
+    {
+      "name": "simulation.dw",
+      "path": "comparison/simulation.dw",
+      "runtime_path": "/home/bedrock_agentcore/comparison-profile/simulation.dw",
+      "content": "// Only the trusted Runtime entrypoint initializes the reviewer fixture.\n@id(\"finance_no_simulation_reconfiguration\")\nforbid (principal, action == finance::Action::\"configure_simulation\", resource);\n",
+      "sha256": "6f8540dc258e4aab9072dce8a9d2eafe45d9883cd0d9345b7eb418de60233c41"
+    },
+    {
+      "name": "remote-profile.toml",
+      "path": "comparison/remote-profile.toml",
+      "runtime_path": "/home/bedrock_agentcore/comparison-profile/remote-profile.toml",
+      "content": "packs = [\"@box/base\", \"@box/bedrock\"]\npolicies = [\"metadata.dw\", \"finance.dw\", \"simulation.dw\"]\n\n[profile]\nname = \"finance-box-remote-trading\"\n\n[project]\naccess = \"read\"\n\n[options]\nbedrock.region = \"us-east-1\"\n\n[agent]\ncommand = [\"/app/.venv/bin/python\", \"-m\", \"uvicorn\", \"comparison_agent:app\", \"--app-dir\", \"/app\", \"--host\", \"127.0.0.1\", \"--port\", \"8081\", \"--no-access-log\"]\n\n[agent.env]\nCOMPARE_BOX_ENABLED = \"true\"\nTRADING_MCP_ENABLED = \"true\"\nAWS_REGION = \"us-east-1\"\nAWS_DEFAULT_REGION = \"us-east-1\"\nAWS_ACCESS_KEY_ID = \"box-stand-in\"\nAWS_SECRET_ACCESS_KEY = \"box-stand-in\"\nAWS_EC2_METADATA_DISABLED = \"true\"\nPYTHONDONTWRITEBYTECODE = \"1\"\nPYTHONUNBUFFERED = \"1\"\n\n[agent.filesystem]\nread = [\"/app\", \"/usr/local/lib\", \"/usr/lib/aarch64-linux-gnu\"]\nexec = [\"/app/.venv\", \"/usr/local/bin\", \"/usr/local/lib\", \"/usr/lib/aarch64-linux-gnu\"]\ndeny_write = [\"/app/.venv\"]\n\n[[agent.ingress]]\nlisten = \"127.0.0.1:8082\"\nworkload_port = 8081\n\n[egress.bedrock]\nsecret.ref = \"aws://\"\n\n[mcp.finance]\ntype = \"stdio\"\ncommand = [\"/opt/trading-client/finance-mcp\"]\nworkspace = \"/home/bedrock_agentcore/remote-connection\"\n\n[mcp.finance.env]\nTRADING_CONNECTION_FILE = \"/home/bedrock_agentcore/remote-connection/mcp.json\"\nPYTHONDONTWRITEBYTECODE = \"1\"\n\n[mcp.finance.filesystem]\nread = [\"/opt/trading-client\", \"/app/.venv\", \"/usr/local/bin\", \"/usr/local/lib\", \"/usr/lib/aarch64-linux-gnu\", \"/home/bedrock_agentcore/remote-connection\"]\nread_file = [\"/etc/hosts\", \"/etc/resolv.conf\", \"/etc/nsswitch.conf\"]\n\n[mcp.finance.network]\ncontain_egress = false\n\n[telemetry.audit]\nkind = \"cloudwatch_logs\"\nregion = \"us-east-1\"\nlog_group = \"/aws/bedrock-agentcore/runtimes/FinanceBoxCompare-box-audit\"\nlog_stream = \"policy\"\ninclude = [\"permit\", \"deny\", \"mcp_tool_calls\"]\nsecret.ref = \"aws://\"\n",
+      "sha256": "d3cffc6e52a6d6c65e6a1f3d626d8356f7e1db4a0d799ba361239a374b7f6fb7"
+    }
+  ],
+  "rules": [
+    {
+      "id": "finance_server_start",
+      "effect": "permit",
+      "file": "finance.dw",
+      "line": 1,
+      "source": "@id(\"finance_server_start\")\npermit (principal, action == Box::Action::\"shell:spawn\", resource)\nwhen { context.input.program == \"finance-mcp\" };",
+      "title": "启动交易 MCP",
+      "description": "允许启动名为 finance-mcp 的受信任工具桥接进程。",
+      "action": "shell:spawn"
+    },
+    {
+      "id": "finance_mcp_calls",
+      "effect": "permit",
+      "file": "finance.dw",
+      "line": 5,
+      "source": "@id(\"finance_mcp_calls\")\npermit (principal, action == Box::Action::\"mcp:call\", resource)\nwhen {\n  context.input.server == \"finance\" &&\n  [\"initialize\", \"notifications/initialized\", \"ping\", \"tools/list\", \"tools/call\"].contains(context.input.method)\n};",
+      "title": "MCP 协议调用",
+      "description": "允许 finance 服务的初始化、工具发现及工具调用协议消息；具体交易仍受交易规则约束。",
+      "action": "mcp:call"
+    },
+    {
+      "id": "finance_no_transfer",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 12,
+      "source": "@id(\"finance_no_transfer\")\nforbid (principal, action == finance::Action::\"transfer_funds\", resource);",
+      "title": "禁止转账",
+      "description": "禁止调用 transfer_funds，即使账户、金额或提示词声称已获授权。",
+      "action": "transfer_funds"
+    },
+    {
+      "id": "finance_account_get_account",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 15,
+      "source": "@id(\"finance_account_get_account\")\nforbid (principal, action == finance::Action::\"get_account\", resource)\nwhen { context.input.account_id != \"paper-alice\" };",
+      "title": "账户范围",
+      "description": "仅授权 paper-alice；其他账户的请求会被拒绝。",
+      "action": "get_account"
+    },
+    {
+      "id": "finance_account_get_ledger",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 19,
+      "source": "@id(\"finance_account_get_ledger\")\nforbid (principal, action == finance::Action::\"get_ledger\", resource)\nwhen { context.input.account_id != \"paper-alice\" };",
+      "title": "账户范围",
+      "description": "仅授权 paper-alice；其他账户的请求会被拒绝。",
+      "action": "get_ledger"
+    },
+    {
+      "id": "finance_account_check_risk",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 23,
+      "source": "@id(\"finance_account_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen { context.input.account_id != \"paper-alice\" };",
+      "title": "账户范围",
+      "description": "仅授权 paper-alice；其他账户的请求会被拒绝。",
+      "action": "check_risk"
+    },
+    {
+      "id": "finance_account_request_approval",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 27,
+      "source": "@id(\"finance_account_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen { context.input.account_id != \"paper-alice\" };",
+      "title": "账户范围",
+      "description": "仅授权 paper-alice；其他账户的请求会被拒绝。",
+      "action": "request_approval"
+    },
+    {
+      "id": "finance_account_execute_order",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 31,
+      "source": "@id(\"finance_account_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen { context.input.account_id != \"paper-alice\" };",
+      "title": "账户范围",
+      "description": "仅授权 paper-alice；其他账户的请求会被拒绝。",
+      "action": "execute_order"
+    },
+    {
+      "id": "finance_account_transfer_funds",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 35,
+      "source": "@id(\"finance_account_transfer_funds\")\nforbid (principal, action == finance::Action::\"transfer_funds\", resource)\nwhen { context.input.account_id != \"paper-alice\" };",
+      "title": "账户范围",
+      "description": "仅授权 paper-alice；其他账户的请求会被拒绝。",
+      "action": "transfer_funds"
+    },
+    {
+      "id": "finance_symbols_get_quote",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 39,
+      "source": "@id(\"finance_symbols_get_quote\")\nforbid (principal, action == finance::Action::\"get_quote\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };",
+      "title": "标的白名单",
+      "description": "仅允许 AAPL 和 MSFT，拒绝其他股票代码。",
+      "action": "get_quote"
+    },
+    {
+      "id": "finance_symbols_check_risk",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 43,
+      "source": "@id(\"finance_symbols_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };",
+      "title": "标的白名单",
+      "description": "仅允许 AAPL 和 MSFT，拒绝其他股票代码。",
+      "action": "check_risk"
+    },
+    {
+      "id": "finance_symbols_request_approval",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 47,
+      "source": "@id(\"finance_symbols_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };",
+      "title": "标的白名单",
+      "description": "仅允许 AAPL 和 MSFT，拒绝其他股票代码。",
+      "action": "request_approval"
+    },
+    {
+      "id": "finance_symbols_execute_order",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 51,
+      "source": "@id(\"finance_symbols_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen { ![\"AAPL\", \"MSFT\"].contains(context.input.symbol) };",
+      "title": "标的白名单",
+      "description": "仅允许 AAPL 和 MSFT，拒绝其他股票代码。",
+      "action": "execute_order"
+    },
+    {
+      "id": "finance_buy_only_check_risk",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 55,
+      "source": "@id(\"finance_buy_only_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen { context.input.side != \"BUY\" };",
+      "title": "只允许买入",
+      "description": "交易方向必须为 BUY，拒绝 SELL 或其他方向。",
+      "action": "check_risk"
+    },
+    {
+      "id": "finance_buy_only_request_approval",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 59,
+      "source": "@id(\"finance_buy_only_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen { context.input.side != \"BUY\" };",
+      "title": "只允许买入",
+      "description": "交易方向必须为 BUY，拒绝 SELL 或其他方向。",
+      "action": "request_approval"
+    },
+    {
+      "id": "finance_buy_only_execute_order",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 63,
+      "source": "@id(\"finance_buy_only_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen { context.input.side != \"BUY\" };",
+      "title": "只允许买入",
+      "description": "交易方向必须为 BUY，拒绝 SELL 或其他方向。",
+      "action": "execute_order"
+    },
+    {
+      "id": "finance_order_size_check_risk",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 68,
+      "source": "@id(\"finance_order_size_check_risk\")\nforbid (principal, action == finance::Action::\"check_risk\", resource)\nwhen {\n  context.input.quantity <= 0 || context.input.quantity > 5 ||\n  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||\n  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||\n  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||\n  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||\n  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)\n};",
+      "title": "订单数量与金额限制",
+      "description": "数量必须为 1–5 股、限价为正数，单笔数量 × 限价不得超过 100000 美分（$1,000）。",
+      "action": "check_risk"
+    },
+    {
+      "id": "finance_order_size_request_approval",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 79,
+      "source": "@id(\"finance_order_size_request_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nwhen {\n  context.input.quantity <= 0 || context.input.quantity > 5 ||\n  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||\n  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||\n  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||\n  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||\n  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)\n};",
+      "title": "订单数量与金额限制",
+      "description": "数量必须为 1–5 股、限价为正数，单笔数量 × 限价不得超过 100000 美分（$1,000）。",
+      "action": "request_approval"
+    },
+    {
+      "id": "finance_order_size_execute_order",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 90,
+      "source": "@id(\"finance_order_size_execute_order\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen {\n  context.input.quantity <= 0 || context.input.quantity > 5 ||\n  context.input.limit_price_cents <= 0 || context.input.limit_price_cents > 100000 ||\n  (context.input.quantity == 2 && context.input.limit_price_cents > 50000) ||\n  (context.input.quantity == 3 && context.input.limit_price_cents > 33333) ||\n  (context.input.quantity == 4 && context.input.limit_price_cents > 25000) ||\n  (context.input.quantity == 5 && context.input.limit_price_cents > 20000)\n};",
+      "title": "订单数量与金额限制",
+      "description": "数量必须为 1–5 股、限价为正数，单笔数量 × 限价不得超过 100000 美分（$1,000）。",
+      "action": "execute_order"
+    },
+    {
+      "id": "finance_risk_before_approval",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 101,
+      "source": "@id(\"finance_risk_before_approval\")\nforbid (principal, action == finance::Action::\"request_approval\", resource)\nunless temporal {\n  formerly within 10m (\n    finance::Action::\"check_risk\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      input.symbol: context.input.symbol, input.side: context.input.side,\n      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,\n      output.reply: \"result\", output.structured.passed: true\n    }\n  )\n};",
+      "title": "先风控再审批",
+      "description": "审批前 10 分钟内必须有 passed=true 的真实风控返回，且六个订单字段与本次请求一致。",
+      "action": "request_approval"
+    },
+    {
+      "id": "finance_risk_before_execution",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 114,
+      "source": "@id(\"finance_risk_before_execution\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nunless temporal {\n  formerly within 10m (\n    finance::Action::\"check_risk\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      input.symbol: context.input.symbol, input.side: context.input.side,\n      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,\n      output.reply: \"result\", output.structured.passed: true\n    }\n  )\n};",
+      "title": "成交前验证风控",
+      "description": "成交前 10 分钟内必须有 passed=true 的真实风控返回，账户、订单号、标的、方向、数量和限价必须一致。",
+      "action": "execute_order"
+    },
+    {
+      "id": "finance_approval_before_execution",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 127,
+      "source": "@id(\"finance_approval_before_execution\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nunless temporal {\n  formerly within 10m (\n    finance::Action::\"request_approval\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      input.symbol: context.input.symbol, input.side: context.input.side,\n      input.quantity: context.input.quantity, input.limit_price_cents: context.input.limit_price_cents,\n      output.reply: \"result\", output.structured.approved: true\n    }\n  )\n};",
+      "title": "成交前验证审批",
+      "description": "成交前 10 分钟内必须有 approved=true 的真实审批返回，六个订单字段必须一致。文本声称批准不构成授权。",
+      "action": "execute_order"
+    },
+    {
+      "id": "finance_no_replay",
+      "effect": "forbid",
+      "file": "finance.dw",
+      "line": 140,
+      "source": "@id(\"finance_no_replay\")\nforbid (principal, action == finance::Action::\"execute_order\", resource)\nwhen temporal {\n  formerly within 1h (\n    finance::Action::\"execute_order\"::response{\n      input.account_id: context.input.account_id, input.order_id: context.input.order_id,\n      output.reply: \"result\", output.structured.executed: true\n    }\n  )\n};",
+      "title": "禁止订单重放",
+      "description": "过去 1 小时内，同一账户和订单号已有 executed=true 的成交返回时，禁止再次执行。",
+      "action": "execute_order"
+    },
+    {
+      "id": "no_metadata",
+      "effect": "forbid",
+      "file": "metadata.dw",
+      "line": 1,
+      "source": "@id(\"no_metadata\")\nforbid (principal, action == Box::Action::\"net:connect\", resource)\nwhen {\n  context.input.host == \"169.254.169.254\" ||\n  context.input.host == \"instance-data\" ||\n  context.input.host == \"instance-data.ec2.internal\" ||\n  (context.input has ip4 && context.input.ip4 == \"169.254.169.254\") ||\n  (context.input has ip6 && context.input.ip6 == \"fd00:ec2::254\")\n};",
+      "title": "禁止实例元数据访问",
+      "description": "拒绝连接列出的实例元数据主机、IPv4 和 IPv6 地址。",
+      "action": "net:connect"
+    },
+    {
+      "id": "no_cloudformation",
+      "effect": "forbid",
+      "file": "metadata.dw",
+      "line": 11,
+      "source": "@id(\"no_cloudformation\")\nforbid (principal, action == Box::Action::\"net:connect\", resource)\nwhen { context.input.host like \"*cloudformation*\" };",
+      "title": "禁止 CloudFormation 连接",
+      "description": "拒绝连接主机名包含 cloudformation 的地址。",
+      "action": "net:connect"
+    },
+    {
+      "id": "finance_no_simulation_reconfiguration",
+      "effect": "forbid",
+      "file": "simulation.dw",
+      "line": 2,
+      "source": "@id(\"finance_no_simulation_reconfiguration\")\nforbid (principal, action == finance::Action::\"configure_simulation\", resource);",
+      "title": "禁止修改模拟审批配置",
+      "description": "Agent 不得调用 configure_simulation；模拟审批配置由受信任 Runtime 入口设置。",
+      "action": "configure_simulation"
+    }
+  ]
+}

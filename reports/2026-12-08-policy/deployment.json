@@ -1,0 +1,21 @@
+{
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "task_definition": "arn:aws:ecs:us-east-1:632930644527:task-definition/finance-box-web:13",
+  "rollout_state": "COMPLETED",
+  "backend_image": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-web@sha256:5b23ed141f5ec02de6e9cf461868a852cdbb4f45fa7a501f2f75f3c8bdd70499",
+  "invalidation_id": "I483L4LRMV9NLWCSOR9OGV1MKF",
+  "invalidation_status": "Completed",
+  "html_matches_build": true,
+  "frontend_assets": [
+    "index-CzfbWXNG.js",
+    "index-DFbeHM90.css"
+  ],
+  "html_sha256": "62241f1457fc0e25a83797e5cd32abc5ba9668779f0f01c93af78887f6f604fe",
+  "policy_provenance": {
+    "image_uri": "632930644527.dkr.ecr.us-east-1.amazonaws.com/finance-box-comparison@sha256:56936fca429af47ce9eabb6f1fa853667f52e54eba55718ba924767ad8b24c9e",
+    "runtime_arn": "arn:aws:bedrock-agentcore:us-east-1:632930644527:runtime/FinanceBoxCompareGuarded-tM39imHqjD",
+    "runtime_version": "10",
+    "box_version": "box 0.3.3",
+    "verified_at": "2026-12-08T08:31:33.623574+00:00"
+  }
+}

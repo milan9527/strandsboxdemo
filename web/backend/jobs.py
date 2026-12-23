@@ -13,6 +13,7 @@ REGION = os.environ.get("AWS_REGION", "us-east-1")
 SCENARIOS = {
     "comparison": {"name": "Box 边界对比", "description": "相同真实模型，两个 Runtime，对比有无 Box 的执行边界", "model": True},
     "identity": {"name": "Agent 身份验证", "description": "验证授权身份、身份不匹配与普通角色回退", "model": False},
+    "agentcore_policy": {"name": "AgentCore Policy", "description": "Runtime Agent 经 Gateway 调用工具，对比有无 Policy 的实际授权效果", "model": True},
 }
 TOOL_LABELS = {"get_account": "查询账户", "get_quote": "获取行情", "check_risk": "风控检查",
                "request_approval": "申请审批", "execute_order": "执行交易", "get_ledger": "账本对账",
@@ -179,6 +180,9 @@ def collect_audit(run, log_group=None):
 
 
 def execute_run(run, store):
+    if run["scenario"] == "agentcore_policy":
+        from gateway_jobs import execute_gateway_comparison
+        return execute_gateway_comparison(run, store)
     if run["scenario"] == "comparison":
         from comparisons import execute_comparison
         return execute_comparison(run, store, collect_audit)

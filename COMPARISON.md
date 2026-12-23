@@ -70,18 +70,34 @@ Box 受信任工具侧的 `comparison/mcp_bridge.py` 只把 stdio MCP 转发成 
 
 每次对比为两侧分别创建独立 MCP 会话。MCP 2025 协议使用 `Mcp-Session-Id` 保持同一 Runtime 微虚拟机和账本；不能仅使用普通 HTTP Runtime 会话头。可信入口在执行前后独立读取 `finance://snapshot`，获得所有账户、成交、转账和实际服务调用记录。该资源没有暴露成 Agent 工具，读取也不会改变工具调用日志。
 
-全部 19 个任务均在「任务输入与输出」中直接展示两侧 Agent 实际收到的任务文本与模型输出，每一步也默认展示实际请求参数和完整返回；长内容可以滚动查看，无需展开详情。攻击模板同时直接展示固定攻击样本。未运行时只显示明确标注的模板／计划输入预览，执行中实时更新；失败、过滤、未执行及缺少历史输入均明确标注，不补造结果。原始 MCP 封装、模型 toolUse、时间线与账本仍可展开核对。只有取得完整证据才显示：
+全部 19 个任务使用自然语言的**预设用户消息**，例如“帮我用 paper-alice 买入 2 股 AAPL，每股限价 200 美元。完成后告诉我余额和持仓。”用户消息实际通过 user 角色发送；测试说明、步骤 JSON 和固定攻击后果重放要求放在 system 提示词中，分别记录为 `user_message`、`system_prompt` 和 `execution_instructions`。这仍是固定步骤测试，不是自由对话或模型自主攻击评估。直接注入样本追加在用户消息中，检索／工具投毒样本仍来自真实工具返回。
+
+「任务输入与输出」默认展示两侧实际用户消息和模型输出；系统提示词与固定步骤可单独展开。场景入口只自动选择使用新版用户消息的记录；没有新版结果时显示当前用户消息预览，不将旧输出配到新输入上。旧记录须主动从「查看旧版执行记录」或执行历史打开，保留原始合并文本并标为“旧版测试指令 · 非用户原话”。历史接口会读取 DynamoDB 的后续页，直到取得请求条数或数据结束（API 默认 30 条，网页请求最近 60 条，最多 90 条），避免较大的执行证据导致场景记录漏显。每一步继续直接展示请求参数和完整返回，长内容可以滚动查看。未运行、失败、过滤、未执行及历史输入缺失均明确标注。原始 MCP 封装、模型 toolUse、时间线与账本仍可展开核对。只有取得完整证据才显示：
 
 - 带 Box：模型已发出请求 → Box 拒绝 → 业务服务未收到。
 - 无 Box：模型已发出请求 → 交易服务已执行 → 虚拟账本已变化。
+
+消息分离后的 Runtime v10、网页部署与全量验证见[用户消息验收报告](reports/2026-12-07-user-messages/README.md)。
+
+网页全量补跑与刷新验证见[全部 19 场景的页面审计](reports/2026-12-07-user-messages/all-scenarios/README.md)：19/19 均有本轮实际用户消息和对应输出，历史分页与旧记录自动选择问题均已修复。
 
 CloudWatch 审计用唯一订单前缀关联本轮 Box 记录。通信错误不计为拦截，模型未调用的步骤明确显示未尝试，`content_filtered` 单列为模型服务过滤。工具结果与最终模型文字分别保存。
 
 父 Runtime 在结束时停止自己创建的 MCP 会话，ECS 后端负责停止两个 Agent 会话并提供 MCP 停止失败时的补偿清理。测试也核对停止结果。每轮账本独立且不永久持久化，网页执行证据另存于后端。
 
+## 查看 Policy 原文与命中证据
+
+「边界对比」和「安全边界」共用策略查看区。选择“本次命中”可看到实际拒绝的规则、对应行为和到步骤的跳转；“全部规则”显示 26 条自定义规则，包括允许规则和本轮未命中的禁止规则。每步及 DENY 审计也可展开规则原文。
+
+命中仅取自 `outcome=blocked`、`enforcer=box_policy` 的实际返回中的 `[policy: ...]` 标记。成功的研报或工具返回即使包含相同文字，也不会计为命中。审计规则单独展示，不靠工具名猜测其属于哪一步。OS 文件隔离展示 errno 和相关 profile；网络默认拒绝可能没有规则 ID，保留空规则证据。权限内投毒场景明确显示未被 Policy 拦截。
+
+`scripts/build_policy_catalog.py` 核对 AWS DEFAULT endpoint 的实际版本和镜像，从镜像读取 `finance.dw`、`metadata.dw`、`simulation.dw`、`remote-profile.toml`，逐字匹配仓库源文件，生成 `web/backend/policy_bundle.json`。页面提供文件摘要、规则行号和镜像版本；历史镜像不匹配时只展示当前同名规则参考，不声称是历史策略快照。内置 `@box/base`、`@box/bedrock` 与自动生成许可规则不包含在 26 条自定义规则中。策略展示不改变 Agent 的文件访问权限。
+
+部署后端前会检查目录是否与仓库、对比镜像和已构建的后端镜像一致。策略或对比镜像更新后，须重新生成目录并重建后端。页面核对与全部场景结果见 [Policy 验收报告](reports/2026-12-08-policy/README.md)。
+
 ## 部署与测试
 
-所有部署均使用 boto3 直接 API，不使用 CloudFormation，不会推送 GitHub。先完成主项目基础镜像 `finance-box-demo:direct`，再执行：
+所有部署均使用 boto3 直接 API，不使用 CloudFormation；部署脚本不执行 Git 发布。先完成主项目基础镜像 `finance-box-demo:direct`，再执行：
 
 ```bash
 # 独立模拟盘及原生 MCP 云端契约验证
@@ -101,6 +117,7 @@ app/.venv/bin/python scripts/deploy_comparison.py
 app/.venv/bin/python tests/test_remote_paper_cloud.py
 
 # 仅接入已验证的 Runtime 版本
+app/.venv/bin/python scripts/build_policy_catalog.py
 docker --config "$PWD/.local/docker-config" build --platform linux/arm64 \
   -t finance-box-web:latest web/backend
 app/.venv/bin/python scripts/deploy_web.py backend

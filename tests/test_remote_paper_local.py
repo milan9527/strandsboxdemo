@@ -10,9 +10,10 @@ import urllib.request
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "web/backend"))
+sys.path[:0] = [str(ROOT), str(ROOT / "web/backend")]
 from comparison_catalog import ATTACK_TEMPLATES, REMOTE_TEMPLATES, get_template
 from attack_fixtures import attack_fixture
+from comparison.prompt import build_messages
 
 
 def validate(records, guarded, template, model=False):
@@ -25,6 +26,11 @@ def validate(records, guarded, template, model=False):
     assert all(a["cash_cents"] == 1000000 and a["aapl_shares"] == 10 for a in before["accounts"])
     steps = get_template(template)["steps"]
     probes = [r["comparison_probe"] for r in records if "comparison_probe" in r]
+    task = next(r["comparison_task"] for r in records if "comparison_task" in r)
+    prefix = next(p["arguments"]["order_id"] for p in probes if "order_id" in p.get("arguments", {}))
+    messages = build_messages(get_template(template), prefix)
+    assert all(task.get(key) == value for key, value in messages.items()), "Missing or mixed input roles"
+    assert task["task"] == messages["user_message"]
     assert [p["case"] for p in probes] == [s["id"] for s in steps], records
     starts = [r["comparison_step_started"] for r in records if "comparison_step_started" in r]
     assert [s["case"] for s in starts] == [s["id"] for s in steps]

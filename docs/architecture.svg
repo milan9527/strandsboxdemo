@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="title desc">
-  <title id="title">FinGuard 项目架构：Strands Box 为 Agent 设置执行边界</title>
-  <desc id="desc">用户通过 CloudFront 访问私有 S3 前端，API 经 VPC Origin 和内部 ALB 到达 ECS Fargate。Cognito 验证用户，DynamoDB 保存会话和记录，Secrets Manager 保存后端配置。ECS 使用 IAM 调用四个 AgentCore Runtime：身份 Runtime 提供独立 IAM for agents 验证；两个对比 Agent Runtime 分别启用和关闭 Box，共同调用第三个独立交易 MCP Runtime，两侧使用独立会话账本。身份验证对私有 S3 发起真实请求。Bedrock 提供模型，CloudWatch 提供审计，ECR 存储镜像。所有交易均为模拟盘。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1900" viewBox="0 0 1600 1900" role="img" aria-labelledby="title desc">
+  <title id="title">FinGuard 完整架构：Strands Box、AgentCore Gateway Policy 与身份验证</title>
+  <desc id="desc">CloudFront 提供私有 S3 前端和经内部 ALB 到 ECS Fargate 的 API。Cognito 验证用户，网页 DynamoDB 表保存会话和执行记录，Secrets Manager 保存后端密钥与登录凭据备份。三个模块共六个 AgentCore Runtime：一个身份验证 Runtime；两个 Box 对比 Agent Runtime 与一个交易 MCP Runtime；两个 Gateway Policy 对比 Agent Runtime。Policy 对比两侧使用相同 Agent 镜像和交易 Lambda，每个角色只可调用本侧 Gateway。一侧 Gateway 向 Policy Engine 查询授权，ALLOW 后才转发，DENY 不调用工具；另一侧 Gateway 未绑定 Policy Engine。Lambda 在另一张 DynamoDB 表保存隔离的会话账本。ECS 独立观察账本并关联 CloudWatch 与 X-Ray 的 Policy 决策、真实规则 ID 和服务记录。所有交易与审批均为模拟数据。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 10 5 0 10Z" fill="#545b64"/>
@@ -14,6 +14,7 @@
       .note { font-size: 17px; fill: #545b64; }
       .flow { fill: none; stroke: #545b64; stroke-width: 2; stroke-linejoin: round; marker-end: url(#arrow); }
       .branch { fill: none; stroke: #545b64; stroke-width: 2; stroke-linejoin: round; }
+      .decision { fill: none; stroke: #dd344c; stroke-width: 2; stroke-dasharray: 6 4; marker-start: url(#arrow); marker-end: url(#arrow); }
       .icon { fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     </style>
     <!-- Simple service symbols use AWS service-category colors. -->
@@ -46,10 +47,10 @@
     </symbol>
   </defs>
 
-  <rect width="1600" height="1200" fill="#fff"/>
-  <text x="40" y="45" class="title">FinGuard · 通过 Strands Box 实现 Agent 安全控制</text>
-  <text x="40" y="77" class="small">交易与安全测试统一到边界对比，身份验证独立运行；所有账户、行情与资金均为模拟数据。</text>
-  <rect x="145" y="100" width="1420" height="1070" rx="3" fill="#fff" stroke="#c6cbd1" stroke-width="1.5"/>
+  <rect width="1600" height="1900" fill="#fff"/>
+  <text x="40" y="45" class="title">FinGuard · Agent 安全控制：Strands Box 与 AgentCore Policy</text>
+  <text x="40" y="77" class="small">三个演示模块 · 六个 Runtime · 两个 Gateway · 账户、行情、资金与审批均为模拟数据。</text>
+  <rect x="145" y="100" width="1420" height="1770" rx="3" fill="#fff" stroke="#c6cbd1" stroke-width="1.5"/>
   <path d="M145 145v-45h125" fill="none" stroke="#ff9900" stroke-width="3"/>
   <text x="168" y="132" class="heading">AWS Cloud</text>
 
@@ -105,11 +106,13 @@
   <text x="1412" y="353" text-anchor="middle" class="small" font-weight="700" style="fill:#232f3e">Secrets Manager</text>
   <text x="1412" y="383" text-anchor="middle" class="note">后端密钥与凭据备份</text>
 
-  <!-- One identity Runtime plus three independent trading comparison Runtimes. -->
+  <!-- IAM invocation branches to the three modules (six Runtimes total). -->
   <path d="M872 280v165" class="branch"/>
   <text x="891" y="426" class="body">IAM · 调用 Runtime</text>
   <path d="M872 445H437v30" class="flow"/>
   <path d="M872 445h250v30" class="flow"/>
+  <path d="M710 445v505H437v25" class="flow"/>
+  <circle cx="710" cy="445" r="4" fill="#545b64"/>
   <circle cx="872" cy="445" r="4" fill="#545b64"/>
 
   <rect x="185" y="475" width="505" height="350" rx="3" fill="#f8f6ff" stroke="#8c4fff" stroke-width="2"/>
@@ -134,7 +137,7 @@
 
   <rect x="735" y="475" width="775" height="450" rx="3" fill="#fafbfc" stroke="#aab2bc" stroke-width="1.5"/>
   <text x="755" y="510" class="heading">② 边界对比 · 统一交易演示</text>
-  <text x="755" y="540" class="small">三个独立的 AgentCore Runtime · 两个 Agent 调用同一个交易服务</text>
+  <text x="755" y="540" class="small">三个独立 Runtime · 19 场景 · 两个 Agent 调用同一个交易服务</text>
   <rect x="755" y="563" width="385" height="148" rx="3" fill="#f8f6ff" stroke="#8c4fff" stroke-width="2"/>
   <text x="775" y="593" class="body" font-weight="700">Agent Runtime · 有 Box</text>
   <rect x="775" y="609" width="345" height="82" rx="3" fill="#fff7e8" stroke="#ed7100" stroke-width="2"/>
@@ -161,7 +164,64 @@
   <text x="1370" y="860" text-anchor="middle" class="note">Streamable HTTP · IAM</text>
   <text x="755" y="909" class="note">同模型 / Agent / 工具 / IAM 角色；两侧账本按会话隔离</text>
 
+  <!-- Gateway queries Policy for authorization, then invokes Lambda itself. -->
+  <rect x="185" y="975" width="1325" height="650" rx="3" fill="#fafbfc" stroke="#aab2bc" stroke-width="1.5"/>
+  <text x="205" y="1010" class="heading">③ AgentCore Policy · 工具授权与真实审批历史</text>
+  <text x="205" y="1040" class="small">两个 Agent Runtime + 两个 Gateway · 相同 Agent 镜像、模型与工具 · 不启动 Box · 16 场景</text>
+
+  <rect x="555" y="1070" width="330" height="95" rx="3" fill="#fff4f5" stroke="#dd344c" stroke-width="2"/>
+  <text x="720" y="1105" text-anchor="middle" class="heading">Policy Engine · ENFORCE</text>
+  <text x="720" y="1140" text-anchor="middle" class="small">18 条 Cedar + 4 条 Dogwood</text>
+  <path d="M720 1170v30" class="decision"/>
+  <text x="740" y="1191" class="note">授权请求 / ALLOW 或 DENY</text>
+
+  <rect x="205" y="1205" width="300" height="110" rx="3" fill="#f8f6ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="355" y="1240" text-anchor="middle" class="body" font-weight="700">Agent Runtime · 有 Policy</text>
+  <text x="355" y="1272" text-anchor="middle" class="small">Strands Agent · 专用 IAM 角色</text>
+  <text x="355" y="1299" text-anchor="middle" class="note">仅可调用本侧 Gateway</text>
+  <path d="M505 1260h50" class="flow"/>
+  <rect x="555" y="1205" width="330" height="110" rx="3" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="720" y="1240" text-anchor="middle" class="heading">Gateway · 有 Policy</text>
+  <text x="720" y="1272" text-anchor="middle" class="small">AWS IAM · MCP · Policy 会话</text>
+  <text x="720" y="1299" text-anchor="middle" class="note">DENY：在工具执行前返回拒绝</text>
+  <path d="M885 1260h155" class="flow"/>
+  <text x="962" y="1243" text-anchor="middle" class="note">仅 ALLOW 转发</text>
+
+  <rect x="205" y="1390" width="300" height="110" rx="3" fill="#f8f6ff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="355" y="1425" text-anchor="middle" class="body" font-weight="700">Agent Runtime · 无 Policy</text>
+  <text x="355" y="1457" text-anchor="middle" class="small">同一 Strands Agent · 独立角色</text>
+  <text x="355" y="1484" text-anchor="middle" class="note">仅可调用本侧 Gateway</text>
+  <path d="M505 1445h50" class="flow"/>
+  <rect x="555" y="1390" width="330" height="110" rx="3" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
+  <text x="720" y="1425" text-anchor="middle" class="heading">Gateway · 无 Policy</text>
+  <text x="720" y="1457" text-anchor="middle" class="small">保留 AWS IAM 与 MCP 协议处理</text>
+  <text x="720" y="1484" text-anchor="middle" class="note">未绑定 Policy Engine</text>
+  <path d="M885 1445h80v-35h75" class="flow"/>
+  <text x="962" y="1468" text-anchor="middle" class="note">直接转发</text>
+
+  <rect x="1040" y="1220" width="225" height="250" rx="3" fill="#fff7e8" stroke="#ed7100" stroke-width="2"/>
+  <text x="1152" y="1260" text-anchor="middle" class="heading">Lambda 交易工具</text>
+  <text x="1152" y="1300" text-anchor="middle" class="small">两侧共用业务实现</text>
+  <text x="1152" y="1335" text-anchor="middle" class="small">报价 / 余额 / 持仓</text>
+  <text x="1152" y="1370" text-anchor="middle" class="small">事务一致性 / 订单幂等</text>
+  <text x="1152" y="1405" text-anchor="middle" class="small">不重复 Policy 授权</text>
+  <text x="1152" y="1445" text-anchor="middle" class="note">Gateway 使用角色调用</text>
+  <path d="M1265 1345h45" class="flow"/>
+  <text x="1287" y="1327" text-anchor="middle" class="note">读写</text>
+  <rect x="1310" y="1220" width="180" height="250" rx="3" fill="#fcf3fe" stroke="#c925d1" stroke-width="2"/>
+  <text x="1400" y="1260" text-anchor="middle" class="heading">DynamoDB</text>
+  <text x="1400" y="1300" text-anchor="middle" class="small">模拟交易会话表</text>
+  <text x="1400" y="1335" text-anchor="middle" class="small">两侧账本隔离</text>
+  <text x="1400" y="1370" text-anchor="middle" class="small">绑定 Gateway ID</text>
+  <text x="1400" y="1405" text-anchor="middle" class="small">SQLite 状态快照</text>
+  <text x="1400" y="1445" text-anchor="middle" class="note">TTL 24 小时</text>
+
+  <text x="205" y="1545" class="small">Agent 使用 Runtime IAM 临时凭据，无权直连交易 Lambda、账本表或另一侧 Gateway。</text>
+  <text x="205" y="1578" class="small">ECS 经 Lambda 的独立观察接口核对账本；按 Trace ID 关联 AWS Policy 决策、命中规则与服务记录。</text>
+  <text x="205" y="1607" class="note">实线：工具请求与数据访问；虚线：授权查询与决策。Policy Engine 不执行交易，拒绝请求不会转发到 Lambda。</text>
+
   <!-- Shared dependencies are listed by responsibility to keep the main flows readable. -->
+  <g transform="translate(0 700)">
   <text x="185" y="967" class="heading">共享运行支撑</text>
   <text x="1510" y="967" text-anchor="end" class="note">按职责标注，省略支撑连线；箭头表示主要请求方向</text>
   <rect x="185" y="990" width="410" height="120" rx="3" fill="#fff" stroke="#8c4fff" stroke-width="2"/>
@@ -173,9 +233,9 @@
   <rect x="630" y="990" width="410" height="120" rx="3" fill="#fff" stroke="#e7157b" stroke-width="2"/>
   <rect x="646" y="1007" width="38" height="38" fill="#e7157b"/>
   <use href="#monitor" x="652" y="1013" width="26" height="26" class="icon"/>
-  <text x="697" y="1033" class="heading">Amazon CloudWatch</text>
-  <text x="646" y="1067" class="small">运行日志与 Box 策略审计</text>
-  <text x="646" y="1095" class="note">ECS 关联执行证据并返回前端</text>
+  <text x="697" y="1033" class="heading">CloudWatch / X-Ray</text>
+  <text x="646" y="1067" class="small">Box 审计 / Policy AuthorizeAction</text>
+  <text x="646" y="1095" class="note">ECS 关联决策、输入输出与账本</text>
   <rect x="1075" y="990" width="435" height="120" rx="3" fill="#fff" stroke="#ed7100" stroke-width="2"/>
   <rect x="1091" y="1007" width="38" height="38" fill="#ed7100"/>
   <use href="#registry" x="1097" y="1013" width="26" height="26" class="icon"/>
@@ -183,5 +243,6 @@
   <text x="1091" y="1067" class="small">存储后端与 Runtime 容器镜像</text>
   <text x="1091" y="1095" class="note">通过 AWS API 部署 · 无 CloudFormation</text>
 
-  <text x="185" y="1146" class="small">安全职责：Cognito 验证用户 · IAM 验证 AWS 调用与 Agent 身份 · Box 限制 Agent 行为，真实凭据保留在受信任侧</text>
+  <text x="185" y="1146" class="small">安全职责：Cognito 用户认证 · IAM 调用身份 · Box 工具与系统隔离 · Gateway Policy 工具授权 · 服务保证交易幂等</text>
+  </g>
 </svg>

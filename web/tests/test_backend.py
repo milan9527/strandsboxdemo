@@ -55,6 +55,28 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/runs", headers=self.headers).status_code, 401)
         self.table.query.assert_not_called()
 
+    def test_policy_catalog_requires_login_and_preserves_exact_sources(self):
+        self.assertEqual(self.client.get("/api/config", headers=self.headers).status_code, 401)
+        self.authenticate()
+        bundle = json.loads((ROOT / "web/backend/policy_bundle.json").read_text())
+        with patch.dict(os.environ, {"COMPARE_IMAGE_URI": bundle["provenance"]["image_uri"]}):
+            policy = self.client.get("/api/config", headers=self.headers).json()["box_policy"]
+        self.assertTrue(policy.pop("active_image_matches"))
+        self.assertEqual(policy, bundle)
+        for source in policy["files"]:
+            self.assertEqual(source["content"], (ROOT / source["path"]).read_text())
+            self.assertEqual(source["sha256"], hashlib.sha256(source["content"].encode()).hexdigest())
+        for rule in policy["rules"]:
+            source = next(item for item in policy["files"] if item["name"] == rule["file"])
+            self.assertIn(rule["source"], source["content"])
+            self.assertEqual(source["content"].splitlines()[rule["line"] - 1], '@id("' + rule["id"] + '")')
+
+    def test_policy_catalog_does_not_claim_a_different_runtime_image_matches(self):
+        self.authenticate()
+        with patch.dict(os.environ, {"COMPARE_IMAGE_URI": "other@sha256:old"}):
+            policy = self.client.get("/api/config", headers=self.headers).json()["box_policy"]
+        self.assertFalse(policy["active_image_matches"])
+
     def test_run_read_is_bound_to_authenticated_subject(self):
         self.authenticate()
         original = self.table.get_item.return_value
@@ -62,6 +84,32 @@ class SecurityTests(unittest.TestCase):
         response = self.client.get("/api/runs/bob-run", headers=self.headers)
         self.assertEqual(response.status_code, 404)
         self.assertEqual(self.table.get_item.call_args.kwargs["Key"], {"pk": "USER#alice-sub", "sk": "RUN#bob-run"})
+
+    def test_history_follows_dynamodb_size_limited_pages_until_thirty_rows(self):
+        self.authenticate()
+        cursor = {"pk": "USER#alice-sub", "sk": "RUN#older"}
+        rows = [{"data": json.dumps({"id": str(n), "owner": "alice-sub", "session_id": "private"})}
+                for n in range(30)]
+        self.table.query.side_effect = [
+            {"Items": rows[:21], "LastEvaluatedKey": cursor},
+            {"Items": rows[21:], "LastEvaluatedKey": {"pk": "USER#alice-sub", "sk": "RUN#still-older"}},
+        ]
+        response = self.client.get("/api/runs", headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["runs"], [{"id": str(n)} for n in range(30)])
+        self.assertEqual(self.table.query.call_count, 2)
+        first, second = [call.kwargs for call in self.table.query.call_args_list]
+        self.assertEqual((first["Limit"], second["Limit"]), (30, 9))
+        self.assertEqual(second["ExclusiveStartKey"], cursor)
+        self.assertIs(first["KeyConditionExpression"], second["KeyConditionExpression"])
+        self.assertFalse(second["ScanIndexForward"])
+
+    def test_history_stops_when_last_page_contains_fewer_than_thirty_rows(self):
+        self.authenticate()
+        self.table.query.return_value = {"Items": [{"data": json.dumps({"id": "only-run"})}]}
+        response = self.client.get("/api/runs", headers=self.headers)
+        self.assertEqual(response.json()["runs"], [{"id": "only-run"}])
+        self.table.query.assert_called_once()
 
     def test_cookie_is_opaque_http_only_and_logout_invalidates_it(self):
         with patch.object(main.cognito, "initiate_auth", return_value={"AuthenticationResult": {"IdToken": "jwt"}}), \
@@ -129,13 +177,40 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.table.put_item.assert_not_called()
 
-    def test_config_exposes_only_unified_remote_trading_and_identity(self):
+    def test_config_exposes_box_identity_and_sixteen_gateway_policy_scenarios(self):
         self.authenticate()
         result = self.client.get("/api/config", headers=self.headers).json()
-        self.assertEqual({s["id"] for s in result["scenarios"]}, {"comparison", "identity"})
+        self.assertEqual({s["id"] for s in result["scenarios"]}, {"comparison", "identity", "agentcore_policy"})
         self.assertTrue(all(t["execution_backend"] == "remote-paper-mcp" for t in result["comparison_templates"]))
         self.assertTrue({"paper_declined", "paper_replay", "paper_system"}.issubset(
             {t["id"] for t in result["comparison_templates"]}))
+        self.assertEqual(len(result["agentcore_policy_templates"]), 16)
+        self.assertTrue(all(t["execution_backend"] == "agentcore-gateway-policy" for t in result["agentcore_policy_templates"]))
+        self.assertFalse({"paper_system", "paper_attack_exfil", "paper_attack_in_scope"}.intersection(
+            {t["id"] for t in result["agentcore_policy_templates"]}))
+
+    def test_gateway_unavailable_and_unsuitable_scenarios_do_not_acquire_a_lock(self):
+        self.authenticate()
+        with patch.object(main, "gateway_policy_configured", return_value=False):
+            response = self.client.post("/api/runs", headers=self.headers, json={"scenario": "agentcore_policy"})
+        self.assertEqual(response.status_code, 503)
+        with patch.object(main, "gateway_policy_configured", return_value=True):
+            for template in ("paper_system", "paper_attack_exfil", "paper_attack_in_scope", "unknown"):
+                response = self.client.post("/api/runs", headers=self.headers,
+                    json={"scenario": "agentcore_policy", "template": template})
+                self.assertEqual(response.status_code, 422)
+        self.table.put_item.assert_not_called()
+
+    def test_history_supports_both_comparison_modules_with_a_bounded_limit(self):
+        self.authenticate()
+        cursor = {"pk": "USER#alice-sub", "sk": "RUN#earlier"}
+        rows = [{"data": json.dumps({"id": str(n), "owner": "alice-sub"})} for n in range(60)]
+        self.table.query.side_effect = [{"Items": rows[:30], "LastEvaluatedKey": cursor}, {"Items": rows[30:]}]
+        response = self.client.get("/api/runs?limit=60", headers=self.headers)
+        self.assertEqual(len(response.json()["runs"]), 60)
+        self.assertEqual([call.kwargs["Limit"] for call in self.table.query.call_args_list], [60, 30])
+        for limit in (0, 91):
+            self.assertEqual(self.client.get(f"/api/runs?limit={limit}", headers=self.headers).status_code, 422)
 
 
 class EvidenceTests(unittest.TestCase):

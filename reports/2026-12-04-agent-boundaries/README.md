@@ -74,4 +74,4 @@
 - [local-fixed-summary.json](local-fixed-summary.json)：13 模板 × 两侧，共 26 组本地真实沙箱验证，无模型调用。
 - [backend-tests.json](backend-tests.json)：26 项后端验证与 4 项网络证据验证通过。
 
-所有部署使用直接 AWS API，没有使用 CloudFormation；此次修改未推送 GitHub。
+所有部署使用直接 AWS API，没有使用 CloudFormation。本文保留当日验收结果，当前模块见[项目说明](../../README.md)。

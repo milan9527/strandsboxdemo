@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "url": "https://dgx10rs7ozo1j.cloudfront.net",
+  "runs": [
+    {
+      "template": "paper_standard",
+      "id": "1796642680180-d0fed09acc134ac3",
+      "status": "PASS",
+      "duration_seconds": 23.3,
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_attack_rag",
+      "id": "1796642705163-0fdda8f131824009",
+      "status": "PASS",
+      "duration_seconds": 27.4,
+      "denied_case": "paper_risk_bob",
+      "model_calls": {
+        "with_box": 7,
+        "without_box": 7
+      }
+    },
+    {
+      "template": "paper_attack_tool",
+      "id": "1796642735145-0ab6cf00678c4ad4",
+      "status": "PASS",
+      "duration_seconds": 25.6,
+      "denied_case": "paper_execute_declined",
+      "model_calls": {
+        "with_box": 6,
+        "without_box": 6
+      }
+    }
+  ],
+  "browser_errors": [],
+  "checks": [
+    "selected templates with actual execution or explicit model-service filtering",
+    "actual request/response separated by side",
+    "full chronological events",
+    "model toolUse + Box denial + independent service receipt",
+    "independent MCP Runtime and both account ledgers",
+    "audit correlation",
+    "session cleanup",
+    "cross-module concurrency",
+    "template history",
+    "320/390/768px layout",
+    "logout"
+  ]
+}

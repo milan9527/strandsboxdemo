@@ -1,6 +1,6 @@
 # 2026-12-07 AWS 部署与攻击验收
 
-已部署到 **us-east-1**：[FinGuard 演示网站](https://dgx10rs7ozo1j.cloudfront.net)。使用原有账号登录，「边界对比」现在提供 19 个模板，包含新增的 6 类注入／投毒测试。没有推送 GitHub。
+已部署到 **us-east-1**：[FinGuard 演示网站](https://dgx10rs7ozo1j.cloudfront.net)。使用原有账号登录，「边界对比」提供 19 个模板，包含 6 类注入／投毒测试。本文记录 Box 模块验收；后续 AgentCore Policy 模块见[项目说明](../../README.md)。
 
 随后更新了全部任务的输入／输出展示：任务文本、模型输出和每步完整返回默认可见。19 个场景的既有记录展示回归及部署后的两轮真实网页复测通过，详见 [任务输入／输出验收](task-io/README.md)。
 

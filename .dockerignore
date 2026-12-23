@@ -10,6 +10,10 @@
 !web/backend/
 !web/backend/comparison_catalog.py
 !web/backend/attack_fixtures.py
+!web/backend/gateway_catalog.py
+!gateway_policy/
+!gateway_policy/*.py
+!gateway_policy/Dockerfile
 !trading_mcp/
 !trading_mcp/*.py
 !trading_mcp/Dockerfile
