@@ -10,11 +10,13 @@ AgentCore Policy 已通过 16 场景双侧真实模型验证，共 198 次模型
 
 ## 架构与流程
 
-![FinGuard 完整架构：统一网页入口、独立身份验证、Box 双侧对比，以及 Runtime、Gateway、Policy Engine、Lambda 和独立 DynamoDB 账本组成的 Policy 双侧对比；共六个 Runtime、两个 Gateway。](docs/architecture.svg)
+![FinGuard AWS 总体架构：CloudFront 统一入口，Region 内的 VPC 网页后端、身份验证、Box 对比和 Gateway Policy 对比；共六个 Runtime、两个 Gateway，交易账本独立隔离。](docs/architecture.svg)
 
-[查看完整架构图](docs/architecture.svg) · [Gateway 授权与执行时序](AGENTCORE_POLICY.md#请求与证据时序)。图中实线表示请求或数据访问，虚线表示 Gateway 与 Policy Engine 的授权交互。
+[查看完整架构图](docs/architecture.svg) · [Gateway 授权与执行时序](AGENTCORE_POLICY.md#请求与证据时序)。架构图使用 [AWS 官方图标](docs/aws-icons/NOTICE.md)，按 AWS Cloud、Region、VPC 和子网划分边界；实线表示请求或数据访问，红色虚线表示 Gateway 与 Policy Engine 的授权交互。执行 `python3 scripts/render_architecture.py` 可重新生成独立 SVG。
 
 **统一入口**：浏览器通过 CloudFront 访问 React 前端，静态文件由 OAC 从私有 S3 读取。API 请求经 CloudFront VPC Origin、内部 ALB 到达 ECS Fargate 上的 FastAPI。Cognito 验证用户登录；后端管理会话和任务，使用 IAM 调用 Runtime。
+
+**网络边界**：当前部署的 VPC 使用公共子网，ALB 为内部类型；ECS 分配公网 IP 以访问 AWS 服务，其入站规则只允许 ALB 安全组。AgentCore Runtime、Gateway、Policy 和其他区域托管服务画在 VPC 边界之外，CloudFront 位于 Region 边界之外。
 
 **三个演示入口，共六个 Runtime**：
 
@@ -85,37 +87,6 @@ Box 对比模块已通过 **19 场景 × 2 侧共 38 组云端真实模型执行
 | 凭据（Box） | Agent 只获得占位凭据，Box 在沙箱外签名 AWS 请求 |
 
 Box 规则在 [box/finance.dw](box/finance.dw)。Gateway Policy 规则由 [部署脚本](scripts/deploy_gateway_policy.py)转换为 AWS 动作与资源范围，并核对 AWS ACTIVE 定义后生成[前端策略目录](web/backend/gateway_policy_bundle.json)。Box 根据 MCP 工具的实际结构化返回值决定权限；“调用过审批工具”本身不满足审批条件。独立交易 MCP 服务只保留格式、报价可成交、余额、持仓和订单幂等约束，不检查 Agent 的账户授权、股票白名单、方向、限额或审批历史。IAM 身份验证仍然启用。
-
-## 文件
-
-| 路径 | 用途 |
-|---|---|
-| `app/agent.py` | 真实模型 Agent、顺序工具执行、Runtime HTTP 入口 |
-| `app/identity_runtime.py` | 受信任入口、IAM 身份验证、凭据传递与 Box 启动 |
-| `app/finance_client.py` | 通过 Box 的 `finance-mcp` 别名连接交易服务 |
-| `app/finance_mcp/` | 固定行情、模拟审批、SQLite 账本、MCP 服务 |
-| `trading_mcp/` | 独立 Runtime 的原生 MCP 模拟盘，支持真实虚拟成交和内部转账 |
-| `comparison/` | 同一 Agent 的 Box 开关、透明 MCP 转发及 IAM 签名 |
-| `gateway_policy/` | 同一 Runtime Agent、IAM Gateway 客户端和独立 Lambda 交易工具 |
-| `scripts/deploy_gateway_policy.py` | AgentCore Runtime、Gateway、Policy Engine 与交易服务部署 |
-| `tests/test_gateway_policy_cloud.py` | 16 场景的真实 Policy 决策、独立账本与服务记录验证 |
-| `scripts/deploy_trading_mcp.py` | 直接 AWS API 部署独立交易 MCP Runtime |
-| `tests/test_remote_paper_cloud.py` | 真实模型两侧全场景与独立账本验证 |
-| `app/verify.py` | 确定性的越权调用，检查 Box 拒绝且服务端未收到调用 |
-| `app/boundary_checks.py` | 固定文件、凭据、元数据和网络隔离检查 |
-| `box/` | Box 配置、金融 Dogwood 规则、元数据禁止规则 |
-| `scripts/deploy.py` | 直接创建 ECR、IAM、CloudWatch 和 Runtime |
-| `scripts/iam_identity.py` | IAM 身份 Provider/Template、模型权限与 S3 授权验证 |
-| `tests/test_identity_cloud.py` | 同角色不同 Agent、缺少身份、真实模型与 CloudTrail 验收 |
-| `scripts/test_local.py` | 本地真实 Box 容器测试，无模型调用 |
-| `scripts/test_runtime.py` | 云端真实模型任务、越权测试、独立 CloudWatch 审计 |
-| `web/frontend/` | React 网页工作台、登录、实时步骤与审计展示 |
-| `web/backend/` | FastAPI、Cognito 登录、用户会话、Runtime 任务与审计关联 |
-| `scripts/deploy_web.py` | 直接 API 部署 S3/OAC、CloudFront VPC Origin、ECS、Cognito 和 DynamoDB |
-| `web/tests/` | 登录安全单测、完整云端验证与浏览器测试 |
-| `.local/` | 本机部署状态和测试证据，不提交 Git |
-
-Box 模块的交易账本在独立 MCP Runtime 的 `/home/bedrock_agentcore/trading-state`，Agent 容器内没有该账本。Box 受信任工具侧的适配器只转发 MCP 并使用 IAM 签名，不做交易授权判断。旧容器内 `/opt/finance` 服务仅保留在原脚本和历史验证中，网页已关闭其任务入口。当前网页部署与测试步骤见 [COMPARISON.md](COMPARISON.md#部署与测试)；下方原 Runtime 脚本用于基础镜像、身份验证与历史回归。
 
 ## 安装和本地测试
 
